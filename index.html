@@ -33,6 +33,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 /* Papéis: só o administrador gerencia tudo; supervisor faz checklist e estoque dos DMLs; visitante só vê */
 body:not(.r-admin) #btnReset,body:not(.r-admin) #btnImp,body:not(.r-admin) #btnCfgDml,body:not(.r-admin) .so-adm,body:not(.r-admin) [data-edit],body:not(.r-admin) [data-del],body:not(.r-admin) [data-alxent],body:not(.r-admin) [data-alxreq],body:not(.r-admin) [data-alximp],body:not(.r-admin) [data-alxund],body:not(.r-admin) #pltAdd{display:none!important}
 body.r-visitante #nav [data-view="limpeza"],body.r-visitante #nav [data-view="coment"],body.r-visitante .qty,body.r-visitante #btnReq,body.r-visitante .q1,body.r-visitante .q2,body.r-visitante .q3,body.r-visitante #btnRodada{display:none!important}
+body.r-admin [data-logout],body.r-supervisor [data-logout]{display:none!important}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -755,10 +756,10 @@ function checkRollover(){
 function pruneMov(){const lim=Date.now()-180*864e5;S.mov=(S.mov||[]).filter(m=>m.t>=lim).slice(-4000);return S.mov;}
 /* Nuvem (Supabase): acesso por senha; só o administrador grava. A conferência das senhas é feita no servidor. */
 const SB_RPC='https://ioephnjmzwlypnvbtlpl.supabase.co/rest/v1/rpc/',SB_KEY='sb_publishable_Sg7W6kyYtI_ZkCztA18EWw_HwPBpVwt',SB_H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
-let sbT=null,SB_PW=null,SB_PAPEL=null,SB_LAST=0;
+let sbT=null,SB_PW=null,SB_PAPEL=null,SB_QUEM=null,SB_LAST=0;
 const sbCall=async(fn,args)=>{const r=await fetch(SB_RPC+fn,{method:'POST',headers:SB_H,body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json();};
 function sbPush(out){if(!SB_PAPEL||SB_PAPEL==='visitante')return;clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:out,filtro:UI.filtro,t:t}})){SB_LAST=t;localStorage.setItem('pgsg_sync_t',String(t));}}catch(e){}},2000);}
-async function sbEntrar(pw){const r=await sbCall('sg_ler',{p_senha:pw});if(!r||!r.ok)return false;SB_PW=pw;SB_PAPEL=r.papel;const d=r.dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;SB_LAST=Math.max(lt,(d&&d.t)||0);
+async function sbEntrar(pw){const r=await sbCall('sg_ler',{p_senha:pw});if(!r||!r.ok)return false;SB_PW=pw;SB_PAPEL=r.papel;SB_QUEM=r.quem||null;const d=r.dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;SB_LAST=Math.max(lt,(d&&d.t)||0);
   if(d&&d.S&&(r.papel!=='admin'||d.t>lt)){localStorage.setItem(KEY,JSON.stringify({S:d.S,filtro:d.filtro}));localStorage.setItem('pgsg_sync_t',String(d.t));}return true;}
 async function sbFotoSobe(dia,id,arr,antes){
   if(SB_PAPEL!=='admin'&&SB_PAPEL!=='supervisor')return;
@@ -783,7 +784,7 @@ async function sbAtualiza(){
 }
 function sbTela(){return new Promise(res=>{
   const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a3f78;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
-  w.innerHTML='<form style="background:#fff;border-radius:14px;padding:28px;width:320px;box-shadow:0 10px 40px #0006"><h2 style="margin:0 0 4px;color:#0f172a;font-size:20px">Serviços Gerais</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Digite a sua senha de acesso (administrador, supervisor ou visitante).</p><input id="sbPw" type="password" autocomplete="off" placeholder="Senha" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:15px"><div id="sbErr" style="color:#dc2626;font-size:13px;min-height:18px;margin:8px 0"></div><button style="width:100%;padding:10px;border:0;border-radius:8px;background:#0b5cab;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Entrar</button></form>';
+  w.innerHTML='<form style="background:#fff;border-radius:14px;padding:28px;width:320px;box-shadow:0 10px 40px #0006"><h2 style="margin:0 0 4px;color:#0f172a;font-size:20px">Serviços Gerais</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Digite a sua senha. Cada supervisor tem a própria senha.</p><input id="sbPw" type="password" autocomplete="off" placeholder="Senha" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:15px"><div id="sbErr" style="color:#dc2626;font-size:13px;min-height:18px;margin:8px 0"></div><button style="width:100%;padding:10px;border:0;border-radius:8px;background:#0b5cab;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Entrar</button></form>';
   document.body.appendChild(w);const f=w.firstChild,i=w.querySelector('#sbPw'),e=w.querySelector('#sbErr');i.focus();
   const tentar=async v=>{try{if(await sbEntrar(v)){try{sessionStorage.setItem('pgsg_pw',v);}catch(x){}w.remove();res();return true;}}catch(x){e.textContent='Sem conexão com o servidor. Tente de novo.';return false;}e.textContent='Senha incorreta.';return false;};
   f.onsubmit=async ev=>{ev.preventDefault();e.textContent='';await tentar(i.value);i.value='';};
@@ -1003,6 +1004,10 @@ $('#ambGrid').addEventListener('click',async e=>{const b=e.target.closest('[data
 function selAmb(){return S.ambientes.find(x=>x.id===UI.sel);}
 /* Janela por cima da lista: escolhe o encarregado e confirma a senha (primeiro nome + @20) */
 function pedirAcesso(a,fixo){
+  if(SB_PAPEL==='supervisor'){
+    if(fixo&&fixo!==SB_QUEM){toast('Você só acessa os seus próprios checklists.','bad');return Promise.resolve(false);}
+    UI.user=SB_QUEM;return Promise.resolve(true);
+  }
   return new Promise(res=>{
     let done=false;const fim=v=>{if(!done){done=true;res(v);}};
     const m=openModal({title:fixo?'Entrar como '+encNome(fixo):'Quem vai registrar?',body:'<div id="acBody"></div>',onClose:()=>fim(false)});
@@ -1011,7 +1016,7 @@ function pedirAcesso(a,fixo){
       body.innerHTML='<p class="note" style="margin-bottom:12px">Escolha o seu nome para '+(a?'abrir <b>'+esc(a.nome)+'</b>':'entrar no <b>Checklist de Limpeza</b>')+'. Vai ser pedida a sua senha.</p><div class="encpick">'+ENC_DEF.map(e=>'<button type="button" class="encbtn" data-pick="'+e.id+'"><span class="av">'+esc(e.nome.charAt(0))+'</span><span class="nm">'+esc(e.nome)+(a&&a.enc.indexOf(e.id)>=0?'<small>Responsável por este checklist</small>':'<small>Encarregado</small>')+'</span>'+ic('chev')+'</button>').join('')+(a?'':'<button type="button" class="encbtn" data-pick="admin"><span class="av">T</span><span class="nm">Todos os encarregados<small>Administrador - vê o setor inteiro</small></span>'+ic('chev')+'</button>')+'</div>';
     }
     function senha(id){
-      if(SB_PAPEL==='admin'||SB_PAPEL==='supervisor'){UI.user=id;fim(true);closeModal();return;}
+      if(SB_PAPEL==='admin'){UI.user=id;fim(true);closeModal();return;}
       body.innerHTML='<div class="encsel"><span class="av">'+esc(encNome(id).charAt(0))+'</span><b>'+esc(encNome(id))+'</b></div><div class="fld"><label for="acPw">Senha</label><input class="inp" id="acPw" type="password" autocomplete="off" style="width:100%" aria-describedby="acErr"></div><div class="err" id="acErr" role="alert"></div><div class="acts" style="margin-top:12px;display:flex;gap:8px">'+(fixo?'':'<button type="button" class="btn" id="acVolta">Voltar</button>')+'<button type="button" class="btn btn-p" id="acOk">Entrar</button></div>';
       const pw=$('#acPw',body);setTimeout(()=>pw.focus(),30);
       const tenta=()=>{if(senhaOk(id,pw.value)){UI.user=id;fim(true);closeModal();}else{$('#acErr',body).textContent='Senha incorreta. Tente de novo.';pw.value='';pw.focus();}};
@@ -1407,7 +1412,8 @@ const ocVivas=()=>(S.ocorr||[]).filter(o=>!o.del);
 const nOcAb=()=>ocVivas().filter(o=>!o.res).length;
 function renderComent(){
   const v=$('#v-coment');
-  if(!UI.cu&&SB_PAPEL==='admin'){UI.cu='admin';try{sessionStorage.setItem('pgsg_cu','admin');}catch(e){}updSb();}
+  if(SB_PAPEL==='admin'&&UI.cu!=='admin'){UI.cu='admin';try{sessionStorage.setItem('pgsg_cu','admin');}catch(e){}updSb();}
+  if(SB_PAPEL==='supervisor'&&UI.cu!==SB_QUEM){UI.cu=SB_QUEM;try{sessionStorage.setItem('pgsg_cu',SB_QUEM);}catch(e){}updSb();}
   if(!UI.cu){
     const sel=UI.lgSel;
     v.innerHTML='<div class="card lg-wrap"><div class="sec-title"><div><h3>Entrar em Comentários e Ocorrências</h3><p>Escolha o seu usuário para entrar</p></div></div>'+
