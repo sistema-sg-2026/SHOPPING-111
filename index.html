@@ -698,17 +698,20 @@ function idb(){
 async function putFotos(dia,id,arr,antes){
   arr.forEach((f,k)=>{FOTO[fk(dia,id,k)]=f;});
   for(let k=arr.length;k<antes;k++)delete FOTO[fk(dia,id,k)];
+  sbFotoSobe(dia,id,arr,antes);
   const db=await idb();if(!db)return false;
   return new Promise(res=>{try{const tx=db.transaction('f','readwrite'),st=tx.objectStore('f');arr.forEach((f,k)=>st.put(f,fk(dia,id,k)));for(let k=arr.length;k<antes;k++)st.delete(fk(dia,id,k));tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false);}catch(e){res(false);}});
 }
 function delFotos(dia,id,n){
   for(let k=0;k<n;k++)delete FOTO[fk(dia,id,k)];if(!n)return;
+  if(SB_PAPEL==='admin')sbCall('sg_foto_apagar',{p_senha:SB_PW,p_dia:dia,p_amb:id,p_de:0}).catch(()=>{});
   idb().then(db=>{if(!db)return;try{const st=db.transaction('f','readwrite').objectStore('f');for(let k=0;k<n;k++)st.delete(fk(dia,id,k));}catch(e){}});
 }
 async function getFotos(dia,id,n){
   const out=[],db=await idb();
   for(let k=0;k<n;k++){const key=fk(dia,id,k);let v=FOTO[key];
     if(!v&&db){v=await new Promise(res=>{try{const rq=db.transaction('f').objectStore('f').get(key);rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>res(null);}catch(e){res(null);}});if(v)FOTO[key]=v;}
+    if(!v&&SB_PW){try{v=await sbCall('sg_foto_ler',{p_senha:SB_PW,p_dia:dia,p_amb:id,p_k:k});if(v){FOTO[key]=v;if(db)try{db.transaction('f','readwrite').objectStore('f').put(v,key);}catch(e){}}}catch(e){v=null;}}
     if(v)out.push(v);}
   return out;
 }
@@ -752,6 +755,20 @@ const sbCall=async(fn,args)=>{const r=await fetch(SB_RPC+fn,{method:'POST',heade
 function sbPush(out){if(SB_PAPEL!=='admin')return;clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:out,filtro:UI.filtro,t:t}}))localStorage.setItem('pgsg_sync_t',String(t));}catch(e){}},2000);}
 async function sbEntrar(pw){const r=await sbCall('sg_ler',{p_senha:pw});if(!r||!r.ok)return false;SB_PW=pw;SB_PAPEL=r.papel;const d=r.dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;
   if(d&&d.S&&(r.papel!=='admin'||d.t>lt)){localStorage.setItem(KEY,JSON.stringify({S:d.S,filtro:d.filtro}));localStorage.setItem('pgsg_sync_t',String(d.t));}return true;}
+async function sbFotoSobe(dia,id,arr,antes){
+  if(SB_PAPEL!=='admin')return;
+  try{for(let k=0;k<arr.length;k++){const key=fk(dia,id,k);if(SB_UP.has(key))continue;if(await sbCall('sg_foto_gravar',{p_senha:SB_PW,p_dia:dia,p_amb:id,p_k:k,p_data:arr[k]})){SB_UP.add(key);sbUpSalva();}}
+    if(antes>arr.length){await sbCall('sg_foto_apagar',{p_senha:SB_PW,p_dia:dia,p_amb:id,p_de:arr.length});for(let k=arr.length;k<antes;k++)SB_UP.delete(fk(dia,id,k));sbUpSalva();}}catch(e){}
+}
+const SB_UP=new Set((()=>{try{return JSON.parse(localStorage.getItem('pgsg_fotos_up')||'[]');}catch(e){return[];}})());
+const sbUpSalva=()=>{try{localStorage.setItem('pgsg_fotos_up',JSON.stringify([...SB_UP]));}catch(e){}};
+/* Administrador: envia para a nuvem as fotos que já estavam só neste navegador */
+async function sbFotosAntigas(){
+  if(SB_PAPEL!=='admin')return;const db=await idb();if(!db)return;
+  try{const ks=await new Promise(r=>{const q=db.transaction('f').objectStore('f').getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([]);});
+    for(const key of ks){if(SB_UP.has(key))continue;const v=await new Promise(r=>{const q=db.transaction('f').objectStore('f').get(key);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});const [dia,id,k]=String(key).split('|');
+      if(v&&await sbCall('sg_foto_gravar',{p_senha:SB_PW,p_dia:dia,p_amb:id,p_k:+k,p_data:v})){SB_UP.add(key);sbUpSalva();}}}catch(e){}
+}
 function sbTela(){return new Promise(res=>{
   const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a3f78;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
   w.innerHTML='<form style="background:#fff;border-radius:14px;padding:28px;width:320px;box-shadow:0 10px 40px #0006"><h2 style="margin:0 0 4px;color:#0f172a;font-size:20px">Serviços Gerais</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Digite a senha de acesso. Administradores usam a senha de administrador para editar.</p><input id="sbPw" type="password" autocomplete="off" placeholder="Senha" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:15px"><div id="sbErr" style="color:#dc2626;font-size:13px;min-height:18px;margin:8px 0"></div><button style="width:100%;padding:10px;border:0;border-radius:8px;background:#0b5cab;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Entrar</button></form>';
@@ -1905,7 +1922,7 @@ function init(){
   setInterval(()=>{checkRollover();if(!$('#ovl').classList.contains('open')){renderKpis();if(UI.view==='geral')renderGeral();}},30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRollover();});
 }
-sbTela().then(()=>{init();if(SB_PAPEL!=='admin'){const u=document.getElementById('sbUser');if(u)u.insertAdjacentHTML('beforeend','<div class="note" style="margin-top:6px;opacity:.8">Modo leitura: alterações não são salvas na nuvem</div>');}});
+sbTela().then(()=>{init();sbFotosAntigas();if(SB_PAPEL!=='admin'){const u=document.getElementById('sbUser');if(u)u.insertAdjacentHTML('beforeend','<div class="note" style="margin-top:6px;opacity:.8">Modo leitura: alterações não são salvas na nuvem</div>');}});
 </script>
 <script>
 /* =====================================================================
