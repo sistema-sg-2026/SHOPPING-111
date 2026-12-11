@@ -658,7 +658,7 @@ const encNome=id=>id==='admin'?'Administrador':(ENC_DEF.find(e=>e.id===id)||{nom
 const encCurto=id=>encNome(id).split(' ')[0];
 const normS=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'');
 const senhaOk=(id,txt)=>id==='admin'?(normS(txt)===normS(SENHA_ADM)||normS(txt)==='admin123'):normS(txt)===normS(encCurto(id))+'@20';
-const DML_DEF=[{id:'d1',nome:'DML 1',unidadeId:''},{id:'d2',nome:'DML 2',unidadeId:''},{id:'d3',nome:'DML 3',unidadeId:''},{id:'d4',nome:'DML 4',unidadeId:''}];
+const DML_DEF=[['DML 1 - PA 1'],['DML 2 - PA 2'],['DML 3 - DOCA 2'],['DML 4 - ATRIO TERREO'],['DML 5 - ATRIO SUPERIOR'],['DML 6 - CORREDOR SUPERIOR PA 1']].map((x,k)=>({id:'d'+(k+1),nome:x[0],unidadeId:''}));
 const MOTIVOS=['Falta de material no DML','Local interditado','Equipe reduzida','Equipamento quebrado','Outro'];
 
 function blankFields(){return {por:'',status:'pendente',data:null,motivo:null,mc:'',mt:'',tarefas:{},sug:'',sat:0,fotos:[],nf:0,inline:false};}
@@ -807,6 +807,8 @@ function load(){
       {const base=blankAmb(),have=new Set(S.ambientes.map(a=>a.id));base.forEach(b=>{if(!have.has(b.id))S.ambientes.push(b);});
        S.ambientes.forEach(a=>{if(!Array.isArray(a.enc))a.enc=defEnc(a.nome);});
        const ord={};base.forEach((b,i)=>ord[b.id]=i);S.ambientes.sort((x,y)=>(ord[x.id]===undefined?999:ord[x.id])-(ord[y.id]===undefined?999:ord[y.id]));}
+      /* DMLs com o local: acrescenta DML 5 e 6 e dá o nome com o local aos que ainda têm o nome padrão */
+      DML_DEF.forEach(def=>{const ex=S.dmls.find(d=>d.id===def.id);if(!ex){S.dmls.push(Object.assign({},def));baseItens([def]).forEach(b=>S.itens.push(b));}else if(/^DML \d+$/.test(ex.nome))ex.nome=def.nome;});
       if(r.filtro==='sem')UI.filtro=r.filtro;return;
     }
   }catch(e){}
