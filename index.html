@@ -34,6 +34,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 body:not(.r-admin) #btnReset,body:not(.r-admin) #btnImp,body:not(.r-admin) #btnCfgDml,body:not(.r-admin) .so-adm,body:not(.r-admin) [data-edit],body:not(.r-admin) [data-del],body:not(.r-admin) [data-alxent],body:not(.r-admin) [data-alxreq],body:not(.r-admin) [data-alximp],body:not(.r-admin) [data-alxund],body:not(.r-admin) #pltAdd{display:none!important}
 body.r-visitante #nav [data-view="limpeza"],body.r-visitante #nav [data-view="coment"],body.r-visitante .qty,body.r-visitante #btnReq,body.r-visitante .q1,body.r-visitante .q2,body.r-visitante .q3,body.r-visitante #btnRodada{display:none!important}
 body.r-admin [data-logout],body.r-supervisor [data-logout]{display:none!important}
+body.r-supervisor #nav [data-view="almox"],body.r-supervisor #nav [data-view="proc"],body.r-supervisor .q4{display:none!important}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -890,6 +891,7 @@ function renderKpis(){
 function setSeg(id,v){$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
 function setView(v){
   if(SB_PAPEL==='visitante'&&(v==='limpeza'||v==='coment'))v='geral';
+  if(SB_PAPEL==='supervisor'&&(v==='almox'||v==='proc'))v='estoque';
   UI.view=v;
   $$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));
   $$('.view').forEach(s=>s.classList.toggle('active',s.id==='v-'+v));
@@ -1988,7 +1990,7 @@ function init(){
   $('#gFilter').value=UI.filtro;
   $('#selTipo').innerHTML='<option value="todos">Todos os tipos</option>'+TIPOS.map(t=>'<option>'+esc(t)+'</option>').join('');
   $('#gFilter').onchange=async e=>{if(!await leaveOk()){e.target.value=UI.filtro;return;}if(!await entrarPessoa(e.target.value))e.target.value=UI.filtro;};
-  $('#nav').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(SB_PAPEL==='visitante'&&(b.dataset.view==='limpeza'||b.dataset.view==='coment'))return;if(b.dataset.view==='limpeza'){if(!await entrarLimpeza())return;}setView(b.dataset.view);};
+  $('#nav').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(SB_PAPEL==='visitante'&&(b.dataset.view==='limpeza'||b.dataset.view==='coment'))return;if(SB_PAPEL==='supervisor'&&(b.dataset.view==='almox'||b.dataset.view==='proc'))return;if(b.dataset.view==='limpeza'){if(!await entrarLimpeza())return;}setView(b.dataset.view);};
   $('#menuBtn').onclick=openSidebar;$('#sbClose').onclick=closeSidebar;$('#scrim').onclick=closeSidebar;
   $('#bell').onclick=()=>goTo('limpeza','nao');
   $('#btnReset').onclick=async()=>{
