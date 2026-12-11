@@ -485,7 +485,8 @@ td.n,th.n{text-align:right}
         <div class="sec-title">
           <div><h3>Itens por DML</h3><p>Use + para registrar entrada e − para registrar saída. Os alertas atualizam na hora.</p></div>
           <div class="toolbar">
-            <button class="btn btn-p" id="btnExp"><svg class="ic" data-i="down"></svg>Exportar Checklist Físico (Excel/CSV)</button>
+            <button class="btn btn-p" id="btnReq"><svg class="ic" data-i="box"></svg>Requisitar itens (dar baixa)</button>
+            <button class="btn" id="btnExp"><svg class="ic" data-i="down"></svg>Exportar Checklist Físico (Excel/CSV)</button>
             <button class="btn" id="btnImp"><svg class="ic" data-i="up"></svg>Atualizar via Contagem Física</button>
           </div>
         </div>
@@ -1199,6 +1200,30 @@ function modalItem(it){
     logEv('info',dn(it)+': item "'+nome+'" editado.');save();closeModal();render();toast('Item atualizado.','ok');
   };
 }
+/* Requisição de itens: escolhe itens e quantidades e dá baixa no estoque de uma vez */
+$('#btnReq').onclick=()=>{
+  const base=itensSel().filter(i=>i.atual>0).sort((x,y)=>dmlIdx(x.dmlId)-dmlIdx(y.dmlId)||x.nome.localeCompare(y.nome));
+  if(!base.length){toast('Não há itens com saldo para requisitar'+(UI.dml==='todos'?'':' neste DML')+'.','bad');return;}
+  const m=openModal({title:'Requisitar itens',wide:true,body:
+    '<p class="note" style="margin-bottom:10px">Informe a quantidade de cada item que está saindo do estoque'+(UI.dml==='todos'?'':' ('+esc(dmlNome(UI.dml))+')')+'. O saldo é descontado ao confirmar.</p>'+
+    '<div class="toolbar" style="margin-bottom:10px"><input class="inp" id="rqNome" placeholder="Quem está requisitando" style="flex:1;min-width:180px"><input class="inp" id="rqBusca" placeholder="Buscar item" style="flex:1;min-width:140px"></div>'+
+    '<div style="max-height:46vh;overflow:auto"><table class="tbl"><thead><tr><th>DML</th><th>Item</th><th class="n">Saldo</th><th class="n">Retirar</th></tr></thead><tbody id="rqBody">'+
+    base.map(i=>'<tr data-q="'+esc((i.nome+' '+dn(i)).toLowerCase())+'"><td>'+esc(dn(i))+'</td><td><b>'+esc(i.nome)+'</b></td><td class="n num">'+i.atual+'</td><td class="n"><input class="inp rq" type="number" min="0" max="'+i.atual+'" step="1" data-id="'+i.id+'" placeholder="0" style="width:80px;text-align:right" aria-label="Quantidade de '+esc(i.nome)+'"></td></tr>').join('')+'</tbody></table></div>'+
+    '<div class="err" id="rqErr" role="alert" style="margin-top:8px"></div>',
+    foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="rqOk">Confirmar requisição</button>'});
+  $('#rqBusca',m).oninput=e=>{const q=e.target.value.trim().toLowerCase();m.querySelectorAll('#rqBody tr').forEach(r=>{r.style.display=!q||r.dataset.q.includes(q)?'':'none';});};
+  $('#rqOk',m).onclick=()=>{
+    const er=$('#rqErr',m),sel=[];let bad=null;
+    m.querySelectorAll('input.rq').forEach(inp=>{const v=inp.value.trim();if(v==='')return;const n=Number(v),it=S.itens.find(x=>x.id===inp.dataset.id);
+      if(!it||!isFinite(n)||Math.round(n)!==n||n<0||n>it.atual){bad=bad||it;inp.style.borderColor='#dc2626';return;}inp.style.borderColor='';if(n>0)sel.push({it:it,n:n});});
+    if(bad){er.textContent='Quantidade inválida em "'+bad.nome+'": use um inteiro de 0 até o saldo disponível.';return;}
+    if(!sel.length){er.textContent='Informe a quantidade de pelo menos um item.';return;}
+    const quem=$('#rqNome',m).value.trim();
+    sel.forEach(({it,n})=>{const antes=itSt(it);it.atual-=n;movReg(it,-n,'b');logTransition(it,antes);});
+    logEv('info','Requisição'+(quem?' de '+quem:'')+': '+sel.map(x=>x.n+'× '+x.it.nome).join(', ')+'.');
+    save();closeModal();render();toast('Requisição registrada: '+sel.length+(sel.length===1?' item baixado':' itens baixados')+'.','ok');
+  };
+};
 /* Renomear e vincular DMLs */
 $('#btnCfgDml').onclick=()=>{
   const m=openModal({title:'Renomear e vincular DMLs',body:'<p class="note">Dê o nome de cada DML e indique onde ele fica. A unidade vinculada mostra o status do DML na planta do shopping.</p>'+
