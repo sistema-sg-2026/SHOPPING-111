@@ -751,10 +751,10 @@ function checkRollover(){
 function pruneMov(){const lim=Date.now()-180*864e5;S.mov=(S.mov||[]).filter(m=>m.t>=lim).slice(-4000);return S.mov;}
 /* Nuvem (Supabase): acesso por senha; só o administrador grava. A conferência das senhas é feita no servidor. */
 const SB_RPC='https://ioephnjmzwlypnvbtlpl.supabase.co/rest/v1/rpc/',SB_KEY='sb_publishable_Sg7W6kyYtI_ZkCztA18EWw_HwPBpVwt',SB_H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
-let sbT=null,SB_PW=null,SB_PAPEL=null;
+let sbT=null,SB_PW=null,SB_PAPEL=null,SB_LAST=0;
 const sbCall=async(fn,args)=>{const r=await fetch(SB_RPC+fn,{method:'POST',headers:SB_H,body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json();};
-function sbPush(out){if(SB_PAPEL!=='admin')return;clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:out,filtro:UI.filtro,t:t}}))localStorage.setItem('pgsg_sync_t',String(t));}catch(e){}},2000);}
-async function sbEntrar(pw){const r=await sbCall('sg_ler',{p_senha:pw});if(!r||!r.ok)return false;SB_PW=pw;SB_PAPEL=r.papel;const d=r.dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;
+function sbPush(out){if(SB_PAPEL!=='admin')return;clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:out,filtro:UI.filtro,t:t}})){SB_LAST=t;localStorage.setItem('pgsg_sync_t',String(t));}}catch(e){}},2000);}
+async function sbEntrar(pw){const r=await sbCall('sg_ler',{p_senha:pw});if(!r||!r.ok)return false;SB_PW=pw;SB_PAPEL=r.papel;const d=r.dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;SB_LAST=Math.max(lt,(d&&d.t)||0);
   if(d&&d.S&&(r.papel!=='admin'||d.t>lt)){localStorage.setItem(KEY,JSON.stringify({S:d.S,filtro:d.filtro}));localStorage.setItem('pgsg_sync_t',String(d.t));}return true;}
 async function sbFotoSobe(dia,id,arr,antes){
   if(SB_PAPEL!=='admin')return;
@@ -769,6 +769,13 @@ async function sbFotosAntigas(){
   try{const ks=await new Promise(r=>{const q=db.transaction('f').objectStore('f').getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([]);});
     for(const key of ks){if(SB_UP.has(key))continue;const v=await new Promise(r=>{const q=db.transaction('f').objectStore('f').get(key);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});const [dia,id,k]=String(key).split('|');
       if(v&&await sbCall('sg_foto_gravar',{p_senha:SB_PW,p_dia:dia,p_amb:id,p_k:+k,p_data:v})){SB_UP.add(key);sbUpSalva();}}}catch(e){}
+}
+/* Atualização automática: a cada 15 s busca a versão mais nova da nuvem e redesenha a tela */
+async function sbAtualiza(){
+  if(!SB_PW||document.hidden||sbT||$('#ovl').classList.contains('open'))return;
+  try{const r=await sbCall('sg_ler',{p_senha:SB_PW});if(!r||!r.ok||!r.dados||!r.dados.S||!(r.dados.t>SB_LAST)||sbT||$('#ovl').classList.contains('open'))return;
+    SB_LAST=r.dados.t;localStorage.setItem(KEY,JSON.stringify({S:r.dados.S,filtro:r.dados.filtro}));localStorage.setItem('pgsg_sync_t',String(r.dados.t));
+    const u=UI.user,cu=UI.cu;load();UI.user=u;UI.cu=cu;applyDay(UI.dia);loadFotos(UI.dia);render();}catch(e){}
 }
 function sbTela(){return new Promise(res=>{
   const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a3f78;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
@@ -1976,7 +1983,7 @@ function init(){
   setInterval(()=>{checkRollover();if(!$('#ovl').classList.contains('open')){renderKpis();if(UI.view==='geral')renderGeral();}},30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRollover();});
 }
-sbTela().then(()=>{init();sbFotosAntigas();if(SB_PAPEL!=='admin'){const u=document.getElementById('sbUser');if(u)u.insertAdjacentHTML('beforeend','<div class="note" style="margin-top:6px;opacity:.8">Modo leitura: alterações não são salvas na nuvem</div>');}});
+sbTela().then(()=>{init();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();if(SB_PAPEL!=='admin'){const u=document.getElementById('sbUser');if(u)u.insertAdjacentHTML('beforeend','<div class="note" style="margin-top:6px;opacity:.8">Modo leitura: alterações não são salvas na nuvem</div>');}});
 </script>
 <script>
 /* =====================================================================
