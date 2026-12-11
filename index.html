@@ -29,6 +29,10 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums}
 .ic{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.125em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Papéis: só o administrador gerencia tudo; supervisor faz checklist e estoque dos DMLs; visitante só vê */
+body:not(.r-admin) #btnReset,body:not(.r-admin) #btnImp,body:not(.r-admin) #btnCfgDml,body:not(.r-admin) .so-adm,body:not(.r-admin) [data-edit],body:not(.r-admin) [data-del],body:not(.r-admin) [data-alxent],body:not(.r-admin) [data-alxreq],body:not(.r-admin) [data-alximp],body:not(.r-admin) [data-alxund],body:not(.r-admin) #pltAdd{display:none!important}
+body.r-visitante #nav [data-view="limpeza"],body.r-visitante #nav [data-view="coment"],body.r-visitante .qty,body.r-visitante #btnReq,body.r-visitante .q1,body.r-visitante .q2,body.r-visitante .q3,body.r-visitante #btnRodada{display:none!important}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -705,7 +709,7 @@ async function putFotos(dia,id,arr,antes){
 }
 function delFotos(dia,id,n){
   for(let k=0;k<n;k++)delete FOTO[fk(dia,id,k)];if(!n)return;
-  if(SB_PAPEL==='admin')sbCall('sg_foto_apagar',{p_senha:SB_PW,p_dia:dia,p_amb:id,p_de:0}).catch(()=>{});
+  if(SB_PAPEL==='admin'||SB_PAPEL==='supervisor')sbCall('sg_foto_apagar',{p_senha:SB_PW,p_dia:dia,p_amb:id,p_de:0}).catch(()=>{});
   idb().then(db=>{if(!db)return;try{const st=db.transaction('f','readwrite').objectStore('f');for(let k=0;k<n;k++)st.delete(fk(dia,id,k));}catch(e){}});
 }
 async function getFotos(dia,id,n){
@@ -753,11 +757,11 @@ function pruneMov(){const lim=Date.now()-180*864e5;S.mov=(S.mov||[]).filter(m=>m
 const SB_RPC='https://ioephnjmzwlypnvbtlpl.supabase.co/rest/v1/rpc/',SB_KEY='sb_publishable_Sg7W6kyYtI_ZkCztA18EWw_HwPBpVwt',SB_H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
 let sbT=null,SB_PW=null,SB_PAPEL=null,SB_LAST=0;
 const sbCall=async(fn,args)=>{const r=await fetch(SB_RPC+fn,{method:'POST',headers:SB_H,body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json();};
-function sbPush(out){if(SB_PAPEL!=='admin')return;clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:out,filtro:UI.filtro,t:t}})){SB_LAST=t;localStorage.setItem('pgsg_sync_t',String(t));}}catch(e){}},2000);}
+function sbPush(out){if(!SB_PAPEL||SB_PAPEL==='visitante')return;clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:out,filtro:UI.filtro,t:t}})){SB_LAST=t;localStorage.setItem('pgsg_sync_t',String(t));}}catch(e){}},2000);}
 async function sbEntrar(pw){const r=await sbCall('sg_ler',{p_senha:pw});if(!r||!r.ok)return false;SB_PW=pw;SB_PAPEL=r.papel;const d=r.dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;SB_LAST=Math.max(lt,(d&&d.t)||0);
   if(d&&d.S&&(r.papel!=='admin'||d.t>lt)){localStorage.setItem(KEY,JSON.stringify({S:d.S,filtro:d.filtro}));localStorage.setItem('pgsg_sync_t',String(d.t));}return true;}
 async function sbFotoSobe(dia,id,arr,antes){
-  if(SB_PAPEL!=='admin')return;
+  if(SB_PAPEL!=='admin'&&SB_PAPEL!=='supervisor')return;
   try{for(let k=0;k<arr.length;k++){const key=fk(dia,id,k);if(SB_UP.has(key))continue;if(await sbCall('sg_foto_gravar',{p_senha:SB_PW,p_dia:dia,p_amb:id,p_k:k,p_data:arr[k]})){SB_UP.add(key);sbUpSalva();}}
     if(antes>arr.length){await sbCall('sg_foto_apagar',{p_senha:SB_PW,p_dia:dia,p_amb:id,p_de:arr.length});for(let k=arr.length;k<antes;k++)SB_UP.delete(fk(dia,id,k));sbUpSalva();}}catch(e){}
 }
@@ -779,7 +783,7 @@ async function sbAtualiza(){
 }
 function sbTela(){return new Promise(res=>{
   const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a3f78;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
-  w.innerHTML='<form style="background:#fff;border-radius:14px;padding:28px;width:320px;box-shadow:0 10px 40px #0006"><h2 style="margin:0 0 4px;color:#0f172a;font-size:20px">Serviços Gerais</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Digite a senha de acesso. Administradores usam a senha de administrador para editar.</p><input id="sbPw" type="password" autocomplete="off" placeholder="Senha" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:15px"><div id="sbErr" style="color:#dc2626;font-size:13px;min-height:18px;margin:8px 0"></div><button style="width:100%;padding:10px;border:0;border-radius:8px;background:#0b5cab;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Entrar</button></form>';
+  w.innerHTML='<form style="background:#fff;border-radius:14px;padding:28px;width:320px;box-shadow:0 10px 40px #0006"><h2 style="margin:0 0 4px;color:#0f172a;font-size:20px">Serviços Gerais</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Digite a sua senha de acesso (administrador, supervisor ou visitante).</p><input id="sbPw" type="password" autocomplete="off" placeholder="Senha" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:15px"><div id="sbErr" style="color:#dc2626;font-size:13px;min-height:18px;margin:8px 0"></div><button style="width:100%;padding:10px;border:0;border-radius:8px;background:#0b5cab;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Entrar</button></form>';
   document.body.appendChild(w);const f=w.firstChild,i=w.querySelector('#sbPw'),e=w.querySelector('#sbErr');i.focus();
   const tentar=async v=>{try{if(await sbEntrar(v)){try{sessionStorage.setItem('pgsg_pw',v);}catch(x){}w.remove();res();return true;}}catch(x){e.textContent='Sem conexão com o servidor. Tente de novo.';return false;}e.textContent='Senha incorreta.';return false;};
   f.onsubmit=async ev=>{ev.preventDefault();e.textContent='';await tentar(i.value);i.value='';};
@@ -884,6 +888,7 @@ function renderKpis(){
 }
 function setSeg(id,v){$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
 function setView(v){
+  if(SB_PAPEL==='visitante'&&(v==='limpeza'||v==='coment'))v='geral';
   UI.view=v;
   $$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));
   $$('.view').forEach(s=>s.classList.toggle('active',s.id==='v-'+v));
@@ -1006,6 +1011,7 @@ function pedirAcesso(a,fixo){
       body.innerHTML='<p class="note" style="margin-bottom:12px">Escolha o seu nome para '+(a?'abrir <b>'+esc(a.nome)+'</b>':'entrar no <b>Checklist de Limpeza</b>')+'. Vai ser pedida a sua senha.</p><div class="encpick">'+ENC_DEF.map(e=>'<button type="button" class="encbtn" data-pick="'+e.id+'"><span class="av">'+esc(e.nome.charAt(0))+'</span><span class="nm">'+esc(e.nome)+(a&&a.enc.indexOf(e.id)>=0?'<small>Responsável por este checklist</small>':'<small>Encarregado</small>')+'</span>'+ic('chev')+'</button>').join('')+(a?'':'<button type="button" class="encbtn" data-pick="admin"><span class="av">T</span><span class="nm">Todos os encarregados<small>Administrador - vê o setor inteiro</small></span>'+ic('chev')+'</button>')+'</div>';
     }
     function senha(id){
+      if(SB_PAPEL==='admin'||SB_PAPEL==='supervisor'){UI.user=id;fim(true);closeModal();return;}
       body.innerHTML='<div class="encsel"><span class="av">'+esc(encNome(id).charAt(0))+'</span><b>'+esc(encNome(id))+'</b></div><div class="fld"><label for="acPw">Senha</label><input class="inp" id="acPw" type="password" autocomplete="off" style="width:100%" aria-describedby="acErr"></div><div class="err" id="acErr" role="alert"></div><div class="acts" style="margin-top:12px;display:flex;gap:8px">'+(fixo?'':'<button type="button" class="btn" id="acVolta">Voltar</button>')+'<button type="button" class="btn btn-p" id="acOk">Entrar</button></div>';
       const pw=$('#acPw',body);setTimeout(()=>pw.focus(),30);
       const tenta=()=>{if(senhaOk(id,pw.value)){UI.user=id;fim(true);closeModal();}else{$('#acErr',body).textContent='Senha incorreta. Tente de novo.';pw.value='';pw.focus();}};
@@ -1397,36 +1403,38 @@ function updSb(){
   const b=$('#sbUser');if(!b)return;
   b.innerHTML=UI.cu?avHTML(UI.cu,34)+'<div><b>'+esc(cuNome(UI.cu))+'</b>Conectado em Comentários</div>':'<div class="avatar">SG</div><div><b>Setor de Serviços Gerais</b>Dados salvos na nuvem</div>';
 }
-const nOcAb=()=>(S.ocorr||[]).filter(o=>!o.res).length;
+const ocVivas=()=>(S.ocorr||[]).filter(o=>!o.del);
+const nOcAb=()=>ocVivas().filter(o=>!o.res).length;
 function renderComent(){
   const v=$('#v-coment');
+  if(!UI.cu&&SB_PAPEL==='admin'){UI.cu='admin';try{sessionStorage.setItem('pgsg_cu','admin');}catch(e){}updSb();}
   if(!UI.cu){
     const sel=UI.lgSel;
-    v.innerHTML='<div class="card lg-wrap"><div class="sec-title"><div><h3>Entrar em Comentários e Ocorrências</h3><p>Escolha o seu usuário e digite a senha (a mesma do checklist)</p></div></div>'+
-     '<div class="lg-users" role="group" aria-label="Usuário">'+CU.map(u=>'<button type="button" class="lg-u" data-lg="'+u.id+'" aria-pressed="'+(sel===u.id)+'">'+avHTML(u.id,46)+esc(u.nome)+'</button>').join('')+'</div>'+
+    v.innerHTML='<div class="card lg-wrap"><div class="sec-title"><div><h3>Entrar em Comentários e Ocorrências</h3><p>Escolha o seu usuário para entrar</p></div></div>'+
+     '<div class="lg-users" role="group" aria-label="Usuário">'+CU.filter(u=>u.id!=='admin'||SB_PAPEL==='admin').map(u=>'<button type="button" class="lg-u" data-lg="'+u.id+'" aria-pressed="'+(sel===u.id)+'">'+avHTML(u.id,46)+esc(u.nome)+'</button>').join('')+'</div>'+
      (sel?'<div class="fld"><label for="lgPw">Senha de '+esc(cuNome(sel))+'</label><input class="inp" id="lgPw" type="password" autocomplete="off" aria-describedby="lgErr"></div><div class="err" id="lgErr" role="alert"></div><button class="btn btn-p" id="lgOk" style="width:100%;margin-top:8px">Entrar</button>':'<p class="note">Selecione um usuário para continuar.</p>')+'</div>';
     if(sel){const pw=$('#lgPw');setTimeout(()=>{try{pw.focus();}catch(e){}},20);}
     return;
   }
-  const me=UI.cu,adm=me==='admin',ab=nOcAb(),tot=S.ocorr.length;
+  const me=UI.cu,adm=me==='admin',ab=nOcAb(),tot=ocVivas().length;
   const head='<div class="card cm-head"><div class="who">'+avHTML(me,52)+'<div><b style="font-size:16px">'+esc(cuNome(me))+'</b><div class="note">'+(adm?'Administrador':'Encarregado')+' · conectado</div></div></div>'+
    '<div class="seg" id="segCsub" role="group" aria-label="Seção"><button data-v="oc" aria-pressed="'+(UI.csub==='oc')+'">Ocorrências'+(ab?' <span class="badge b-bad">'+ab+'</span>':'')+'</button><button data-v="cm" aria-pressed="'+(UI.csub==='cm')+'">Comentários</button></div>'+
    '<button class="btn" data-avpick>'+ic('star')+'Meu ícone</button><button class="btn" data-logout>Sair</button></div>';
   let body='';
   if(UI.csub==='oc'){
-    const f=UI.ocf,L=S.ocorr.filter(o=>f==='todas'||(f==='abertas'?!o.res:!!o.res)).slice().sort((a,b)=>(!a.res-!b.res)||b.t-a.t);
-    const cards=L.map(o=>{const pr=OC_PRIO[o.prio]||OC_PRIO.media,can=adm||o.u===me;
-      return '<div class="oc '+(o.res?'done':'open')+(o.prio==='media'?' p-m':'')+'"><div class="top">'+avHTML(o.u,32)+'<div style="flex:1;min-width:160px"><div class="ttl">'+esc(o.titulo)+'</div><div class="meta"><span>'+esc(cuNome(o.u))+'</span><span>'+fmtDT(o.t)+'</span><span>'+esc(o.local||'')+'</span><span>'+esc(o.tipo||'')+'</span></div></div><span class="badge '+pr[1]+'">Prioridade '+pr[0]+'</span><span class="badge '+(o.res?'b-ok':'b-warn')+'">'+(o.res?ic('check')+'Resolvida':'Em aberto')+'</span></div>'+
+    const f=UI.ocf,L=S.ocorr.filter(o=>(!o.del||SB_PAPEL==='admin')&&(f==='todas'||(f==='abertas'?!o.res:!!o.res))).slice().sort((a,b)=>(!a.res-!b.res)||b.t-a.t);
+    const cards=L.map(o=>{const pr=OC_PRIO[o.prio]||OC_PRIO.media,can=SB_PAPEL==='admin';
+      return '<div class="oc '+(o.res?'done':'open')+(o.prio==='media'?' p-m':'')+'"'+(o.del?' style="opacity:.55;border:1px dashed #dc2626"':'')+'><div class="top">'+avHTML(o.u,32)+'<div style="flex:1;min-width:160px"><div class="ttl">'+esc(o.titulo)+'</div><div class="meta"><span>'+esc(cuNome(o.u))+'</span><span>'+fmtDT(o.t)+'</span><span>'+esc(o.local||'')+'</span><span>'+esc(o.tipo||'')+'</span></div></div><span class="badge '+pr[1]+'">Prioridade '+pr[0]+'</span><span class="badge '+(o.res?'b-ok':'b-warn')+'">'+(o.res?ic('check')+'Resolvida':'Em aberto')+'</span></div>'+
        (o.desc?'<div class="desc">'+esc(o.desc)+'</div>':'')+(o.nf?'<div><img class="oci" data-ocimg="'+o.id+'" alt="Foto da ocorrência" style="display:none"></div>':'')+
        (o.res?'<div class="res"><b>Resolvida por '+esc(cuNome(o.res.u))+'</b> em '+fmtDT(o.res.t)+(o.res.nota?'<br>'+esc(o.res.nota):'')+'</div>':'')+
-       '<div class="acts">'+(o.res?'<button class="btn btn-sm" data-reab="'+o.id+'">'+ic('rot')+'Reabrir</button>':'<button class="btn btn-sm btn-p" data-res="'+o.id+'">'+ic('check')+'Marcar como resolvida</button>')+(can?'<button class="btn btn-sm" data-delo="'+o.id+'">'+ic('x')+'Excluir</button>':'')+'</div></div>';}).join('');
+       '<div class="acts">'+(o.res?'<button class="btn btn-sm" data-reab="'+o.id+'">'+ic('rot')+'Reabrir</button>':'<button class="btn btn-sm btn-p" data-res="'+o.id+'">'+ic('check')+'Marcar como resolvida</button>')+(o.del?'<span class="badge b-bad">Excluída por '+esc(cuNome(o.del.u))+' em '+fmtDT(o.del.t)+'</span><button class="btn btn-sm" data-resto="'+o.id+'">'+ic('rot')+'Restaurar</button>':(can?'<button class="btn btn-sm" data-delo="'+o.id+'">'+ic('x')+'Excluir</button>':''))+'</div></div>';}).join('');
     body='<div class="kpi3">'+statCard('tone-red','alert',ab,'Em aberto','Aguardando solução')+statCard('tone-green','check',tot-ab,'Resolvidas','Com data e responsável')+statCard('tone-blue','list',tot,'Total registrado',tot?pct(tot-ab,tot)+'% resolvido':'Nenhuma ocorrência ainda')+'</div>'+
      '<div class="card"><div class="toolbar"><div class="seg" id="segOcf" role="group" aria-label="Filtrar ocorrências">'+[['todas','Todas'],['abertas','Em aberto'],['resolvidas','Resolvidas']].map(x=>'<button data-v="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div><span class="grow"></span><button class="btn" data-ocsv'+(tot?'':' disabled')+'>'+ic('down')+'Relatório CSV</button><button class="btn btn-p" data-newoc>'+ic('plus')+'Nova ocorrência</button></div></div>'+
      '<div class="oc-list">'+(cards||'<div class="card empty">'+(tot?'Nenhuma ocorrência nesse filtro.':'Nenhuma ocorrência registrada. Use "Nova ocorrência" para abrir a primeira.')+'</div>')+'</div>';
   }else{
-    const L=S.coment.slice().sort((a,b)=>b.t-a.t);
+    const L=S.coment.filter(c=>!c.del||SB_PAPEL==='admin').sort((a,b)=>b.t-a.t);
     body='<div class="card"><div class="sec-title"><div><h3>Comentários</h3><p>Recados e avisos entre a equipe</p></div></div><div class="cm-form"><textarea class="inp" id="cmTxt" maxlength="600" placeholder="Escreva um comentário..." aria-label="Novo comentário"></textarea><button class="btn btn-p" id="cmSend">'+ic('chev')+'Enviar</button></div></div>'+
-     '<div class="card">'+(L.length?L.map(c=>'<div class="cm">'+avHTML(c.u,36)+'<div class="bd"><div class="nm">'+esc(cuNome(c.u))+' <span class="note" style="font-weight:400">· '+rel(c.t)+'</span></div><div class="tx">'+esc(c.txt)+'</div></div>'+(adm||c.u===me?'<button class="btn btn-sm" data-delc="'+c.id+'" aria-label="Excluir comentário">'+ic('x')+'</button>':'')+'</div>').join(''):'<div class="empty">Nenhum comentário ainda.</div>')+'</div>';
+     '<div class="card">'+(L.length?L.map(c=>'<div class="cm">'+avHTML(c.u,36)+'<div class="bd"><div class="nm">'+esc(cuNome(c.u))+' <span class="note" style="font-weight:400">· '+rel(c.t)+'</span></div><div class="tx">'+esc(c.txt)+'</div></div>'+(c.del?'<span class="badge b-bad">Excluído por '+esc(cuNome(c.del.u))+'</span><button class="btn btn-sm" data-restc="'+c.id+'">'+ic('rot')+'Restaurar</button>':(SB_PAPEL==='admin'?'<button class="btn btn-sm" data-delc="'+c.id+'" aria-label="Excluir comentário">'+ic('x')+'</button>':''))+'</div>').join(''):'<div class="empty">Nenhum comentário ainda.</div>')+'</div>';
   }
   v.innerHTML='<div class="stack">'+head+body+'</div>';
   v.querySelectorAll('[data-ocimg]').forEach(async im=>{try{const a=await getFotos('oc',im.dataset.ocimg,1);if(a[0]&&im.isConnected){im.src=a[0];im.style.display='';}}catch(e){}});
@@ -1450,13 +1458,13 @@ function modalOc(){
 }
 function ocCSV(){
   const h=['ID','Aberta_em','Aberta_por','Titulo','Descricao','Local','Tipo','Prioridade','Status','Resolvida_em','Resolvida_por','Nota_da_resolucao'];
-  const r=S.ocorr.slice().sort((a,b)=>a.t-b.t).map(o=>[o.id,fmtDT(o.t),cuNome(o.u),o.titulo,o.desc,o.local,o.tipo,(OC_PRIO[o.prio]||OC_PRIO.media)[0],o.res?'Resolvida':'Em aberto',o.res?fmtDT(o.res.t):'',o.res?cuNome(o.res.u):'',o.res?o.res.nota||'':'']);
+  const r=ocVivas().sort((a,b)=>a.t-b.t).map(o=>[o.id,fmtDT(o.t),cuNome(o.u),o.titulo,o.desc,o.local,o.tipo,(OC_PRIO[o.prio]||OC_PRIO.media)[0],o.res?'Resolvida':'Em aberto',o.res?fmtDT(o.res.t):'',o.res?cuNome(o.res.u):'',o.res?o.res.nota||'':'']);
   return '﻿'+[h].concat(r).map(a=>a.map(cell).join(';')).join('\r\n')+'\r\n';
 }
 $('#v-coment').addEventListener('click',async e=>{
   const t=e.target,q=s=>t.closest(s);
   let b;
-  if(b=q('[data-lg]')){UI.lgSel=b.dataset.lg;renderComent();return;}
+  if(b=q('[data-lg]')){if(b.dataset.lg==='admin'&&SB_PAPEL!=='admin')return;cuSet(b.dataset.lg);UI.lgSel=null;render();toast('Bem-vindo, '+cuNome(b.dataset.lg).split(' ')[0]+'.','ok');return;}
   if(q('#lgOk')){tentaLogin();return;}
   if(!UI.cu)return;
   if(b=q('#segCsub button')){UI.csub=b.dataset.v;renderComent();return;}
@@ -1476,10 +1484,12 @@ $('#v-coment').addEventListener('click',async e=>{
     return;
   }
   if(b=q('[data-reab]')){const o=S.ocorr.find(x=>x.id===b.dataset.reab);if(!o)return;o.res=null;logEv('warn','Ocorrência reaberta por '+cuNome(UI.cu)+': '+o.titulo+'.');save();render();return;}
-  if(b=q('[data-delo]')){const o=S.ocorr.find(x=>x.id===b.dataset.delo);if(!o)return;if(!await askConfirm('Excluir a ocorrência "'+o.titulo+'"? Essa ação não pode ser desfeita.','Excluir'))return;delFotos('oc',o.id,o.nf||0);S.ocorr=S.ocorr.filter(x=>x.id!==o.id);save();render();toast('Ocorrência excluída.');return;}
+  if(b=q('[data-delo]')){if(SB_PAPEL!=='admin')return;const o=S.ocorr.find(x=>x.id===b.dataset.delo);if(!o)return;if(!await askConfirm('Excluir a ocorrência "'+o.titulo+'"? Só o administrador continua vendo ela, e pode restaurar.','Excluir'))return;o.del={u:UI.cu||'admin',t:Date.now()};logEv('warn','Ocorrência excluída pelo administrador: '+o.titulo+'.');save();render();toast('Ocorrência excluída.');return;}
+  if(b=q('[data-resto]')){if(SB_PAPEL!=='admin')return;const o=S.ocorr.find(x=>x.id===b.dataset.resto);if(!o)return;delete o.del;save();render();toast('Ocorrência restaurada.','ok');return;}
+  if(b=q('[data-restc]')){if(SB_PAPEL!=='admin')return;const c=S.coment.find(x=>x.id===b.dataset.restc);if(!c)return;delete c.del;save();renderComent();return;}
   if(b=q('[data-ocimg]')){if(b.src)openModal({title:'Foto da ocorrência',body:'<div class="lightbox" style="text-align:center"><img src="'+b.src+'" alt="Foto da ocorrência" style="max-width:100%;border-radius:12px"></div>'});return;}
   if(q('#cmSend')){const tx=$('#cmTxt').value.trim();if(!tx){toast('Escreva algo antes de enviar.');return;}S.coment.push({id:ocId(),t:Date.now(),u:UI.cu,txt:tx});save();renderComent();toast('Comentário enviado.','ok');return;}
-  if(b=q('[data-delc]')){const c=S.coment.find(x=>x.id===b.dataset.delc);if(!c)return;if(!await askConfirm('Excluir este comentário?','Excluir'))return;S.coment=S.coment.filter(x=>x.id!==c.id);save();renderComent();return;}
+  if(b=q('[data-delc]')){if(SB_PAPEL!=='admin')return;const c=S.coment.find(x=>x.id===b.dataset.delc);if(!c)return;if(!await askConfirm('Excluir este comentário? Só o administrador continua vendo, e pode restaurar.','Excluir'))return;c.del={u:UI.cu||'admin',t:Date.now()};save();renderComent();return;}
 });
 function tentaLogin(){
   const pw=$('#lgPw');if(!pw||!UI.lgSel)return;
@@ -1637,7 +1647,8 @@ const ADM={s:'ab3b59a0c431cf4f7dcf86e3949fdb58',n:150000,h:'da929efb6a952d10c722
 let admAte=0;
 async function hashAdm(p){const salt=Uint8Array.from(ADM.s.match(/../g).map(x=>parseInt(x,16)));const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:ADM.n},k,256);return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
 function admBloq(){try{const t=+localStorage.getItem('pgsg_adm_bloq')||0;return t>Date.now()?Math.ceil((t-Date.now())/1000):0;}catch(e){return 0;}}
-function pedirAdmin(){
+function pedirAdmin(){if(SB_PAPEL==='admin')return Promise.resolve(true);toast('Só o administrador pode fazer isso.','bad');return Promise.resolve(false);}
+function pedirAdminAntigo(){
   if(Date.now()<admAte){admAte=Date.now()+20*60000;return Promise.resolve(true);}
   return new Promise(res=>{
     let ok=false;
@@ -1971,7 +1982,7 @@ function init(){
   $('#gFilter').value=UI.filtro;
   $('#selTipo').innerHTML='<option value="todos">Todos os tipos</option>'+TIPOS.map(t=>'<option>'+esc(t)+'</option>').join('');
   $('#gFilter').onchange=async e=>{if(!await leaveOk()){e.target.value=UI.filtro;return;}if(!await entrarPessoa(e.target.value))e.target.value=UI.filtro;};
-  $('#nav').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.view==='limpeza'){if(!await entrarLimpeza())return;}setView(b.dataset.view);};
+  $('#nav').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(SB_PAPEL==='visitante'&&(b.dataset.view==='limpeza'||b.dataset.view==='coment'))return;if(b.dataset.view==='limpeza'){if(!await entrarLimpeza())return;}setView(b.dataset.view);};
   $('#menuBtn').onclick=openSidebar;$('#sbClose').onclick=closeSidebar;$('#scrim').onclick=closeSidebar;
   $('#bell').onclick=()=>goTo('limpeza','nao');
   $('#btnReset').onclick=async()=>{
@@ -1985,7 +1996,7 @@ function init(){
   setInterval(()=>{checkRollover();if(!$('#ovl').classList.contains('open')){renderKpis();if(UI.view==='geral')renderGeral();}},30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRollover();});
 }
-sbTela().then(()=>{init();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();if(SB_PAPEL!=='admin'){const u=document.getElementById('sbUser');if(u)u.insertAdjacentHTML('beforeend','<div class="note" style="margin-top:6px;opacity:.8">Modo leitura: alterações não são salvas na nuvem</div>');}});
+sbTela().then(()=>{document.body.classList.add('r-'+SB_PAPEL);const ac=$('#addForm');if(ac)ac.closest('.card').classList.add('so-adm');init();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();{const u=document.getElementById('sbUser');if(u)u.insertAdjacentHTML('beforeend','<div class="note" style="margin-top:6px;opacity:.8">Acesso: '+({admin:'Administrador',supervisor:'Supervisor',visitante:'Visitante (só visualização)'})[SB_PAPEL]+'</div>');}});
 </script>
 <script>
 /* =====================================================================
