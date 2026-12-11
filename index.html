@@ -421,7 +421,7 @@ td.n,th.n{text-align:right}
   </nav>
   <div class="sb-foot">
     <button class="btn-reset" id="btnReset"><svg class="ic" data-i="rot"></svg>Zerar Painel</button>
-    <div class="sb-user" id="sbUser"><div class="avatar">SG</div><div><b>Setor de Serviços Gerais</b>Dados salvos na nuvem (Supabase)</div></div>
+    <div class="sb-user" id="sbUser"><div class="avatar">SG</div><div><b>Setor de Serviços Gerais</b>Dados salvos na nuvem</div></div>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -745,11 +745,21 @@ function checkRollover(){
   if(era){setDia(h);toast('Novo dia: os checklists de '+fmtDia(h)+' começam zerados. O dia anterior ficou salvo.','ok');}else render();
 }
 function pruneMov(){const lim=Date.now()-180*864e5;S.mov=(S.mov||[]).filter(m=>m.t>=lim).slice(-4000);return S.mov;}
-/* Sincronização com Supabase: o estado (sem fotos) é copiado para a nuvem e carregado ao abrir */
-const SB_URL='https://ioephnjmzwlypnvbtlpl.supabase.co/rest/v1/painel_sg_estado',SB_KEY='sb_publishable_Sg7W6kyYtI_ZkCztA18EWw_HwPBpVwt',SB_H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
-let sbT=null;
-function sbPush(out){clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{const r=await fetch(SB_URL+'?on_conflict=id',{method:'POST',headers:{...SB_H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:'principal',dados:{S:out,filtro:UI.filtro,t:t},atualizado_em:new Date(t).toISOString()})});if(r.ok)localStorage.setItem('pgsg_sync_t',String(t));}catch(e){}},2000);}
-async function sbPull(){try{const r=await fetch(SB_URL+'?id=eq.principal&select=dados',{headers:SB_H});if(!r.ok)return;const a=await r.json();if(!a.length)return;const d=a[0].dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;if(d&&d.S&&d.t>lt){localStorage.setItem(KEY,JSON.stringify({S:d.S,filtro:d.filtro}));localStorage.setItem('pgsg_sync_t',String(d.t));}}catch(e){}}
+/* Nuvem (Supabase): acesso por senha; só o administrador grava. A conferência das senhas é feita no servidor. */
+const SB_RPC='https://ioephnjmzwlypnvbtlpl.supabase.co/rest/v1/rpc/',SB_KEY='sb_publishable_Sg7W6kyYtI_ZkCztA18EWw_HwPBpVwt',SB_H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
+let sbT=null,SB_PW=null,SB_PAPEL=null;
+const sbCall=async(fn,args)=>{const r=await fetch(SB_RPC+fn,{method:'POST',headers:SB_H,body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json();};
+function sbPush(out){if(SB_PAPEL!=='admin')return;clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:out,filtro:UI.filtro,t:t}}))localStorage.setItem('pgsg_sync_t',String(t));}catch(e){}},2000);}
+async function sbEntrar(pw){const r=await sbCall('sg_ler',{p_senha:pw});if(!r||!r.ok)return false;SB_PW=pw;SB_PAPEL=r.papel;const d=r.dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;
+  if(d&&d.S&&(r.papel!=='admin'||d.t>lt)){localStorage.setItem(KEY,JSON.stringify({S:d.S,filtro:d.filtro}));localStorage.setItem('pgsg_sync_t',String(d.t));}return true;}
+function sbTela(){return new Promise(res=>{
+  const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a3f78;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
+  w.innerHTML='<form style="background:#fff;border-radius:14px;padding:28px;width:320px;box-shadow:0 10px 40px #0006"><h2 style="margin:0 0 4px;color:#0f172a;font-size:20px">Serviços Gerais</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Digite a senha de acesso. Administradores usam a senha de administrador para editar.</p><input id="sbPw" type="password" autocomplete="off" placeholder="Senha" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:15px"><div id="sbErr" style="color:#dc2626;font-size:13px;min-height:18px;margin:8px 0"></div><button style="width:100%;padding:10px;border:0;border-radius:8px;background:#0b5cab;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Entrar</button></form>';
+  document.body.appendChild(w);const f=w.firstChild,i=w.querySelector('#sbPw'),e=w.querySelector('#sbErr');i.focus();
+  const tentar=async v=>{try{if(await sbEntrar(v)){try{sessionStorage.setItem('pgsg_pw',v);}catch(x){}w.remove();res();return true;}}catch(x){e.textContent='Sem conexão com o servidor. Tente de novo.';return false;}e.textContent='Senha incorreta.';return false;};
+  f.onsubmit=async ev=>{ev.preventDefault();e.textContent='';await tentar(i.value);i.value='';};
+  let sv=null;try{sv=sessionStorage.getItem('pgsg_pw');}catch(x){}if(sv)tentar(sv).then(ok=>{if(!ok)e.textContent='';});
+});}
 function save(){
   commitDay();
   const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null};
@@ -1334,7 +1344,7 @@ function avHTML(id,sz){sz=sz||34;const e=S.avatars&&S.avatars[id];return '<span 
 function cuSet(id){UI.cu=id;try{if(id)sessionStorage.setItem('pgsg_cu',id);else sessionStorage.removeItem('pgsg_cu');}catch(e){}updSb();}
 function updSb(){
   const b=$('#sbUser');if(!b)return;
-  b.innerHTML=UI.cu?avHTML(UI.cu,34)+'<div><b>'+esc(cuNome(UI.cu))+'</b>Conectado em Comentários</div>':'<div class="avatar">SG</div><div><b>Setor de Serviços Gerais</b>Dados salvos na nuvem (Supabase)</div>';
+  b.innerHTML=UI.cu?avHTML(UI.cu,34)+'<div><b>'+esc(cuNome(UI.cu))+'</b>Conectado em Comentários</div>':'<div class="avatar">SG</div><div><b>Setor de Serviços Gerais</b>Dados salvos na nuvem</div>';
 }
 const nOcAb=()=>(S.ocorr||[]).filter(o=>!o.res).length;
 function renderComent(){
@@ -1895,7 +1905,7 @@ function init(){
   setInterval(()=>{checkRollover();if(!$('#ovl').classList.contains('open')){renderKpis();if(UI.view==='geral')renderGeral();}},30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRollover();});
 }
-sbPull().finally(init);
+sbTela().then(()=>{init();if(SB_PAPEL!=='admin'){const u=document.getElementById('sbUser');if(u)u.insertAdjacentHTML('beforeend','<div class="note" style="margin-top:6px;opacity:.8">Modo leitura: alterações não são salvas na nuvem</div>');}});
 </script>
 <script>
 /* =====================================================================
