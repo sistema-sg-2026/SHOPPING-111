@@ -1571,16 +1571,44 @@ function modalEntrada(){
     logEv('info','Entrada lançada no almoxarifado: +'+nfm(v)+' '+i.un+' de '+i.desc+'.');save();closeModal();render();toast('+'+nfm(v)+' '+i.un+' de '+i.desc+' somadas ao estoque.','ok');
   };
 }
+function modalRequisicao(){
+  const A=S.almox;if(!A)return;
+  const lista=A.itens.filter(i=>i.qtd>0).sort((a,b)=>a.desc.localeCompare(b.desc,'pt-BR'));
+  const chave=i=>i.cod+' · '+i.desc;
+  const m=openModal({title:'Requisitar item do estoque',body:'<p class="note">Tira as unidades da quantidade atual e atualiza o valor total na hora. Vale até a próxima importação do relatório, que já traz a posição do sistema.</p>'+
+    '<div class="fld"><label for="rqQ">Item</label><input class="inp" id="rqQ" list="rqDl" autocomplete="off" placeholder="Digite o nome ou o código (ex.: luva)"></div><datalist id="rqDl">'+lista.map(i=>'<option value="'+esc(chave(i))+'"></option>').join('')+'</datalist>'+
+    '<div class="fld"><label for="rqN">Unidades requisitadas</label><input class="inp" id="rqN" type="number" min="0" step="any" inputmode="decimal" placeholder="Ex.: 5"></div>'+
+    '<div class="fld"><label for="rqO">Quem requisitou / observação (opcional)</label><input class="inp" id="rqO" type="text" maxlength="120" placeholder="Ex.: Maria, limpeza do 2º piso"></div>'+
+    '<div class="note" id="rqPrev" style="min-height:20px"></div><p class="err" id="rqErr" style="min-height:18px"></p>',
+    foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="rqOk">Tirar do estoque</button>'});
+  const q=$('#rqQ',m),n=$('#rqN',m),o=$('#rqO',m),pv=$('#rqPrev',m),er=$('#rqErr',m);
+  const acha=()=>{const t=q.value.trim();if(!t)return null;let i=A.itens.find(x=>chave(x)===t);if(i)return i;const k=norm(t);const c=A.itens.filter(x=>norm(x.cod+' '+x.desc).includes(k));return c.length===1?c[0]:null;};
+  const prev=()=>{const i=acha(),v=parseFloat(n.value);er.textContent='';
+    if(!i){pv.textContent=q.value.trim()?'Escolha um item da lista.':'';return;}
+    if(!(v>0)){pv.innerHTML='Atual: <b>'+nfm(i.qtd)+' '+esc(i.un)+'</b>';return;}
+    pv.innerHTML='Atual: <b>'+nfm(i.qtd)+'</b> → novo: <b>'+nfm(alxRound(i.qtd-v))+' '+esc(i.un)+'</b> · valor do item: '+brl(i.vt)+' → <b>'+brl(alxRound((i.qtd-v)*i.vu))+'</b>';};
+  q.addEventListener('input',prev);n.addEventListener('input',prev);
+  $('#rqOk',m).onclick=()=>{
+    const i=acha(),v=parseFloat(n.value);
+    if(!i){er.textContent='Escolha um item da lista.';return;}
+    if(!(v>0)||v>1e6){er.textContent='Digite quantas unidades saíram (maior que zero).';return;}
+    if(v>i.qtd){er.textContent='Saldo insuficiente: há só '+nfm(i.qtd)+' '+i.un+' em estoque.';return;}
+    if(!Array.isArray(A.aj))A.aj=[];
+    A.aj.push({t:Date.now(),cod:i.cod,desc:i.desc,q:-v,obs:o.value.trim(),ult0:i.ult,vt0:i.vt});
+    i.qtd=alxRound(i.qtd-v);i.vt=alxRound(i.qtd*i.vu);i.ult=UI.hoje;
+    logEv('info','Requisição no almoxarifado: -'+nfm(v)+' '+i.un+' de '+i.desc+(o.value.trim()?' ('+o.value.trim()+')':'')+'.');save();closeModal();render();toast('-'+nfm(v)+' '+i.un+' de '+i.desc+' tiradas do estoque.','ok');
+  };
+}
 function alxDesfazer(k){
   const A=S.almox;if(!A||!Array.isArray(A.aj)||!A.aj[k])return;
   const a=A.aj[k],i=A.itens.find(x=>x.cod===a.cod);
   if(i){i.qtd=alxRound(i.qtd-a.q);i.vt=alxRound(i.qtd*i.vu);i.ult=a.ult0;}
-  A.aj.splice(k,1);logEv('info','Entrada desfeita: -'+nfm(a.q)+' de '+a.desc+'.');save();render();toast('Entrada desfeita.','ok');
+  A.aj.splice(k,1);logEv('info','Lançamento desfeito: '+(a.q<0?'+'+nfm(-a.q):'-'+nfm(a.q))+' de '+a.desc+'.');save();render();toast('Lançamento desfeito.','ok');
 }
 function alxAjCard(A){
   const aj=A.aj||[];if(!aj.length)return '';
-  return '<div class="card"><div class="sec-title"><div><h3>Entradas lançadas à mão ('+aj.length+')</h3><p>Valem até a próxima importação do relatório. Pode desfazer uma entrada lançada errada.</p></div></div><div class="tbl-wrap"><table><thead><tr><th>Quando</th><th>Item</th><th class="n">Unidades</th><th>Observação</th><th></th></tr></thead><tbody>'+
-    aj.map((a,k)=>({a:a,k:k})).reverse().map(x=>'<tr><td>'+rel(x.a.t)+'</td><td>'+esc(x.a.desc)+'</td><td class="n"><b>+'+nfm(x.a.q)+'</b></td><td>'+esc(x.a.obs||'')+'</td><td class="n"><button class="btn" data-alxund="'+x.k+'">Desfazer</button></td></tr>').join('')+'</tbody></table></div></div>';
+  return '<div class="card"><div class="sec-title"><div><h3>Entradas e requisições lançadas à mão ('+aj.length+')</h3><p>Valem até a próxima importação do relatório. Pode desfazer um lançamento errado.</p></div></div><div class="tbl-wrap"><table><thead><tr><th>Quando</th><th>Item</th><th class="n">Unidades</th><th>Observação</th><th></th></tr></thead><tbody>'+
+    aj.map((a,k)=>({a:a,k:k})).reverse().map(x=>'<tr><td>'+rel(x.a.t)+'</td><td>'+esc(x.a.desc)+'</td><td class="n"><b>'+(x.a.q<0?'−':'+')+nfm(Math.abs(x.a.q))+'</b></td><td>'+esc(x.a.obs||'')+'</td><td class="n"><button class="btn" data-alxund="'+x.k+'">Desfazer</button></td></tr>').join('')+'</tbody></table></div></div>';
 }
 function previaAlmox(p,nome){
   const old=S.almox,tot=p.itens.reduce((s,i)=>s+i.vt,0),un=p.itens.reduce((s,i)=>s+i.qtd,0);
@@ -1669,7 +1697,7 @@ function renderAlmox(){
   let mud='';
   if(pv){const ch=it.map(i=>({i:i,v:pv.q[i.cod]===undefined?null:i.qtd-pv.q[i.cod]})).filter(x=>x.v);const sai=ch.filter(x=>x.v<0).sort((a,b)=>a.v-b.v),ent=ch.filter(x=>x.v>0);
     mud='<div class="card"><div class="sec-title"><div><h3>O que mudou desde '+fmtDia(pv.data)+'</h3><p>'+sai.length+(sai.length===1?' item com saída':' itens com saída')+' e '+ent.length+' com entrada. Pode ser o consumo real do período.</p></div></div>'+(sai.length?'<div class="chips">'+sai.slice(0,8).map(x=>'<span class="badge b-warn">'+esc(x.i.desc.slice(0,34))+' · '+nfm(x.v)+'</span>').join(' ')+'</div>':'<div class="empty">Nenhuma saída entre as duas posições.</div>')+'</div>';}
-  box.innerHTML='<div class="card cm-head"><div class="who"><div><b style="font-size:16px">Posição de '+fmtDia(A.data)+'</b><div class="note">Importada '+rel(A.imp.t)+' · '+esc(A.imp.nome)+'</div></div></div><button class="btn" data-alxcsv>'+ic('down')+'Exportar CSV</button><button class="btn" data-alxjson title="Salva a posição atual num arquivo para mandar a outra pessoa">'+ic('down')+'Salvar posição para enviar</button><button class="btn" data-alxopen title="Abre uma posição salva por este painel">'+ic('up')+'Abrir posição enviada</button><button class="btn btn-p" data-alxent>'+ic('plus')+'Lançar entrada</button><button class="btn btn-p" data-alximp>'+ic('lock')+'Atualizar relatório (admin)</button></div>'+
+  box.innerHTML='<div class="card cm-head"><div class="who"><div><b style="font-size:16px">Posição de '+fmtDia(A.data)+'</b><div class="note">Importada '+rel(A.imp.t)+' · '+esc(A.imp.nome)+'</div></div></div><button class="btn" data-alxcsv>'+ic('down')+'Exportar CSV</button><button class="btn" data-alxjson title="Salva a posição atual num arquivo para mandar a outra pessoa">'+ic('down')+'Salvar posição para enviar</button><button class="btn" data-alxopen title="Abre uma posição salva por este painel">'+ic('up')+'Abrir posição enviada</button><button class="btn btn-p" data-alxent>'+ic('plus')+'Lançar entrada</button><button class="btn btn-p" data-alxreq>'+ic('minus')+'Requisitar itens</button><button class="btn btn-p" data-alximp>'+ic('lock')+'Atualizar relatório (admin)</button></div>'+
    alxAjCard(A)+'<div class="cards4">'+statCard('tone-blue','box',it.length,'Itens no almoxarifado',nfm(un)+' unidades')+statCard('tone-green','list',brl(tot),'Valor em estoque','Soma da posição importada')+statCard('tone-red','alert',mn,'No estoque mínimo','Marcados pelo sistema de origem')+statCard('tone-amber','clock',pr.length,'Parados há mais de 180 dias',brl(pr.reduce((s,i)=>s+i.vt,0))+' parados')+'</div>'+segCards+alxDashHtml(it,sg,tot)+mud+
    '<div class="card"><div class="toolbar"><input class="inp grow" id="alxQ" type="search" placeholder="Buscar item ou código..." aria-label="Buscar no almoxarifado" value="'+esc(UI.alx.q)+'"><select class="sel" id="alxSeg" aria-label="Segmento"><option value="todos">Todos os segmentos</option>'+segs.map(s=>'<option value="'+esc(s)+'"'+(UI.alx.seg===s?' selected':'')+'>'+esc(SEG_LB[s]||s)+'</option>').join('')+'</select><select class="sel" id="alxSt" aria-label="Situação">'+[['todos','Todas as situações'],['min','Estoque mínimo'],['exc','Máximo / excessivo'],['parado','Parados > 180 dias']].map(x=>'<option value="'+x[0]+'"'+(UI.alx.st===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select><select class="sel" id="alxOrd" aria-label="Ordenar">'+[['valor','Maior valor'],['desc','Descrição A-Z'],['mov','Movimento mais antigo'],['qtd','Menor quantidade']].map(x=>'<option value="'+x[0]+'"'+(UI.alx.ord===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>'+
    '<p class="note" id="alxCount" style="margin:10px 0 6px"></p><div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Descrição</th><th>Segmento</th><th class="n">Qtde.</th><th class="n">Mín / Máx</th><th class="n">Unitário</th><th class="n">Total</th><th class="n">Último mov.</th>'+(pv?'<th class="n">Variação</th>':'')+'<th>Situação</th></tr></thead><tbody id="alxBody"></tbody></table></div>'+
@@ -1683,6 +1711,7 @@ function renderAlmox(){
     const sb=e.target.closest('[data-alxseg]');
     if(sb){const s=sb.getAttribute('data-alxseg');UI.alx.seg=UI.alx.seg===s?'todos':s;const sel=$('#alxSeg');if(sel)sel.value=UI.alx.seg;alxSegSync();alxTabela();return;}
     if(e.target.closest('[data-alxent]')){pedirAdmin().then(ok=>{if(ok)modalEntrada();});return;}
+    if(e.target.closest('[data-alxreq]')){pedirAdmin().then(ok=>{if(ok)modalRequisicao();});return;}
     const ud=e.target.closest('[data-alxund]');if(ud){const k=+ud.getAttribute('data-alxund');pedirAdmin().then(ok=>{if(ok)alxDesfazer(k);});return;}
     if(e.target.closest('[data-alxopen]')){$('#alxJson').click();return;}
     if(e.target.closest('[data-alxjson]')){if(S.almox)entregarArquivo('posicao-almoxarifado-'+S.almox.data+'.json',JSON.stringify(S.almox));return;}
