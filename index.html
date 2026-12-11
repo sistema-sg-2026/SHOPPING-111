@@ -421,7 +421,7 @@ td.n,th.n{text-align:right}
   </nav>
   <div class="sb-foot">
     <button class="btn-reset" id="btnReset"><svg class="ic" data-i="rot"></svg>Zerar Painel</button>
-    <div class="sb-user" id="sbUser"><div class="avatar">SG</div><div><b>Setor de Serviços Gerais</b>Dados salvos neste navegador</div></div>
+    <div class="sb-user" id="sbUser"><div class="avatar">SG</div><div><b>Setor de Serviços Gerais</b>Dados salvos na nuvem (Supabase)</div></div>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -745,10 +745,15 @@ function checkRollover(){
   if(era){setDia(h);toast('Novo dia: os checklists de '+fmtDia(h)+' começam zerados. O dia anterior ficou salvo.','ok');}else render();
 }
 function pruneMov(){const lim=Date.now()-180*864e5;S.mov=(S.mov||[]).filter(m=>m.t>=lim).slice(-4000);return S.mov;}
+/* Sincronização com Supabase: o estado (sem fotos) é copiado para a nuvem e carregado ao abrir */
+const SB_URL='https://ioephnjmzwlypnvbtlpl.supabase.co/rest/v1/painel_sg_estado',SB_KEY='sb_publishable_Sg7W6kyYtI_ZkCztA18EWw_HwPBpVwt',SB_H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
+let sbT=null;
+function sbPush(out){clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{const r=await fetch(SB_URL+'?on_conflict=id',{method:'POST',headers:{...SB_H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:'principal',dados:{S:out,filtro:UI.filtro,t:t},atualizado_em:new Date(t).toISOString()})});if(r.ok)localStorage.setItem('pgsg_sync_t',String(t));}catch(e){}},2000);}
+async function sbPull(){try{const r=await fetch(SB_URL+'?id=eq.principal&select=dados',{headers:SB_H});if(!r.ok)return;const a=await r.json();if(!a.length)return;const d=a[0].dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;if(d&&d.S&&d.t>lt){localStorage.setItem(KEY,JSON.stringify({S:d.S,filtro:d.filtro}));localStorage.setItem('pgsg_sync_t',String(d.t));}}catch(e){}}
 function save(){
   commitDay();
   const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null};
-  try{localStorage.setItem(KEY,JSON.stringify({S:out,filtro:UI.filtro}));}
+  try{localStorage.setItem(KEY,JSON.stringify({S:out,filtro:UI.filtro}));sbPush(out);}
   catch(e){if(!warned){warned=true;toast('Armazenamento do navegador indisponível ou cheio. As alterações valem só nesta sessão.','bad');}}
 }
 function load(){
@@ -1329,7 +1334,7 @@ function avHTML(id,sz){sz=sz||34;const e=S.avatars&&S.avatars[id];return '<span 
 function cuSet(id){UI.cu=id;try{if(id)sessionStorage.setItem('pgsg_cu',id);else sessionStorage.removeItem('pgsg_cu');}catch(e){}updSb();}
 function updSb(){
   const b=$('#sbUser');if(!b)return;
-  b.innerHTML=UI.cu?avHTML(UI.cu,34)+'<div><b>'+esc(cuNome(UI.cu))+'</b>Conectado em Comentários</div>':'<div class="avatar">SG</div><div><b>Setor de Serviços Gerais</b>Dados salvos neste navegador</div>';
+  b.innerHTML=UI.cu?avHTML(UI.cu,34)+'<div><b>'+esc(cuNome(UI.cu))+'</b>Conectado em Comentários</div>':'<div class="avatar">SG</div><div><b>Setor de Serviços Gerais</b>Dados salvos na nuvem (Supabase)</div>';
 }
 const nOcAb=()=>(S.ocorr||[]).filter(o=>!o.res).length;
 function renderComent(){
@@ -1890,7 +1895,7 @@ function init(){
   setInterval(()=>{checkRollover();if(!$('#ovl').classList.contains('open')){renderKpis();if(UI.view==='geral')renderGeral();}},30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRollover();});
 }
-init();
+sbPull().finally(init);
 </script>
 <script>
 /* =====================================================================
