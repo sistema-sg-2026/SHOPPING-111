@@ -427,6 +427,7 @@ td.n,th.n{text-align:right}
   </nav>
   <div class="sb-foot">
     <button class="btn-reset" id="btnReset"><svg class="ic" data-i="rot"></svg>Zerar Painel</button>
+    <button class="btn-reset" id="btnSair" type="button" style="margin-bottom:8px"><svg class="ic" data-i="x"></svg>Sair</button>
     <div class="sb-user" id="sbUser"><div class="avatar">SG</div><div><b>Setor de Serviços Gerais</b>Dados salvos na nuvem</div></div>
   </div>
 </aside>
@@ -785,8 +786,9 @@ async function sbAtualiza(){
 }
 function sbTela(){return new Promise(res=>{
   const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a3f78;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif';
-  w.innerHTML='<form style="background:#fff;border-radius:14px;padding:28px;width:320px;box-shadow:0 10px 40px #0006"><h2 style="margin:0 0 4px;color:#0f172a;font-size:20px">Serviços Gerais</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Digite a sua senha. Cada supervisor tem a própria senha.</p><input id="sbPw" type="password" autocomplete="off" placeholder="Senha" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:15px"><div id="sbErr" style="color:#dc2626;font-size:13px;min-height:18px;margin:8px 0"></div><button style="width:100%;padding:10px;border:0;border-radius:8px;background:#0b5cab;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Entrar</button></form>';
+  w.innerHTML='<form style="background:#fff;border-radius:14px;padding:28px;width:320px;box-shadow:0 10px 40px #0006"><h2 style="margin:0 0 4px;color:#0f172a;font-size:20px">Serviços Gerais</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Digite a sua senha. Cada supervisor tem a própria senha.</p><div style="position:relative"><input id="sbPw" type="password" autocomplete="off" placeholder="Senha" style="width:100%;box-sizing:border-box;padding:10px 44px 10px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:15px"><button type="button" id="sbEye" aria-label="Mostrar senha" aria-pressed="false" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;cursor:pointer;color:#64748b;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div id="sbErr" style="color:#dc2626;font-size:13px;min-height:18px;margin:8px 0"></div><button style="width:100%;padding:10px;border:0;border-radius:8px;background:#0b5cab;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Entrar</button></form>';
   document.body.appendChild(w);const f=w.firstChild,i=w.querySelector('#sbPw'),e=w.querySelector('#sbErr');i.focus();
+  const ey=w.querySelector('#sbEye');ey.onclick=()=>{const v=i.type==='password';i.type=v?'text':'password';ey.setAttribute('aria-pressed',v);ey.setAttribute('aria-label',v?'Ocultar senha':'Mostrar senha');ey.style.color=v?'#0b5cab':'#64748b';i.focus();};
   const tentar=async v=>{try{if(await sbEntrar(v)){try{sessionStorage.setItem('pgsg_pw',v);}catch(x){}w.remove();res();return true;}}catch(x){e.textContent='Sem conexão com o servidor. Tente de novo.';return false;}e.textContent='Senha incorreta.';return false;};
   f.onsubmit=async ev=>{ev.preventDefault();e.textContent='';await tentar(i.value);i.value='';};
   let sv=null;try{sv=sessionStorage.getItem('pgsg_pw');}catch(x){}if(sv)tentar(sv).then(ok=>{if(!ok)e.textContent='';});
@@ -867,7 +869,7 @@ function readImage(file){
 }
 
 /* ===== KPIs do topo, navegação e filtro global ===== */
-const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 4 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
+const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
 function counts(){
   const A=ambs(),I=itens();
   return {tot:A.length,limpo:A.filter(a=>a.status==='limpo').length,nao:A.filter(a=>a.status==='nao').length,pend:A.filter(a=>a.status==='pendente').length,
@@ -2004,7 +2006,7 @@ function init(){
   setInterval(()=>{checkRollover();if(!$('#ovl').classList.contains('open')){renderKpis();if(UI.view==='geral')renderGeral();}},30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRollover();});
 }
-sbTela().then(()=>{document.body.classList.add('r-'+SB_PAPEL);const ac=$('#addForm');if(ac)ac.closest('.card').classList.add('so-adm');init();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();{const u=document.getElementById('sbUser');if(u)u.insertAdjacentHTML('beforeend','<div class="note" style="margin-top:6px;opacity:.8">Acesso: '+({admin:'Administrador',supervisor:'Supervisor',visitante:'Visitante (só visualização)'})[SB_PAPEL]+'</div>');}});
+sbTela().then(()=>{$('#btnSair').onclick=()=>{try{sessionStorage.removeItem('pgsg_pw');sessionStorage.removeItem('pgsg_cu');}catch(e){}location.reload();};document.body.classList.add('r-'+SB_PAPEL);const ac=$('#addForm');if(ac)ac.closest('.card').classList.add('so-adm');init();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();{const u=document.getElementById('sbUser');if(u)u.insertAdjacentHTML('beforeend','<div class="note" style="margin-top:6px;opacity:.8">Acesso: '+({admin:'Administrador',supervisor:'Supervisor',visitante:'Visitante (só visualização)'})[SB_PAPEL]+'</div>');}});
 </script>
 <script>
 /* =====================================================================
