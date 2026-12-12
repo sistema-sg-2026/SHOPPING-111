@@ -35,6 +35,27 @@ body:not(.r-admin) #btnReset,body:not(.r-admin) #btnImp,body:not(.r-admin) #btnC
 body.r-visitante #nav [data-view="limpeza"],body.r-visitante #nav [data-view="coment"],body.r-visitante .qty,body.r-visitante #btnReq,body.r-visitante .q1,body.r-visitante .q2,body.r-visitante .q3,body.r-visitante #btnRodada{display:none!important}
 body.r-admin [data-logout],body.r-supervisor [data-logout]{display:none!important}
 body.r-supervisor #nav [data-view="almox"],body.r-supervisor #nav [data-view="proc"],body.r-supervisor .q4{display:none!important}
+/* Celular: tudo mais compacto (cartões em 2 colunas, fontes e espaços menores) */
+@media (max-width:600px){
+body{font-size:13px}
+.content{padding:10px}.topbar{padding:8px 10px;gap:8px}
+.card{padding:12px;border-radius:12px}
+.hero{padding:14px;border-radius:14px}.hero h2{font-size:17px}.hero p{font-size:12px}
+.cards4,.kpis,.kpi3{grid-template-columns:repeat(2,1fr)!important;gap:8px}
+.kpi{padding:10px 12px}.kpi .v{font-size:22px}
+.stat .ico{width:32px;height:32px;font-size:17px;border-radius:9px}
+.stat .big{font-size:20px;margin-top:8px}.stat .lbl{font-size:12px}.stat .hint{font-size:11px}
+.stat .row1+*{margin-top:0}
+.sec-title h3{font-size:14px}.sec-title p{font-size:11px}
+.btn{padding:7px 10px;font-size:12px}
+.seg button{padding:6px 9px;font-size:12px}
+th{padding:8px;font-size:11px}td{padding:8px;font-size:12px}
+table{min-width:640px}
+.stack{gap:10px}
+.drawer{padding:12px}
+}
+@media (max-width:600px){.cards4>:last-child:nth-child(odd),.kpis>:last-child:nth-child(odd),.kpi3>:last-child:nth-child(odd){grid-column:1/-1}}
+@media (max-width:380px){.cards4,.kpis,.kpi3{grid-template-columns:1fr!important}}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
