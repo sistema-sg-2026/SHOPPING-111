@@ -8,7 +8,7 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Entrada: usuário `entrada` com senha compartilhada só leva à tela de cadastro (a pessoa cria usuário e senha e vira visitante; limite 5 cadastros/hora por rede; admin fecha ou troca a entrada). Supervisores são criados pelo admin (perfil não é escolhido por quem se cadastra).
 - Usuários fixos (admin, um por supervisor, visitante; admin cria novos visitantes). Senha inicial temporária de uso único, troca obrigatória no primeiro acesso (admin tem senha única definida pelo responsável).
 - Senhas: bcrypt (custo 8) em `painel_sg_config`, comparação sem diferenciar maiúsculas. Bloqueio de 15 min após 8 erros por endereço de rede. Senha temporária de uso único (`trocar=true`), troca obrigatória no primeiro acesso, mínimo 10 caracteres com letras e números.
-- MFA (TOTP) obrigatório para administradores, configurado no primeiro acesso; código com proteção contra reuso.
+- MFA (TOTP): o código existe no servidor, mas NÃO é exigido (desativado a pedido do responsável). Pendência de risco: administrador só com senha.
 - Perfis: admin (tudo), supervisor (checklist próprio, estoque dos DMLs, comentários), visitante (só leitura). Funcionário desligado: admin bloqueia em Minha conta (sessões encerradas na hora).
 - Auditoria em `painel_sg_auditoria` (logins, falhas, trocas de senha, MFA, bloqueios, backups, zerar painel). Visível só ao admin.
 - Backup: snapshot do estado em `painel_sg_backups` (automático nas gravações do admin, a cada 30 min no máximo, e antes de zerar/restaurar/purgar). Teste de restauração em área isolada e restauração pela tela Minha conta. Fotos não entram no snapshot.
