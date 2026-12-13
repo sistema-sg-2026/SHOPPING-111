@@ -1,0 +1,16 @@
+# Painel de Serviços Gerais — Teresina Shopping
+
+Decisões de arquitetura e segurança (sem segredos neste arquivo).
+
+- App em arquivo único (`index.html`), hospedado no GitHub Pages; dados no Supabase (projeto `hsm-compras-painel`, tabelas `painel_sg_*`).
+- Nenhuma tabela é acessível pelo navegador: RLS ligado e sem permissões para `anon`. Todo acesso passa por funções RPC `SECURITY DEFINER` (`sg_*`), que validam o perfil no servidor.
+- Login: `sg_login(senha, codigo)` devolve um token de sessão aleatório (guardado só em memória; 12 h de validade, 60 min de inatividade). As funções recebem o token, nunca a senha.
+- Senhas: bcrypt (custo 8) em `painel_sg_config`, comparação sem diferenciar maiúsculas. Bloqueio de 15 min após 8 erros por endereço de rede. Senha temporária de uso único (`trocar=true`), troca obrigatória no primeiro acesso, mínimo 10 caracteres com letras e números.
+- MFA (TOTP) obrigatório para administradores, configurado no primeiro acesso; código com proteção contra reuso.
+- Perfis: admin (tudo), supervisor (checklist próprio, estoque dos DMLs, comentários), visitante (só leitura). Funcionário desligado: admin bloqueia em Minha conta (sessões encerradas na hora).
+- Auditoria em `painel_sg_auditoria` (logins, falhas, trocas de senha, MFA, bloqueios, backups, zerar painel). Visível só ao admin.
+- Backup: snapshot do estado em `painel_sg_backups` (automático nas gravações do admin, a cada 30 min no máximo, e antes de zerar/restaurar/purgar). Teste de restauração em área isolada e restauração pela tela Minha conta. Fotos não entram no snapshot.
+- Retenção/LGPD: fotos > 180 dias e exclusão definitiva de itens já excluídos, ambas só pelo admin, com backup antes.
+- "Zerar Painel": só admin; exige backup bem-sucedido antes (senão não apaga).
+- Front: CSP restritiva, SRI nas bibliotecas (jsDelivr), escape de HTML, validação de imagens (data URL), anti-clickjacking.
+- Pendências: ver relatório da Fase 2 (subdomínio do shopping, SSO com o sistema deles, cabeçalhos HSTS no domínio próprio, repositório privado).
