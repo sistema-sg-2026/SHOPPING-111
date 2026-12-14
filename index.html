@@ -123,6 +123,7 @@ body{background:#f3f6fc}
 #docPrint h1{font-size:18px;text-align:center;margin:6px 0 12px;text-transform:uppercase;letter-spacing:.3px}#docPrint .dp-p{margin:8px 0 12px}#docPrint .dp-t{width:100%;border-collapse:collapse;font-size:11px}#docPrint .dp-t th{background:#0a3d91!important;color:#fff!important;text-align:left;padding:6px 7px;-webkit-print-color-adjust:exact;print-color-adjust:exact}#docPrint .dp-t td{border:1px solid #cbd5e1;padding:5px 7px;vertical-align:top}#docPrint .dp-t tr{break-inside:avoid}#docPrint .dp-dia td{background:#e8f0fb!important;font-weight:700;color:#0a3d91;-webkit-print-color-adjust:exact;print-color-adjust:exact}#docPrint .dp-h3{font-size:13px;color:#0a3d91;text-transform:uppercase;margin:14px 0 4px}#docPrint .dp-foot{margin-top:18px;border-top:1px solid #cbd5e1;padding-top:6px;color:#64748b;font-size:10px}}
 @media print{#docPrint.dp-port{page:port}#docPrint.dp-port h1{font-size:21px;margin:4px 0 2px}#docPrint .dp-sub{font-size:14px;text-align:center;color:#0a3d91;margin:0 0 16px;text-transform:uppercase;letter-spacing:.4px}#docPrint.dp-port{font-size:12.5px;line-height:1.55}#docPrint.dp-port h3{font-size:13.5px;color:#0a3d91;text-transform:uppercase;margin:16px 0 6px;border-bottom:1px solid #cbd5e1;padding-bottom:3px;break-after:avoid}#docPrint.dp-port p{margin:6px 0}#docPrint.dp-port ul{margin:6px 0 6px 20px;padding:0}#docPrint.dp-port li{margin:2px 0}#docPrint .dp-dw{color:#64748b;font-size:10.5px}#docPrint .dp-per{color:#64748b;font-size:11px}#docPrint.dp-port p.dp-ass{margin:30px auto 0;text-align:center;font-weight:700;letter-spacing:.5px;border-top:1px solid #111;padding-top:6px;width:60%;margin-left:auto;margin-right:auto}}
 @page port{size:A4 portrait;margin:15mm}
+.dd-lin,.dd-lh{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:8px;margin-bottom:6px}.dd-lh{font-size:12px;font-weight:700;color:var(--muted);margin-top:10px}@media(max-width:600px){.dd-lin,.dd-lh{grid-template-columns:1.6fr 1fr 1.2fr;gap:5px}}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -1772,14 +1773,14 @@ function ddNavCnt(){const n=document.getElementById('navCntD');if(!n)return;cons
 function renderDedet(){
   const v=$('#v-dedet'),U=UI.dd;
   if(!v.dataset.ok){v.dataset.ok=1;
-    v.innerHTML='<div class="stack"><div class="card"><div class="eq-bar"><div class="seg" id="ddSub" role="group" aria-label="Etapa"><button data-v="escala">1. Escala de lojistas</button><button data-v="exec">2. Execução e baixa</button></div><span class="grow"></span><button class="btn btn-p so-adm" id="ddNovo" type="button">'+ic('plus')+'Adicionar à escala</button></div>'+
+    v.innerHTML='<div class="stack"><div class="card"><div class="eq-bar"><div class="seg" id="ddSub" role="group" aria-label="Etapa"><button data-v="escala">1. Escala de lojistas</button><button data-v="exec">2. Execução e baixa</button></div><span class="grow"></span><button class="btn so-adm" id="ddNovo" type="button">'+ic('plus')+'Adicionar uma loja</button><button class="btn btn-p so-adm" id="ddLote" type="button">'+ic('plus')+'Adicionar várias lojas (mesmo dia e horário)</button></div>'+
     '<div class="eq-bar" style="margin-top:10px"><input class="inp grow" id="ddQ" type="search" placeholder="Buscar loja, LUC, setor ou responsável..." aria-label="Buscar"><select class="sel" id="ddTipo" aria-label="Tipo de serviço"><option value="todos">Todos os serviços</option>'+Object.keys(DD_TIPOS).map(k=>'<option value="'+k+'">'+DD_TIPOS[k][0]+'</option>').join('')+'</select><select class="sel" id="ddSt" aria-label="Situação"><option value="todos">Todas as situações</option><option value="pend">Agendados</option><option value="feito">Feitos</option><option value="nao">Não feitos</option></select><label class="note">De <input class="inp" type="date" id="ddDe"></label><label class="note">Até <input class="inp" type="date" id="ddAte"></label></div>'+
     '<div class="eq-chips" id="ddChips" style="margin-top:12px"></div><div class="eq-bar" id="ddExp" style="margin-bottom:10px"></div><div class="tbl-wrap"><table><thead id="ddHead"></thead><tbody id="ddBody"></tbody></table></div></div></div>';
     $('#ddSub').onclick=e=>{const b=e.target.closest('button');if(b){U.sub=b.dataset.v;renderDedet();}};
     $('#ddQ').oninput=e=>{U.q=e.target.value;renderDedet();};
     $('#ddTipo').onchange=e=>{U.tipo=e.target.value;renderDedet();};$('#ddSt').onchange=e=>{U.st=e.target.value;renderDedet();};
     $('#ddDe').onchange=e=>{U.de=e.target.value;renderDedet();};$('#ddAte').onchange=e=>{U.ate=e.target.value;renderDedet();};
-    $('#ddNovo').onclick=()=>ddForm(null);
+    $('#ddNovo').onclick=()=>ddForm(null);$('#ddLote').onclick=ddLote;
     v.addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(!b)return;const a=b.dataset.dd,id=b.dataset.id;
       if(a==='pdfE')ddDocEscala();else if(a==='xlsE')ddXlsEscala();else if(a==='pdfX')ddDocExec();else if(a==='xlsX')ddXlsExec();
       else if(SB_PAPEL!=='admin')return;else if(a==='ed')ddForm(id);else if(a==='del')ddExcluir(id);else if(a==='ok')ddFeito(id);else if(a==='no')ddNaoFeito(id);else if(a==='re')ddReag(id);else if(a==='open')ddReabrir(id);});
@@ -1800,6 +1801,30 @@ function renderDedet(){
       return '<tr><td style="white-space:nowrap"><b>'+esc(fmtDia(i.data))+'</b><div class="note">'+esc(ddHora(i))+'</div></td><td><b>'+esc(i.loja)+'</b><div class="note">'+esc([i.luc,i.setor].filter(Boolean).join(' · '))+'</div></td><td>'+esc(ddTipo(i.tipo))+'</td><td><span class="badge '+s[1]+'">'+s[0]+'</span></td><td style="min-width:220px">'+det+'</td><td class="n so-adm" style="white-space:nowrap">'+ac+'</td></tr>';}).join(''):'<tr><td colspan="6" class="empty">'+(L.length?'Nada com esses filtros.':'Nenhum serviço na escala ainda.')+'</td></tr>';
   }
   ddNavCnt();
+}
+function ddLote(){
+  if(SB_PAPEL!=='admin')return;const t0='dedet';
+  const lin=n=>'<div class="dd-lin"><input class="inp" data-c="loja" maxlength="80" placeholder="Loja" aria-label="Loja"><input class="inp" data-c="luc" maxlength="30" placeholder="LUC" aria-label="LUC"><input class="inp" data-c="setor" maxlength="60" placeholder="Piso / setor" aria-label="Piso ou setor"></div>';
+  const m=openModal({title:'Adicionar várias lojas',wide:true,body:'<p class="note">Defina o serviço, a data e o horário uma vez e preencha só as lojas. Linhas em branco são ignoradas.</p><div class="eq-form">'+
+   '<div class="fld"><label for="dlT">Serviço *</label><select class="sel" id="dlT" style="width:100%">'+Object.keys(DD_TIPOS).map(k=>'<option value="'+k+'"'+(k===t0?' selected':'')+'>'+DD_TIPOS[k][0]+'</option>').join('')+'</select></div>'+
+   '<div class="fld"><label for="dlD">Data *</label><input class="inp" id="dlD" type="date" value="'+esc(UI.hoje)+'"></div>'+
+   '<div class="fld"><label for="dlH">Horário previsto *</label><div style="display:flex;gap:8px;align-items:center"><input class="inp" id="dlH" type="time"><span class="note">até</span><input class="inp" id="dlH2" type="time" aria-label="Horário final (opcional)"></div></div>'+
+   '<div class="fld w"><label for="dlP">Orientações de preparo</label><textarea class="inp" id="dlP" maxlength="600" rows="3" style="width:100%">'+esc(DD_TIPOS[t0][1])+'</textarea></div></div>'+
+   '<div class="dd-lh"><span>Loja *</span><span>LUC</span><span>Piso / setor</span></div><div id="dlL">'+[1,2,3,4,5].map(lin).join('')+'</div><button class="btn btn-sm" id="dlMais" type="button" style="margin-top:8px">'+ic('plus')+'Mais uma linha</button><p class="err" id="dlE" style="min-height:18px"></p>',
+   foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="dlOk">Adicionar à escala</button>'});
+  const box=$('#dlL',m);let ult=DD_TIPOS[t0][1];
+  const mais=()=>{box.insertAdjacentHTML('beforeend',lin());return box.lastElementChild.querySelector('input');};
+  $('#dlMais',m).onclick=()=>mais().focus();
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.c==='setor'){e.preventDefault();const ls=[...box.children];const ult2=ls[ls.length-1];(e.target.closest('.dd-lin')===ult2?mais():e.target.closest('.dd-lin').nextElementSibling.querySelector('input')).focus();}});
+  $('#dlT',m).onchange=e=>{const p=$('#dlP',m);if(!p.value.trim()||p.value===ult)p.value=DD_TIPOS[e.target.value][1];ult=DD_TIPOS[e.target.value][1];};
+  $('#dlOk',m).onclick=()=>{const er=$('#dlE',m),tipo=$('#dlT',m).value,data=$('#dlD',m).value,hora=$('#dlH',m).value,hora2=$('#dlH2',m).value,prep=$('#dlP',m).value.trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(data)){er.textContent='Escolha a data.';return;}if(!/^\d{2}:\d{2}$/.test(hora)){er.textContent='Escolha o horário previsto.';return;}if(hora2&&hora2<=hora){er.textContent='O horário final deve ser depois do inicial.';return;}
+    const rows=[...box.children].map(l=>{const g=c=>l.querySelector('[data-c='+c+']').value.trim().replace(/[ \t]+/g,' ');return {loja:g('loja'),luc:g('luc'),setor:g('setor')};}).filter(x=>x.loja||x.luc||x.setor);
+    if(!rows.length){er.textContent='Preencha pelo menos uma loja.';return;}if(rows.some(x=>!x.loja)){er.textContent='Toda linha preenchida precisa do nome da loja.';return;}
+    const L=ddLista();let n=0,dup=0;rows.forEach(x=>{if(L.some(i=>i.loja.toLowerCase()===x.loja.toLowerCase()&&i.data===data&&i.hora===hora&&i.tipo===tipo)){dup++;return;}L.push({id:'dd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+n,loja:x.loja,luc:x.luc,setor:x.setor,tipo:tipo,data:data,hora:hora,hora2:hora2,prep:prep,st:'',t:Date.now()});n++;});
+    if(!n){er.textContent='Essas lojas já estão na escala nesse dia e horário.';return;}
+    logEv('info','Escala: '+n+' loja(s) de '+ddTipo(tipo)+' agendadas para '+fmtDia(data)+'.');save();closeModal();render();toast(n+' loja'+(n>1?'s':'')+' adicionada'+(n>1?'s':'')+' à escala'+(dup?' ('+dup+' já existia'+(dup>1?'m':'')+')':'')+'.','ok');};
+  box.querySelector('input').focus();
 }
 function ddForm(id){
   if(SB_PAPEL!=='admin')return;const L=ddLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;
