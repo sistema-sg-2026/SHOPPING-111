@@ -23,3 +23,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Almoxarifado: base de 14/12/2026 (RELATORIO.xlsx, 138 itens). `S.almox.aj` (entradas/requisições) é histórico permanente; ao importar, as entradas antigas ganham `ap:1` (já refletidas no relatório) e perdem o botão Desfazer.
 - Mapa: só pontos DML (quadrados) são exibidos; pontos "área de limpeza" antigos continuam nos dados, escondidos.
 - Equipamentos (`S.equip`): cadastro/edição/exclusão só pelo admin; os demais só consultam. TAG única.
+- Dedetização e Preventivas (`S.dedet`): escala por loja/LUC/setor/data/horário/orientações e baixa (Feito com executante e data/hora; Não feito com motivo obrigatório e reagendamento). Só o admin altera. PDF = impressão do navegador (`#docPrint`, "Salvar como PDF") com a logo oficial da barra lateral; Excel via SheetJS (cai para CSV se a biblioteca não carregar). Zerar painel preserva `dedet`.

@@ -115,6 +115,12 @@ body{background:#f3f6fc}
 .eq-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.eq-bar .grow{flex:1;min-width:180px}
 .eq-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.eq-chips .badge{cursor:default}
 .eq-form{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.eq-form .fld.w{grid-column:1/-1}@media(max-width:600px){.eq-form{grid-template-columns:1fr}}
+
+#docPrint{display:none}
+@media(max-width:600px){#tabbar{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}#tabbar::-webkit-scrollbar{display:none}#tabbar button{flex:1 0 58px}}
+@media print{@page{size:A4 landscape;margin:12mm}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#docPrint){display:none!important}
+#docPrint{display:block!important;color:#111;font:12px/1.45 Inter,Arial,sans-serif}#docPrint .dp-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0a3d91;padding-bottom:10px;margin-bottom:14px}#docPrint .dp-head img{height:64px;width:auto}#docPrint .dp-head div{font-size:15px;color:#0a3d91;line-height:1.3}
+#docPrint h1{font-size:18px;text-align:center;margin:6px 0 12px;text-transform:uppercase;letter-spacing:.3px}#docPrint .dp-p{margin:8px 0 12px}#docPrint .dp-t{width:100%;border-collapse:collapse;font-size:11px}#docPrint .dp-t th{background:#0a3d91!important;color:#fff!important;text-align:left;padding:6px 7px;-webkit-print-color-adjust:exact;print-color-adjust:exact}#docPrint .dp-t td{border:1px solid #cbd5e1;padding:5px 7px;vertical-align:top}#docPrint .dp-t tr{break-inside:avoid}#docPrint .dp-dia td{background:#e8f0fb!important;font-weight:700;color:#0a3d91;-webkit-print-color-adjust:exact;print-color-adjust:exact}#docPrint .dp-foot{margin-top:18px;border-top:1px solid #cbd5e1;padding-top:6px;color:#64748b;font-size:10px}}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -504,6 +510,7 @@ td.n,th.n{text-align:right}
     <button data-view="almox"><svg class="ic" data-i="list"></svg>Almoxarifado<span class="cnt zero" id="navCntA">0</span></button>
     <button data-view="proc"><svg class="ic" data-i="flow"></svg>Processos e Planta</button>
     <button data-view="equip"><svg class="ic" data-i="wrench"></svg>Equipamentos<span class="cnt zero" id="navCntQ">0</span></button>
+    <button data-view="dedet"><svg class="ic" data-i="cal2"></svg>Dedetização e Preventivas<span class="cnt zero" id="navCntD">0</span></button>
     <button data-view="coment"><svg class="ic" data-i="chat"></svg>Comentários e Ocorrências<span class="cnt zero" id="navCntC">0</span></button>
   </nav>
   <div class="sb-foot">
@@ -562,6 +569,8 @@ td.n,th.n{text-align:right}
     <section class="view" id="v-almox" aria-label="Almoxarifado central"><input type="file" id="alxJson" accept=".json,application/json" hidden aria-label="Abrir posição de estoque enviada"><input type="file" id="alxFile" accept=".xlsx,.xls,.csv,.txt" hidden aria-label="Importar planilha de posição de estoque"><div class="stack" id="alxBox"></div></section>
 
     <section class="view" id="v-equip" aria-label="Equipamentos"></section>
+
+    <section class="view" id="v-dedet" aria-label="Dedetização e preventivas"></section>
 
     <section class="view" id="v-coment" aria-label="Comentários e ocorrências"></section>
 
@@ -684,6 +693,7 @@ down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-
 up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
 rot:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
 alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+cal2:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
 wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
 cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
 pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
@@ -912,7 +922,7 @@ function sbTela(){return new Promise(async res=>{
 });}
 function save(){
   commitDay();
-  const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[]};
+  const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[],dedet:S.dedet||[]};
   try{localStorage.setItem(KEY,JSON.stringify({S:out,filtro:UI.filtro}));sbPush(out);}
   catch(e){if(!warned){warned=true;toast('Armazenamento do navegador indisponível ou cheio. As alterações valem só nesta sessão.','bad');}}
 }
@@ -928,7 +938,7 @@ function load(){
         S.ambientes=S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq}));S.v=5;
       }
       if(!S.dias)S.dias={};if(!S.planos)S.planos={};if(!S.base){const have=new Set(S.itens.map(i=>i.dmlId+'|'+norm(i.nome)));baseItens(S.dmls).forEach(b=>{if(!have.has(b.dmlId+'|'+norm(b.nome)))S.itens.push(b);});S.base=1;}
-      if(!Array.isArray(S.mov))S.mov=[];if(!S.cfg||typeof S.cfg!=='object')S.cfg={};S.cfg.prazo=Number.isFinite(S.cfg.prazo)?S.cfg.prazo:3;S.cfg.cob=Number.isFinite(S.cfg.cob)?S.cfg.cob:7;if(!Array.isArray(S.coment))S.coment=[];if(!Array.isArray(S.ocorr))S.ocorr=[];if(!S.almox||!Array.isArray(S.almox.itens))S.almox=null;if(!S.avatars)S.avatars={};if(!Array.isArray(S.pins))S.pins=[];if(!Array.isArray(S.equip))S.equip=[];
+      if(!Array.isArray(S.mov))S.mov=[];if(!S.cfg||typeof S.cfg!=='object')S.cfg={};S.cfg.prazo=Number.isFinite(S.cfg.prazo)?S.cfg.prazo:3;S.cfg.cob=Number.isFinite(S.cfg.cob)?S.cfg.cob:7;if(!Array.isArray(S.coment))S.coment=[];if(!Array.isArray(S.ocorr))S.ocorr=[];if(!S.almox||!Array.isArray(S.almox.itens))S.almox=null;if(!S.avatars)S.avatars={};if(!Array.isArray(S.pins))S.pins=[];if(!Array.isArray(S.equip))S.equip=[];if(!Array.isArray(S.dedet))S.dedet=[];
       {const base=blankAmb(),have=new Set(S.ambientes.map(a=>a.id));base.forEach(b=>{if(!have.has(b.id))S.ambientes.push(b);});
        S.ambientes.forEach(a=>{if(!Array.isArray(a.enc))a.enc=defEnc(a.nome);});
        const ord={};base.forEach((b,i)=>ord[b.id]=i);S.ambientes.sort((x,y)=>(ord[x.id]===undefined?999:ord[x.id])-(ord[y.id]===undefined?999:ord[y.id]));}
@@ -1029,7 +1039,7 @@ async function abrirConta(){
 
 /* ===== Visual de aplicativo no celular: barra de abas e saudação ===== */
 function montaApp(){
-  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',proc:'Planta',coment:'Ocorrências'},CNT={limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
+  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',dedet:'Preventivas',proc:'Planta',coment:'Ocorrências'},CNT={limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
   $$('#nav button').forEach(b=>{if(getComputedStyle(b).display==='none')return;const v=b.dataset.view,t=document.createElement('button');t.type='button';t.dataset.v=v;t.setAttribute('aria-label',b.textContent.replace(/\d+$/,'').trim());t.innerHTML=b.querySelector('svg').outerHTML+'<span>'+ROT[v]+'</span><i class="tbn"></i>';t.onclick=()=>setView(v);tb.appendChild(t);});
   const cnt=()=>$$('#tabbar button').forEach(t=>{const c=CNT[t.dataset.v],n=c?(+($('#'+c).textContent)||0):0,i=t.querySelector('.tbn');i.textContent=n>99?'99+':n;i.style.display=n?'block':'none';});
   cnt();new MutationObserver(cnt).observe($('#nav'),{childList:true,characterData:true,subtree:true});
@@ -1040,7 +1050,7 @@ function montaApp(){
 }
 
 /* ===== KPIs do topo, navegação e filtro global ===== */
-const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
+const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],dedet:['Dedetização e Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
 function counts(){
   const A=ambs(),I=itens();
   return {tot:A.length,limpo:A.filter(a=>a.status==='limpo').length,nao:A.filter(a=>a.status==='nao').length,pend:A.filter(a=>a.status==='pendente').length,
@@ -1060,7 +1070,7 @@ function renderKpis(){
   $('#bellDot').classList.toggle('zero',!c.nao);
   {const nA=$('#navCntA'),a=S.almox?S.almox.itens.filter(i=>/m[ií]nimo/i.test(i.obs)).length:0;nA.textContent=a;nA.classList.toggle('zero',!a);}
   {const nC=$('#navCntC'),n=nOcAb();nC.textContent=n;nC.classList.toggle('zero',!n);}
-  if(typeof eqNavCnt==='function')eqNavCnt();
+  if(typeof eqNavCnt==='function')eqNavCnt();if(typeof ddNavCnt==='function')ddNavCnt();
 }
 function setSeg(id,v){$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
 function setView(v){
@@ -1078,9 +1088,9 @@ function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').class
 function setFiltro(id){UI.filtro=id;UI.unid=null;UI.sel=null;UI.draft=null;UI.dirty=false;if(id!=='todas')UI.etapa=2;$('#gFilter').value=id;save();render();}
 function render(){
   /* aba Processos e Planta: só fluxo + mapa, sem o banner de indicadores */
-  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='estoque')?'none':'';
+  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='estoque')?'none':'';
   renderKpis();
-  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip})[UI.view]();
+  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet})[UI.view]();
 }
 
 /* ===== Módulo 1: Checklist de limpeza ===== */
@@ -1737,6 +1747,132 @@ async function eqExcluir(id){
   S.equip=L.filter(x=>x.id!==id);logEv('info','Equipamento excluído: '+e.nome+' ('+e.tag+').');save();render();toast('Equipamento excluído.','ok');
 }
 
+
+/* ===== Dedetização e Preventivas: escala de lojistas (pré-serviço) e baixa (pós-serviço) ===== */
+const DD_TIPOS={
+  dedet:['Dedetização','Esvazie e proteja alimentos, utensílios e embalagens; cubra equipamentos, vitrines e produtos expostos; deixe livre o acesso a ralos, forro e áreas técnicas; avise a equipe e retire animais. Retorne ao ambiente somente após o prazo informado pela empresa executante.'],
+  gordura:['Limpeza de caixa de gordura','Garanta o acesso livre à caixa de gordura e aos ralos; não despeje óleo ou água nas pias durante o serviço e mantenha um responsável da loja no horário.'],
+  vidros:['Limpeza de vidros','Libere a área junto às vitrines e vidros (expositores, mobiliário e cartazes) e mantenha o acesso à vitrine disponível no horário.'],
+  fachada:['Limpeza de fachada','Recolha os itens da área externa da loja, libere o acesso à fachada e avise a equipe sobre o serviço.'],
+  outra:['Outra preventiva','Siga a orientação do setor de Serviços Gerais e mantenha um responsável da loja no local no horário combinado.']};
+const DD_MOT=['Loja fechada','Responsável ausente','Sem autorização do lojista','Reagendado','Outro'];
+UI.dd={sub:'escala',q:'',tipo:'todos',st:'todos',de:'',ate:''};
+const ddLista=()=>Array.isArray(S.dedet)?S.dedet:(S.dedet=[]);
+const ddTipo=k=>(DD_TIPOS[k]||DD_TIPOS.outra)[0];
+const ddDow=d=>{try{const s=new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'});return s.charAt(0).toUpperCase()+s.slice(1);}catch(e){return '';}};
+const ddHora=i=>(i.hora||'')+(i.hora2?' às '+i.hora2:'');
+const ddDT=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(v||'');return m?m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]:'';};
+const ddSit=i=>i.st==='feito'?['Feito','b-ok']:i.st==='nao'?['Não feito','b-bad']:((i.data||'')<UI.hoje?['Atrasado','b-warn']:['Agendado','b-neutral']);
+const ddOrd=(a,b)=>(a.data+(a.hora||'')+a.loja).localeCompare(b.data+(b.hora||'')+b.loja,'pt-BR');
+function ddFiltrados(){const U=UI.dd,q=norm(U.q.trim());
+  return ddLista().filter(i=>(U.tipo==='todos'||i.tipo===U.tipo)&&(U.st==='todos'||(U.st==='pend'?!i.st:i.st===U.st))&&(!U.de||i.data>=U.de)&&(!U.ate||i.data<=U.ate)&&(!q||norm([i.loja,i.luc,i.setor,ddTipo(i.tipo),i.quem,i.mot].join(' ')).includes(q))).sort(ddOrd);}
+function ddNavCnt(){const n=document.getElementById('navCntD');if(!n)return;const c=ddLista().filter(i=>!i.st&&i.data<=UI.hoje).length;n.textContent=c;n.classList.toggle('zero',!c);}
+function renderDedet(){
+  const v=$('#v-dedet'),U=UI.dd;
+  if(!v.dataset.ok){v.dataset.ok=1;
+    v.innerHTML='<div class="stack"><div class="card"><div class="eq-bar"><div class="seg" id="ddSub" role="group" aria-label="Etapa"><button data-v="escala">1. Escala de lojistas</button><button data-v="exec">2. Execução e baixa</button></div><span class="grow"></span><button class="btn btn-p so-adm" id="ddNovo" type="button">'+ic('plus')+'Adicionar à escala</button></div>'+
+    '<div class="eq-bar" style="margin-top:10px"><input class="inp grow" id="ddQ" type="search" placeholder="Buscar loja, LUC, setor ou responsável..." aria-label="Buscar"><select class="sel" id="ddTipo" aria-label="Tipo de serviço"><option value="todos">Todos os serviços</option>'+Object.keys(DD_TIPOS).map(k=>'<option value="'+k+'">'+DD_TIPOS[k][0]+'</option>').join('')+'</select><select class="sel" id="ddSt" aria-label="Situação"><option value="todos">Todas as situações</option><option value="pend">Agendados</option><option value="feito">Feitos</option><option value="nao">Não feitos</option></select><label class="note">De <input class="inp" type="date" id="ddDe"></label><label class="note">Até <input class="inp" type="date" id="ddAte"></label></div>'+
+    '<div class="eq-chips" id="ddChips" style="margin-top:12px"></div><div class="eq-bar" id="ddExp" style="margin-bottom:10px"></div><div class="tbl-wrap"><table><thead id="ddHead"></thead><tbody id="ddBody"></tbody></table></div></div></div>';
+    $('#ddSub').onclick=e=>{const b=e.target.closest('button');if(b){U.sub=b.dataset.v;renderDedet();}};
+    $('#ddQ').oninput=e=>{U.q=e.target.value;renderDedet();};
+    $('#ddTipo').onchange=e=>{U.tipo=e.target.value;renderDedet();};$('#ddSt').onchange=e=>{U.st=e.target.value;renderDedet();};
+    $('#ddDe').onchange=e=>{U.de=e.target.value;renderDedet();};$('#ddAte').onchange=e=>{U.ate=e.target.value;renderDedet();};
+    $('#ddNovo').onclick=()=>ddForm(null);
+    v.addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(!b)return;const a=b.dataset.dd,id=b.dataset.id;
+      if(a==='pdfE')ddDocEscala();else if(a==='xlsE')ddXlsEscala();else if(a==='pdfX')ddDocExec();else if(a==='xlsX')ddXlsExec();
+      else if(SB_PAPEL!=='admin')return;else if(a==='ed')ddForm(id);else if(a==='del')ddExcluir(id);else if(a==='ok')ddFeito(id);else if(a==='no')ddNaoFeito(id);else if(a==='re')ddReag(id);else if(a==='open')ddReabrir(id);});
+  }
+  $$('#ddSub button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===U.sub)));
+  const L=ddLista(),F=ddFiltrados(),n=s=>F.filter(i=>s==='p'?!i.st:i.st===s).length;
+  $('#ddChips').innerHTML='<span class="badge b-neutral">'+F.length+' de '+L.length+' na lista</span><span class="badge b-neutral">Agendados: '+n('p')+'</span><span class="badge b-ok">Feitos: '+n('feito')+'</span><span class="badge b-bad">Não feitos: '+n('nao')+'</span>';
+  const ex=U.sub==='escala'?'E':'X';
+  $('#ddExp').innerHTML='<span class="note">'+(U.sub==='escala'?'Comunicado aos lojistas (segue os filtros acima):':'Relatório de execução (segue os filtros acima):')+'</span><button class="btn btn-sm" data-dd="pdf'+ex+'" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" data-dd="xls'+ex+'" type="button">'+ic('down')+'Exportar Excel</button>';
+  if(U.sub==='escala'){
+    $('#ddHead').innerHTML='<tr><th>Data</th><th>Horário</th><th>Loja</th><th>LUC</th><th>Setor</th><th>Serviço</th><th>Orientações de preparo</th><th>Situação</th><th class="so-adm"></th></tr>';
+    $('#ddBody').innerHTML=F.length?F.map(i=>{const s=ddSit(i);return '<tr><td style="white-space:nowrap"><b>'+esc(fmtDia(i.data))+'</b><div class="note">'+esc(ddDow(i.data))+'</div></td><td style="white-space:nowrap">'+esc(ddHora(i))+'</td><td><b>'+esc(i.loja)+'</b></td><td class="num">'+esc(i.luc||'')+'</td><td>'+esc(i.setor||'')+'</td><td>'+esc(ddTipo(i.tipo))+'</td><td style="min-width:220px;font-size:12px">'+esc(i.prep||'')+'</td><td><span class="badge '+s[1]+'">'+s[0]+'</span></td><td class="n so-adm" style="white-space:nowrap"><button class="btn btn-sm" data-dd="ed" data-id="'+esc(i.id)+'">Editar</button> <button class="btn btn-sm" data-dd="del" data-id="'+esc(i.id)+'" style="color:#b91c1c">Excluir</button></td></tr>';}).join(''):'<tr><td colspan="9" class="empty">'+(L.length?'Nada com esses filtros.':'Nenhum serviço na escala ainda.'+(SB_PAPEL==='admin'?' Use "Adicionar à escala".':''))+'</td></tr>';
+  }else{
+    $('#ddHead').innerHTML='<tr><th>Previsto</th><th>Loja</th><th>Serviço</th><th>Situação</th><th>Registro da execução</th><th class="so-adm"></th></tr>';
+    $('#ddBody').innerHTML=F.length?F.map(i=>{const s=ddSit(i);
+      const det=i.st==='feito'?'<b>Executado por:</b> '+esc(i.quem||'')+'<div class="note">'+esc(ddDT(i.dtx))+(i.obs?' · '+esc(i.obs):'')+'</div>':i.st==='nao'?'<b>Motivo:</b> '+esc(i.mot||'')+(i.obs?'<div class="note">'+esc(i.obs)+'</div>':''):'<span class="note">Aguardando execução</span>';
+      const ac=i.st?'<button class="btn btn-sm" data-dd="open" data-id="'+esc(i.id)+'">Reabrir</button>'+(i.st==='nao'?' <button class="btn btn-sm" data-dd="re" data-id="'+esc(i.id)+'">Reagendar</button>':''):'<button class="btn btn-sm btn-p" data-dd="ok" data-id="'+esc(i.id)+'">Feito</button> <button class="btn btn-sm" data-dd="no" data-id="'+esc(i.id)+'" style="color:#b91c1c">Não feito</button>';
+      return '<tr><td style="white-space:nowrap"><b>'+esc(fmtDia(i.data))+'</b><div class="note">'+esc(ddHora(i))+'</div></td><td><b>'+esc(i.loja)+'</b><div class="note">'+esc([i.luc,i.setor].filter(Boolean).join(' · '))+'</div></td><td>'+esc(ddTipo(i.tipo))+'</td><td><span class="badge '+s[1]+'">'+s[0]+'</span></td><td style="min-width:220px">'+det+'</td><td class="n so-adm" style="white-space:nowrap">'+ac+'</td></tr>';}).join(''):'<tr><td colspan="6" class="empty">'+(L.length?'Nada com esses filtros.':'Nenhum serviço na escala ainda.')+'</td></tr>';
+  }
+  ddNavCnt();
+}
+function ddForm(id){
+  if(SB_PAPEL!=='admin')return;const L=ddLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;
+  const val=(k,d)=>esc(cur?(cur[k]||''):(d||''));const t0=cur?cur.tipo:'dedet';
+  const m=openModal({title:cur?'Editar serviço da escala':'Adicionar à escala',body:'<div class="eq-form">'+
+   '<div class="fld"><label for="ddL">Loja *</label><input class="inp" id="ddL" maxlength="80" value="'+val('loja')+'" placeholder="Ex.: Renner"></div>'+
+   '<div class="fld"><label for="ddC">LUC</label><input class="inp" id="ddC" maxlength="30" value="'+val('luc')+'" placeholder="Ex.: 2045"></div>'+
+   '<div class="fld"><label for="ddS">Setor</label><input class="inp" id="ddS" maxlength="60" value="'+val('setor')+'" placeholder="Ex.: Piso L2, Praça de alimentação"></div>'+
+   '<div class="fld"><label for="ddT">Serviço *</label><select class="sel" id="ddT" style="width:100%">'+Object.keys(DD_TIPOS).map(k=>'<option value="'+k+'"'+(k===t0?' selected':'')+'>'+DD_TIPOS[k][0]+'</option>').join('')+'</select></div>'+
+   '<div class="fld"><label for="ddD">Data *</label><input class="inp" id="ddD" type="date" value="'+val('data',UI.hoje)+'"></div>'+
+   '<div class="fld"><label for="ddH">Horário previsto *</label><div style="display:flex;gap:8px;align-items:center"><input class="inp" id="ddH" type="time" value="'+val('hora')+'"><span class="note">até</span><input class="inp" id="ddH2" type="time" value="'+val('hora2')+'" aria-label="Horário final (opcional)"></div></div>'+
+   '<div class="fld w"><label for="ddP">Orientações de preparo para o lojista</label><textarea class="inp" id="ddP" maxlength="600" rows="4" style="width:100%">'+esc(cur?cur.prep:DD_TIPOS[t0][1])+'</textarea></div></div><p class="err" id="ddErr" style="min-height:18px"></p>',
+   foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="ddOk">'+(cur?'Salvar':'Adicionar')+'</button>'});
+  let ult=DD_TIPOS[t0][1];$('#ddT',m).onchange=e=>{const p=$('#ddP',m);if(!p.value.trim()||p.value===ult){p.value=DD_TIPOS[e.target.value][1];}ult=DD_TIPOS[e.target.value][1];};
+  $('#ddOk',m).onclick=()=>{const g=i=>$(i,m).value.trim().replace(/[ \t]+/g,' '),er=$('#ddErr',m),d={loja:g('#ddL'),luc:g('#ddC'),setor:g('#ddS'),tipo:$('#ddT',m).value,data:$('#ddD',m).value,hora:$('#ddH',m).value,hora2:$('#ddH2',m).value,prep:$('#ddP',m).value.trim()};
+    if(!d.loja){er.textContent='Digite a loja.';return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data)){er.textContent='Escolha a data.';return;}if(!/^\d{2}:\d{2}$/.test(d.hora)){er.textContent='Escolha o horário previsto.';return;}
+    if(d.hora2&&d.hora2<=d.hora){er.textContent='O horário final deve ser depois do inicial.';return;}
+    if(cur){Object.assign(cur,d,{t:Date.now()});logEv('info','Escala atualizada: '+d.loja+' ('+ddTipo(d.tipo)+', '+fmtDia(d.data)+').');}
+    else{L.push(Object.assign({id:'dd'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),st:'',t:Date.now()},d));logEv('info','Escala: '+d.loja+' agendada para '+fmtDia(d.data)+' ('+ddTipo(d.tipo)+').');}
+    save();closeModal();render();toast(cur?'Escala atualizada.':'Serviço adicionado à escala.','ok');};
+}
+async function ddExcluir(id){const L=ddLista(),i=L.find(x=>x.id===id);if(!i)return;
+  if(!await askConfirm('Excluir "'+i.loja+'" ('+fmtDia(i.data)+') da escala? Não dá para desfazer (só pelo backup).','Excluir'))return;
+  S.dedet=L.filter(x=>x.id!==id);logEv('info','Escala: '+i.loja+' removida ('+fmtDia(i.data)+').');save();render();toast('Removido da escala.','ok');}
+function ddFeito(id){const i=ddLista().find(x=>x.id===id);if(!i)return;const d=new Date(),now=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes());
+  const m=openModal({title:'Baixa: serviço feito — '+i.loja,body:'<div class="fld"><label for="dfQ">Quem realizou (técnico / empresa executante) *</label><input class="inp" id="dfQ" maxlength="80" placeholder="Ex.: João, Empresa XYZ"></div><div class="fld"><label for="dfD">Data e hora da execução *</label><input class="inp" id="dfD" type="datetime-local" value="'+now+'"></div><div class="fld"><label for="dfO">Observações</label><input class="inp" id="dfO" maxlength="200"></div><p class="err" id="dfE" style="min-height:18px"></p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="dfOk">Registrar como feito</button>'});
+  $('#dfOk',m).onclick=()=>{const q=$('#dfQ',m).value.trim(),dt=$('#dfD',m).value;if(!q){$('#dfE',m).textContent='Informe quem realizou o serviço.';return;}if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(dt)){$('#dfE',m).textContent='Informe a data e a hora da execução.';return;}
+    Object.assign(i,{st:'feito',quem:q,dtx:dt,obs:$('#dfO',m).value.trim(),mot:'',t:Date.now()});logEv('info','Baixa: '+i.loja+' — '+ddTipo(i.tipo)+' feito por '+q+'.');save();closeModal();render();toast('Registrado como feito.','ok');};}
+function ddNaoFeito(id){const i=ddLista().find(x=>x.id===id);if(!i)return;
+  const m=openModal({title:'Baixa: serviço não feito — '+i.loja,body:'<div class="fld"><label for="dnM">Motivo *</label><select class="sel" id="dnM" style="width:100%"><option value="">Escolha o motivo...</option>'+DD_MOT.map(x=>'<option>'+x+'</option>').join('')+'</select></div><div class="fld"><label for="dnO">Justificativa / detalhes (obrigatório se o motivo for "Outro")</label><input class="inp" id="dnO" maxlength="200"></div>'+
+   '<div class="fld"><label><input type="checkbox" id="dnR"> Reagendar agora</label></div><div class="eq-form" id="dnRg" style="display:none"><div class="fld"><label for="dnD">Nova data</label><input class="inp" id="dnD" type="date"></div><div class="fld"><label for="dnH">Novo horário</label><input class="inp" id="dnH" type="time" value="'+esc(i.hora||'')+'"></div></div><p class="err" id="dnE" style="min-height:18px"></p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="dnOk">Registrar como não feito</button>'});
+  $('#dnR',m).onchange=e=>{$('#dnRg',m).style.display=e.target.checked?'':'none';};
+  $('#dnOk',m).onclick=()=>{const mt=$('#dnM',m).value,ob=$('#dnO',m).value.trim(),er=$('#dnE',m);if(!mt){er.textContent='Escolha o motivo.';return;}if(mt==='Outro'&&!ob){er.textContent='Descreva o motivo em "Justificativa".';return;}
+    const rg=$('#dnR',m).checked,nd=$('#dnD',m).value,nh=$('#dnH',m).value;if(rg&&(!/^\d{4}-\d{2}-\d{2}$/.test(nd)||!/^\d{2}:\d{2}$/.test(nh))){er.textContent='Informe a nova data e o novo horário.';return;}
+    Object.assign(i,{st:'nao',mot:mt,obs:ob,quem:'',dtx:'',t:Date.now()});if(rg)ddClonar(i,nd,nh);
+    logEv('info','Baixa: '+i.loja+' — '+ddTipo(i.tipo)+' NÃO feito ('+mt+').');save();closeModal();render();toast(rg?'Registrado e reagendado.':'Registrado como não feito.','ok');};}
+function ddClonar(i,nd,nh){ddLista().push({id:'dd'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),loja:i.loja,luc:i.luc,setor:i.setor,tipo:i.tipo,data:nd,hora:nh,hora2:'',prep:i.prep,st:'',orig:i.id,t:Date.now()});}
+function ddReag(id){const i=ddLista().find(x=>x.id===id);if(!i)return;
+  const m=openModal({title:'Reagendar — '+i.loja,body:'<div class="eq-form"><div class="fld"><label for="drD">Nova data *</label><input class="inp" id="drD" type="date"></div><div class="fld"><label for="drH">Novo horário *</label><input class="inp" id="drH" type="time" value="'+esc(i.hora||'')+'"></div></div><p class="note">Cria um novo item na escala e mantém o registro "não feito" no histórico.</p><p class="err" id="drE" style="min-height:18px"></p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="drOk">Reagendar</button>'});
+  $('#drOk',m).onclick=()=>{const nd=$('#drD',m).value,nh=$('#drH',m).value;if(!/^\d{4}-\d{2}-\d{2}$/.test(nd)||!/^\d{2}:\d{2}$/.test(nh)){$('#drE',m).textContent='Informe a nova data e o novo horário.';return;}ddClonar(i,nd,nh);logEv('info','Reagendado: '+i.loja+' para '+fmtDia(nd)+'.');save();closeModal();render();toast('Reagendado para '+fmtDia(nd)+'.','ok');};}
+async function ddReabrir(id){const i=ddLista().find(x=>x.id===id);if(!i)return;if(!await askConfirm('Reabrir a baixa de "'+i.loja+'"? O registro de execução/motivo será apagado.','Reabrir'))return;Object.assign(i,{st:'',quem:'',dtx:'',mot:'',obs:'',t:Date.now()});save();render();toast('Baixa reaberta.','ok');}
+/* ---- documentos: logo oficial, PDF (impressão do navegador) e Excel ---- */
+const docLogo=()=>{const g=document.querySelector('.sb-logo img');return g?g.getAttribute('src'):'';};
+function docImprimir(titulo,corpo){
+  let d=document.getElementById('docPrint');if(!d){d=document.createElement('div');d.id='docPrint';document.body.appendChild(d);}
+  d.innerHTML='<div class="dp-head"><img src="'+esc(docLogo())+'" alt="Teresina Shopping"><div><b>TERESINA SHOPPING</b><br>Serviços Gerais</div></div><h1>'+esc(titulo)+'</h1>'+corpo+'<div class="dp-foot">Teresina Shopping · Serviços Gerais · Documento emitido em '+new Date().toLocaleString('pt-BR')+'</div>';
+  const old=document.title;document.title=titulo.replace(/[^\w\- ]+/g,'').trim()||'documento';
+  window.addEventListener('afterprint',()=>{d.innerHTML='';document.title=old;},{once:true});
+  setTimeout(()=>window.print(),200);
+}
+function ddPeriodo(){const U=UI.dd;return U.de||U.ate?'Período: '+(U.de?fmtDia(U.de):'início')+' a '+(U.ate?fmtDia(U.ate):'sem data final'):'';}
+function ddTitulo(F){const t=[...new Set(F.map(i=>ddTipo(i.tipo)))];return t.length===1?t[0]:'Dedetização e Preventivas';}
+function ddDocEscala(){
+  const F=ddFiltrados();if(!F.length){toast('Não há serviços para exportar com esses filtros.','bad');return;}
+  const dias=[...new Set(F.map(i=>i.data))];let rows='';
+  dias.forEach(d=>{rows+='<tr class="dp-dia"><td colspan="6">'+esc(ddDow(d))+', '+esc(fmtDia(d))+'</td></tr>'+F.filter(i=>i.data===d).map(i=>'<tr><td>'+esc(ddHora(i))+'</td><td><b>'+esc(i.loja)+'</b></td><td>'+esc(i.luc||'')+'</td><td>'+esc(i.setor||'')+'</td><td>'+esc(ddTipo(i.tipo))+'</td><td>'+esc(i.prep||'')+'</td></tr>').join('');});
+  docImprimir('Comunicado aos lojistas — '+ddTitulo(F),'<p class="dp-p">Prezados lojistas, informamos a programação dos serviços preventivos abaixo, a cargo do setor de Serviços Gerais do Teresina Shopping. Pedimos a gentileza de seguir as orientações de preparo e de manter um responsável no local no horário indicado.'+(ddPeriodo()?'<br><b>'+esc(ddPeriodo())+'</b>':'')+'</p><table class="dp-t"><thead><tr><th style="width:12%">Horário</th><th style="width:17%">Loja</th><th style="width:8%">LUC</th><th style="width:13%">Setor</th><th style="width:14%">Serviço</th><th>Orientações de preparo</th></tr></thead><tbody>'+rows+'</tbody></table><p class="dp-p">Em caso de dúvidas ou impossibilidade de atender ao horário, entre em contato com o setor de Serviços Gerais com antecedência para reagendamento.<br><br>Atenciosamente,<br><b>Serviços Gerais — Teresina Shopping</b></p>');
+}
+function ddDocExec(){
+  const F=ddFiltrados();if(!F.length){toast('Não há serviços para exportar com esses filtros.','bad');return;}
+  const f=F.filter(i=>i.st==='feito').length,nf=F.filter(i=>i.st==='nao').length,p=F.length-f-nf,pc=F.length?Math.round(f*100/F.length):0;
+  docImprimir('Relatório de execução — '+ddTitulo(F),'<p class="dp-p">'+(ddPeriodo()?'<b>'+esc(ddPeriodo())+'</b><br>':'')+'Programados: <b>'+F.length+'</b> · Feitos: <b>'+f+'</b> · Não feitos: <b>'+nf+'</b> · Pendentes: <b>'+p+'</b> · Conclusão: <b>'+pc+'%</b></p><table class="dp-t"><thead><tr><th>Previsto</th><th>Loja / LUC</th><th>Serviço</th><th>Situação</th><th>Executado por</th><th>Data/hora da execução</th><th>Motivo / observações</th></tr></thead><tbody>'+F.map(i=>'<tr><td>'+esc(fmtDia(i.data))+'<br>'+esc(ddHora(i))+'</td><td><b>'+esc(i.loja)+'</b><br>'+esc([i.luc,i.setor].filter(Boolean).join(' · '))+'</td><td>'+esc(ddTipo(i.tipo))+'</td><td>'+esc(ddSit(i)[0])+'</td><td>'+esc(i.quem||'')+'</td><td>'+esc(ddDT(i.dtx))+'</td><td>'+esc([i.mot,i.obs].filter(Boolean).join(' — '))+'</td></tr>').join('')+'</tbody></table>');
+}
+function docXls(nome,aoa,cols,fallbackCab){
+  if(window.XLSX){try{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=cols.map(w=>({wch:w}));ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:cols.length-1}},{s:{r:1,c:0},e:{r:1,c:cols.length-1}},{s:{r:2,c:0},e:{r:2,c:cols.length-1}}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Relatório');XLSX.writeFile(wb,nome+'.xlsx');toast('Arquivo '+nome+'.xlsx pronto.','ok');return;}catch(e){}}
+  const cell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';entregarArquivo(nome+'.csv','﻿'+aoa.map(r=>r.map(cell).join(';')).join('\r\n')+'\r\n');
+}
+const docCab=(t,sub)=>[['TERESINA SHOPPING — Serviços Gerais'],[t],[sub],[]];
+function ddXlsEscala(){const F=ddFiltrados();if(!F.length){toast('Não há serviços para exportar com esses filtros.','bad');return;}
+  docXls('comunicado-lojistas-'+UI.hoje,docCab('COMUNICADO AOS LOJISTAS — '+ddTitulo(F),'Emitido em '+new Date().toLocaleDateString('pt-BR')+(ddPeriodo()?' · '+ddPeriodo():''))
+   .concat([['Data','Dia','Horário','Loja','LUC','Setor','Serviço','Orientações de preparo']]).concat(F.map(i=>[fmtDia(i.data),ddDow(i.data),ddHora(i),i.loja,i.luc||'',i.setor||'',ddTipo(i.tipo),i.prep||''])),[12,14,14,28,10,22,24,70]);}
+function ddXlsExec(){const F=ddFiltrados();if(!F.length){toast('Não há serviços para exportar com esses filtros.','bad');return;}
+  docXls('execucao-preventivas-'+UI.hoje,docCab('RELATÓRIO DE EXECUÇÃO — '+ddTitulo(F),'Emitido em '+new Date().toLocaleDateString('pt-BR')+(ddPeriodo()?' · '+ddPeriodo():''))
+   .concat([['Data prevista','Horário','Loja','LUC','Setor','Serviço','Situação','Executado por','Data/hora da execução','Motivo (não feito)','Observações']]).concat(F.map(i=>[fmtDia(i.data),ddHora(i),i.loja,i.luc||'',i.setor||'',ddTipo(i.tipo),ddSit(i)[0],i.quem||'',ddDT(i.dtx),i.mot||'',i.obs||''])),[14,14,28,10,22,24,12,24,20,26,40]);}
+
 /* ===== Almoxarifado Central: importa a planilha "Posição de estoque" do sistema ===== */
 const SEG_LB={EQU:'Equipamentos',LIM:'Limpeza',SEG:'EPIs / Segurança',FAR:'Fardamento',EXP:'Expediente',UTI:'Utilidades'};
 const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -2232,7 +2368,7 @@ function init(){
   window.zerarPainel=async function(){
     if(!await askConfirm('Zerar o painel? Isso apaga os registros de limpeza (fotos e motivos), os itens cadastrados nos DMLs e o histórico de todos os dias. Os checklists de todos os dias voltam para Pendente. Um backup é criado antes e pode ser restaurado em Minha conta.','Zerar painel'))return;
     if(SB_PAPEL!=='admin'||!await sbAud('zerar_painel')){toast('Não foi possível criar o backup de segurança. Nada foi apagado.','bad');return;}
-    const _keep={equip:S.equip,almox:S.almox};S=seed();S.equip=_keep.equip||[];S.almox=_keep.almox||null;clearFotos();cuSet(null);UI.lgSel=null;UI.csub='oc';UI.ocf='todas';UI.hoje=hojeStr();UI.dia=UI.hoje;applyDay(UI.dia);UI.dml='todos';UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.filtro='todas';UI.stAmb='todos';UI.stEst='todos';UI.tipo='todos';UI.enc='todos';UI.qAmb='';UI.qEst='';
+    const _keep={equip:S.equip,almox:S.almox,dedet:S.dedet};S=seed();S.equip=_keep.equip||[];S.dedet=_keep.dedet||[];S.almox=_keep.almox||null;clearFotos();cuSet(null);UI.lgSel=null;UI.csub='oc';UI.ocf='todas';UI.hoje=hojeStr();UI.dia=UI.hoje;applyDay(UI.dia);UI.dml='todos';UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.filtro='todas';UI.stAmb='todos';UI.stEst='todos';UI.tipo='todos';UI.enc='todos';UI.qAmb='';UI.qEst='';
     $('#gFilter').value='todas';$('#selTipo').value='todos';$('#qAmb').value='';$('#qEst').value='';setSeg('segStatus','todos');setSeg('segEst','todos');
     save();render();toast('Painel zerado.','ok');
   };
