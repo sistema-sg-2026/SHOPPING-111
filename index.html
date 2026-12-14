@@ -1787,7 +1787,7 @@ function renderDedet(){
       $('#daT').onchange=e=>{if(!P.value.trim()||P.value===ult)P.value=DD_TIPOS[e.target.value][1];ult=DD_TIPOS[e.target.value][1];};
       const add=()=>{if(SB_PAPEL!=='admin')return;const m=$('#daMsg'),tipo=$('#daT').value,data=$('#daD').value,hora=$('#daH').value,hora2=$('#daH2').value,pisoP=$('#daS').value.trim();
         const bad=t=>{m.style.color='#b91c1c';m.textContent=t;};
-        if(!/^\d{4}-\d{2}-\d{2}$/.test(data)){bad('Escolha o dia.');$('#daD').focus();return;}if(!/^\d{2}:\d{2}$/.test(hora)){bad('Escolha o horário.');$('#daH').focus();return;}if(hora2&&hora2<=hora){bad('O horário final deve ser depois do inicial.');return;}
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(data)){bad('Escolha o dia.');$('#daD').focus();return;}if(!/^\d{2}:\d{2}$/.test(hora)){bad('Escolha o horário.');$('#daH').focus();return;}if(hora2&&hora2===hora){bad('O horário final não pode ser igual ao inicial (pode passar da meia-noite, ex.: 22:00 até 02:00).');return;}
         const rows=$('#daL').value.split(/\r?\n/).map(l=>l.split(/\t|;/).map(x=>x.trim().replace(/[ \t]+/g,' '))).filter(c=>c[0]).slice(0,300).map(c=>({loja:c[0].slice(0,80),luc:(c[1]||'').slice(0,30),setor:(c[2]||pisoP).slice(0,60)}));
         if(!rows.length){bad('Digite ou cole pelo menos uma loja.');$('#daL').focus();return;}
         const L=ddLista();let n=0,dup=0;const vistos=new Set();
@@ -1832,7 +1832,7 @@ function ddForm(id){
   let ult=DD_TIPOS[t0][1];$('#ddT',m).onchange=e=>{const p=$('#ddP',m);if(!p.value.trim()||p.value===ult){p.value=DD_TIPOS[e.target.value][1];}ult=DD_TIPOS[e.target.value][1];};
   $('#ddOk',m).onclick=()=>{const g=i=>$(i,m).value.trim().replace(/[ \t]+/g,' '),er=$('#ddErr',m),d={loja:g('#ddL'),luc:g('#ddC'),setor:g('#ddS'),tipo:$('#ddT',m).value,data:$('#ddD',m).value,hora:$('#ddH',m).value,hora2:$('#ddH2',m).value,prep:$('#ddP',m).value.trim()};
     if(!d.loja){er.textContent='Digite a loja.';return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data)){er.textContent='Escolha a data.';return;}if(!/^\d{2}:\d{2}$/.test(d.hora)){er.textContent='Escolha o horário previsto.';return;}
-    if(d.hora2&&d.hora2<=d.hora){er.textContent='O horário final deve ser depois do inicial.';return;}
+    if(d.hora2&&d.hora2===d.hora){er.textContent='O horário final não pode ser igual ao inicial (pode passar da meia-noite, ex.: 22:00 até 02:00).';return;}
     if(cur){Object.assign(cur,d,{t:Date.now()});logEv('info','Escala atualizada: '+d.loja+' ('+ddTipo(d.tipo)+', '+fmtDia(d.data)+').');}
     else{L.push(Object.assign({id:'dd'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),st:'',t:Date.now()},d));logEv('info','Escala: '+d.loja+' agendada para '+fmtDia(d.data)+' ('+ddTipo(d.tipo)+').');}
     save();closeModal();render();toast(cur?'Escala atualizada.':'Serviço adicionado à escala.','ok');};
