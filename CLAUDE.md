@@ -43,3 +43,7 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Situação efetiva do dia: `fqSit(f,dia)`; fora do período (de/ate) o funcionário volta a "Trabalhando" sozinho; falta sem data vale só o dia. A coluna Escala/folga é só texto (não é interpretada).
 - Importador (`fqImportar`) reaproveita `ctLerArquivo`, detecta cabeçalho por sinônimos + fallback por trecho, pré-visualização e mapeamento manual; modo atualizar (por matrícula ou nome) ou substituir base.
 - Integrações: requisição do almoxarifado (`aj.fn/fnN`), card de cada área do checklist (`fqLinhaArea`), ocorrência (`o.fn`), equipamento (`op`, `opT`), BI (módulo `eqp`). Só o admin grava (sg_gravar), como os demais módulos novos.
+
+### Equipe — Chamada do dia e Relatório do mês
+- Sub-abas `cham` e `mes`. Falta = entrada em `S.equipe.h` `{st:'falta',de:d,ate:d}`; `fqSitData(f,d)` dá a situação em uma data; `fqMarca(id,tipo,d)` (só admin) marca Presente/Faltou (hoje via `fqSetSit`, dias passados direto no histórico). Sem marcação = presente.
+- `fqMesCalc(ym)`: conta dias distintos por situação no mês (até hoje); absenteísmo = (faltas+atestados)/(efetivo×dias decorridos). Ranking "Mais faltosos"; exporta PDF/Excel (2 abas). Chamada exporta PDF/Excel com todos os funcionários.
