@@ -87,6 +87,27 @@ table{min-width:640px}
 .lg-lock{display:none;position:absolute;left:16px;top:50%;transform:translateY(-50%)}
 .sidebar{overflow-y:auto}.sb-btns{display:flex;gap:8px}.sb-btns .btn-reset{flex:1;min-width:0;padding:8px 6px;font-size:12px}.sb-foot{margin-top:auto;gap:8px;padding:10px 12px}.sb-acc{font-size:11px;color:#bfdbfe;font-weight:600}.sb-user{font-size:11px}.nav{flex-shrink:0}.sb-foot{flex-shrink:0}
 .cta h4{margin:16px 0 6px;font-size:14px}.cta table{width:100%;border-collapse:collapse;font-size:12px}.cta td,.cta th{padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:left}.cta .btn{margin:2px 4px 2px 0}.cta code{background:#eef2f7;padding:2px 6px;border-radius:6px;font-size:14px;word-break:break-all;user-select:all}#btnConta{margin-bottom:0}
+#tabbar,.hello,.avbtn{display:none}
+@media (max-width:600px){
+body{background:#f3f6fc}
+.hello{display:block;padding:2px 2px 14px}.hello[hidden]{display:none!important}.hello small{color:#64748b;font-size:13px}.hello h2{margin:2px 0 2px;font-size:27px;color:#0f1f3d;letter-spacing:-.3px}.hello p{margin:0;color:#64748b;font-size:14px}
+.topbar{background:#fff;border-bottom:0;box-shadow:0 2px 14px rgba(15,60,130,.07);padding:12px 16px;gap:10px;align-items:center}
+.menu-btn{border:0;background:#eaf1ff;border-radius:12px;color:#0b3c8a}
+.topbar h1{font-size:17px}.topbar .sub{display:none}
+.avbtn{display:flex;align-items:center;justify-content:center;margin-left:auto;width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(135deg,#0b5cab,#0a3d91);color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 10px rgba(10,61,145,.3)}
+.top-right{order:3}.filter{border-radius:14px;background:#f3f6fc;border:0}.bell{border-radius:14px;border:0;background:#f3f6fc}
+.content{padding:14px 14px 100px}
+.card,.kpi,.pc,.cm-head{border-radius:20px!important;border:0!important;box-shadow:0 6px 18px rgba(15,60,130,.08)}
+.hero{border-radius:24px}
+#tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:35;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(15,60,130,.14);padding:8px 6px calc(8px + env(safe-area-inset-bottom));gap:2px}
+#tabbar[hidden]{display:none}
+#tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#8a98ad;font-size:10px;font-weight:600;position:relative;padding:6px 0 5px;border-radius:14px;font-family:inherit}
+#tabbar button .ic{width:22px;height:22px;font-size:22px}
+#tabbar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabbar button[aria-current="page"]{background:#eaf1ff;color:#0b3c8a}
+.tbn{position:absolute;top:1px;right:calc(50% - 22px);background:#ef4444;color:#fff;border-radius:99px;font-size:9px;font-style:normal;padding:1px 5px;min-width:16px;text-align:center;line-height:1.3;display:none}
+#toasts{bottom:92px!important}
+}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -490,6 +511,7 @@ td.n,th.n{text-align:right}
   <header class="topbar">
     <button class="menu-btn" id="menuBtn" aria-label="Abrir menu"><svg class="ic" data-i="menu"></svg></button>
     <div><h1 id="pageTitle">Painel Geral</h1><div class="sub" id="pageSub">Setor de Serviços Gerais</div></div>
+    <button class="avbtn" id="topAv" type="button" aria-label="Minha conta"></button>
     <div class="top-right">
       <label class="filter" title="Filtro global por Unidade"><svg class="ic" data-i="school"></svg>
         <select id="gFilter" aria-label="Filtrar por encarregado"></select></label>
@@ -498,6 +520,7 @@ td.n,th.n{text-align:right}
   </header>
 
   <main class="content">
+  <div class="hello" id="hello" hidden></div>
     <section class="hero" aria-label="Indicadores em tempo real">
       <div class="hero-top">
         <h2>Painel Geral — Serviços Gerais</h2>
@@ -991,6 +1014,19 @@ async function abrirConta(){
     b.disabled=false;});
 }
 
+
+/* ===== Visual de aplicativo no celular: barra de abas e saudação ===== */
+function montaApp(){
+  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',proc:'Planta',coment:'Ocorrências'},CNT={limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
+  $$('#nav button').forEach(b=>{if(getComputedStyle(b).display==='none')return;const v=b.dataset.view,t=document.createElement('button');t.type='button';t.dataset.v=v;t.setAttribute('aria-label',b.textContent.replace(/\d+$/,'').trim());t.innerHTML=b.querySelector('svg').outerHTML+'<span>'+ROT[v]+'</span><i class="tbn"></i>';t.onclick=()=>setView(v);tb.appendChild(t);});
+  const cnt=()=>$$('#tabbar button').forEach(t=>{const c=CNT[t.dataset.v],n=c?(+($('#'+c).textContent)||0):0,i=t.querySelector('.tbn');i.textContent=n>99?'99+':n;i.style.display=n?'block':'none';});
+  cnt();new MutationObserver(cnt).observe($('#nav'),{childList:true,characterData:true,subtree:true});
+  tb.hidden=false;$$('#tabbar button').forEach(t=>t.setAttribute('aria-current',t.dataset.v===UI.view?'page':'false'));
+  const nome=(SB_PAPEL==='supervisor'&&SB_QUEM?encNome(SB_QUEM).split(' ')[0]:(SB_US||'')).replace(/^./,c=>c.toUpperCase()),h=new Date().getHours(),sd=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  const hl=$('#hello');hl.innerHTML='<small>'+sd+'</small><h2>Olá, '+esc(nome||'bem-vindo')+'!</h2><p>Veja como está o setor hoje.</p>';hl.hidden=(UI.view!=='geral');
+  const av=$('#topAv');av.textContent=(nome||'SG').charAt(0);av.onclick=abrirConta;
+}
+
 /* ===== KPIs do topo, navegação e filtro global ===== */
 const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
 function counts(){
@@ -1021,6 +1057,7 @@ function setView(v){
   $$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));
   $$('.view').forEach(s=>s.classList.toggle('active',s.id==='v-'+v));
   $('#pageTitle').textContent=TITLES[v][0];$('#pageSub').textContent=TITLES[v][1];
+  $$('#tabbar button').forEach(t=>t.setAttribute('aria-current',t.dataset.v===v?'page':'false'));const hl=$('#hello');if(hl)hl.hidden=(v!=='geral');
   closeSidebar();render();window.scrollTo(0,0);
 }
 function openSidebar(){$('#sidebar').classList.add('open');$('#scrim').classList.add('open');}
@@ -2131,7 +2168,7 @@ function init(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRollover();});
 }
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload();});let _oc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)_oc=Date.now();else if(_oc&&Date.now()-_oc>60000)location.reload();});
-sbTela().then(()=>{$('#btnSair').onclick=()=>{try{sessionStorage.removeItem('pgsg_cu');}catch(e){}Promise.race([sbCall('sg_sair',{p_tk:SB_PW}),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).finally(()=>location.reload());};$('#btnConta').onclick=abrirConta;document.body.classList.add('r-'+SB_PAPEL);const ac=$('#addForm');if(ac)ac.closest('.card').classList.add('so-adm');init();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();{const u=document.getElementById('sbUser');if(u)u.insertAdjacentHTML('afterend','<div class="sb-acc">Acesso: '+({admin:'Administrador',supervisor:'Supervisor',visitante:'Visitante (só visualização)'})[SB_PAPEL]+'</div>');}});
+sbTela().then(()=>{$('#btnSair').onclick=()=>{try{sessionStorage.removeItem('pgsg_cu');}catch(e){}Promise.race([sbCall('sg_sair',{p_tk:SB_PW}),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).finally(()=>location.reload());};$('#btnConta').onclick=abrirConta;document.body.classList.add('r-'+SB_PAPEL);const ac=$('#addForm');if(ac)ac.closest('.card').classList.add('so-adm');init();montaApp();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();{const u=document.getElementById('sbUser');if(u)u.insertAdjacentHTML('afterend','<div class="sb-acc">Acesso: '+({admin:'Administrador',supervisor:'Supervisor',visitante:'Visitante (só visualização)'})[SB_PAPEL]+'</div>');}});
 </script>
 <script>
 /* =====================================================================
@@ -2630,5 +2667,6 @@ sbTela().then(()=>{$('#btnSair').onclick=()=>{try{sessionStorage.removeItem('pgs
 })();
 </script>
 <div id="wm" aria-hidden="true"></div>
+<nav id="tabbar" aria-label="Navegação principal" hidden></nav>
 </body>
 </html>
