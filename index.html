@@ -515,7 +515,7 @@ td.n,th.n{text-align:right}
     <button data-view="almox"><svg class="ic" data-i="list"></svg>Almoxarifado<span class="cnt zero" id="navCntA">0</span></button>
     <button data-view="proc"><svg class="ic" data-i="flow"></svg>Processos e Planta</button>
     <button data-view="equip"><svg class="ic" data-i="wrench"></svg>Equipamentos<span class="cnt zero" id="navCntQ">0</span></button>
-    <button data-view="dedet"><svg class="ic" data-i="cal2"></svg>Dedetização e Preventivas<span class="cnt zero" id="navCntD">0</span></button>
+    <button data-view="dedet"><svg class="ic" data-i="cal2"></svg>Preventivas<span class="cnt zero" id="navCntD">0</span></button>
     <button data-view="cartas"><svg class="ic" data-i="mail"></svg>Cartas de Dedetização</button>
     <button data-view="event"><svg class="ic" data-i="star"></svg>Eventos e Apoio Operacional</button>
     <button data-view="coment"><svg class="ic" data-i="chat"></svg>Comentários e Ocorrências<span class="cnt zero" id="navCntC">0</span></button>
@@ -1063,7 +1063,7 @@ function montaApp(){
 }
 
 /* ===== KPIs do topo, navegação e filtro global ===== */
-const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],cartas:['Cartas de Dedetização','Relação importada do Excel e carta individual por lojista'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Dedetização e Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
+const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],cartas:['Cartas de Dedetização','Relação importada do Excel e carta individual por lojista'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
 function counts(){
   const A=ambs(),I=itens();
   return {tot:A.length,limpo:A.filter(a=>a.status==='limpo').length,nao:A.filter(a=>a.status==='nao').length,pend:A.filter(a=>a.status==='pendente').length,
@@ -1770,6 +1770,7 @@ const DD_TIPOS={
   outra:['Outra preventiva','Siga a orientação do setor de Serviços Gerais e mantenha um responsável da loja no local no horário combinado.']};
 const DD_MOT=['Loja fechada','Responsável ausente','Sem autorização do lojista','Reagendado','Outro'];
 UI.dd={sub:'escala',q:'',tipo:'todos',st:'todos',de:'',ate:''};
+const DD_SEL=Object.keys(DD_TIPOS).filter(k=>k!=='dedet');
 const ddLista=()=>Array.isArray(S.dedet)?S.dedet:(S.dedet=[]);
 const ddTipo=k=>(DD_TIPOS[k]||DD_TIPOS.outra)[0];
 const ddDow=d=>{try{const s=new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'});return s.charAt(0).toUpperCase()+s.slice(1);}catch(e){return '';}};
@@ -1778,20 +1779,20 @@ const ddDT=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(v||'');retu
 const ddSit=i=>i.st==='feito'?['Feito','b-ok']:i.st==='nao'?['Não feito','b-bad']:((i.data||'')<UI.hoje?['Atrasado','b-warn']:['Agendado','b-neutral']);
 const ddOrd=(a,b)=>(a.data+(a.hora||'')+a.loja).localeCompare(b.data+(b.hora||'')+b.loja,'pt-BR');
 function ddFiltrados(){const U=UI.dd,q=norm(U.q.trim());
-  return ddLista().filter(i=>(U.tipo==='todos'||i.tipo===U.tipo)&&(U.st==='todos'||(U.st==='pend'?!i.st:i.st===U.st))&&(!U.de||i.data>=U.de)&&(!U.ate||i.data<=U.ate)&&(!q||norm([i.loja,i.luc,i.setor,ddTipo(i.tipo),i.quem,i.mot].join(' ')).includes(q))).sort(ddOrd);}
-function ddNavCnt(){const n=document.getElementById('navCntD');if(!n)return;const c=ddLista().filter(i=>!i.st&&i.data<=UI.hoje).length;n.textContent=c;n.classList.toggle('zero',!c);}
+  return ddLista().filter(i=>i.tipo!=='dedet'&&(U.tipo==='todos'||i.tipo===U.tipo)&&(U.st==='todos'||(U.st==='pend'?!i.st:i.st===U.st))&&(!U.de||i.data>=U.de)&&(!U.ate||i.data<=U.ate)&&(!q||norm([i.loja,i.luc,i.setor,ddTipo(i.tipo),i.quem,i.mot].join(' ')).includes(q))).sort(ddOrd);}
+function ddNavCnt(){const n=document.getElementById('navCntD');if(!n)return;const c=ddLista().filter(i=>i.tipo!=='dedet'&&!i.st&&i.data<=UI.hoje).length;n.textContent=c;n.classList.toggle('zero',!c);}
 function renderDedet(){
   const v=$('#v-dedet'),U=UI.dd;
   if(!v.dataset.ok){v.dataset.ok=1;
     v.innerHTML='<div class="stack"><div class="card"><div class="eq-bar"><div class="seg" id="ddSub" role="group" aria-label="Etapa"><button data-v="escala">1. Escala de lojistas</button><button data-v="exec">2. Execução e baixa</button></div></div>'+
-    '<div class="dd-add so-adm" id="ddAdd"><div class="dd-t">Adicionar à escala: escolha o serviço, o dia e o horário uma vez e vá digitando as lojas</div><div class="eq-bar"><select class="sel" id="daT" aria-label="Serviço">'+Object.keys(DD_TIPOS).map(k=>'<option value="'+k+'">'+DD_TIPOS[k][0]+'</option>').join('')+'</select><label class="note">Dia <input class="inp" type="date" id="daD" value="'+esc(UI.hoje)+'"></label><label class="note">Horário <input class="inp" type="time" id="daH"></label><label class="note">até <input class="inp" type="time" id="daH2"></label></div><div class="eq-bar" style="margin-top:8px"><input class="inp grow" id="daL" maxlength="80" placeholder="Loja (ex.: Renner)" aria-label="Loja" autocomplete="off"><input class="inp" id="daC" maxlength="30" placeholder="LUC" aria-label="LUC" style="width:110px" autocomplete="off"><input class="inp" id="daS" maxlength="60" placeholder="Piso / setor" aria-label="Piso ou setor" style="width:160px" autocomplete="off"><button class="btn btn-p" id="daOk" type="button">'+ic('plus')+'Adicionar loja</button></div><details style="margin-top:6px"><summary class="note" style="cursor:pointer">Orientações de preparo desta escala (opcional editar)</summary><textarea class="inp" id="daP" maxlength="600" rows="3" style="width:100%;margin-top:6px"></textarea></details><div class="note" id="daMsg" style="min-height:18px;margin-top:6px" aria-live="polite"></div></div>'+
-    '<div class="eq-bar" style="margin-top:10px"><input class="inp grow" id="ddQ" type="search" placeholder="Buscar loja, LUC, setor ou responsável..." aria-label="Buscar"><select class="sel" id="ddTipo" aria-label="Tipo de serviço"><option value="todos">Todos os serviços</option>'+Object.keys(DD_TIPOS).map(k=>'<option value="'+k+'">'+DD_TIPOS[k][0]+'</option>').join('')+'</select><select class="sel" id="ddSt" aria-label="Situação"><option value="todos">Todas as situações</option><option value="pend">Agendados</option><option value="feito">Feitos</option><option value="nao">Não feitos</option></select><label class="note">De <input class="inp" type="date" id="ddDe"></label><label class="note">Até <input class="inp" type="date" id="ddAte"></label></div>'+
+    '<div class="dd-add so-adm" id="ddAdd"><div class="dd-t">Adicionar à escala: escolha o serviço, o dia e o horário uma vez e vá digitando as lojas</div><div class="eq-bar"><select class="sel" id="daT" aria-label="Serviço">'+DD_SEL.map(k=>'<option value="'+k+'">'+DD_TIPOS[k][0]+'</option>').join('')+'</select><label class="note">Dia <input class="inp" type="date" id="daD" value="'+esc(UI.hoje)+'"></label><label class="note">Horário <input class="inp" type="time" id="daH"></label><label class="note">até <input class="inp" type="time" id="daH2"></label></div><div class="eq-bar" style="margin-top:8px"><input class="inp grow" id="daL" maxlength="80" placeholder="Loja (ex.: Renner)" aria-label="Loja" autocomplete="off"><input class="inp" id="daC" maxlength="30" placeholder="LUC" aria-label="LUC" style="width:110px" autocomplete="off"><input class="inp" id="daS" maxlength="60" placeholder="Piso / setor" aria-label="Piso ou setor" style="width:160px" autocomplete="off"><button class="btn btn-p" id="daOk" type="button">'+ic('plus')+'Adicionar loja</button></div><details style="margin-top:6px"><summary class="note" style="cursor:pointer">Orientações de preparo desta escala (opcional editar)</summary><textarea class="inp" id="daP" maxlength="600" rows="3" style="width:100%;margin-top:6px"></textarea></details><div class="note" id="daMsg" style="min-height:18px;margin-top:6px" aria-live="polite"></div></div>'+
+    '<div class="eq-bar" style="margin-top:10px"><input class="inp grow" id="ddQ" type="search" placeholder="Buscar loja, LUC, setor ou responsável..." aria-label="Buscar"><select class="sel" id="ddTipo" aria-label="Tipo de serviço"><option value="todos">Todos os serviços</option>'+DD_SEL.map(k=>'<option value="'+k+'">'+DD_TIPOS[k][0]+'</option>').join('')+'</select><select class="sel" id="ddSt" aria-label="Situação"><option value="todos">Todas as situações</option><option value="pend">Agendados</option><option value="feito">Feitos</option><option value="nao">Não feitos</option></select><label class="note">De <input class="inp" type="date" id="ddDe"></label><label class="note">Até <input class="inp" type="date" id="ddAte"></label></div>'+
     '<div class="eq-chips" id="ddChips" style="margin-top:12px"></div><div class="eq-bar" id="ddExp" style="margin-bottom:10px"></div><div class="tbl-wrap"><table><thead id="ddHead"></thead><tbody id="ddBody"></tbody></table></div></div></div>';
     $('#ddSub').onclick=e=>{const b=e.target.closest('button');if(b){U.sub=b.dataset.v;renderDedet();}};
     $('#ddQ').oninput=e=>{U.q=e.target.value;renderDedet();};
     $('#ddTipo').onchange=e=>{U.tipo=e.target.value;renderDedet();};$('#ddSt').onchange=e=>{U.st=e.target.value;renderDedet();};
     $('#ddDe').onchange=e=>{U.de=e.target.value;renderDedet();};$('#ddAte').onchange=e=>{U.ate=e.target.value;renderDedet();};
-    {let ult=DD_TIPOS.dedet[1];const P=$('#daP');P.value=ult;
+    {let ult=DD_TIPOS.gordura[1];const P=$('#daP');P.value=ult;
       try{const sv=JSON.parse(localStorage.getItem('pgsg_dd')||'null');if(sv){if(DD_TIPOS[sv.t]){$('#daT').value=sv.t;ult=DD_TIPOS[sv.t][1];P.value=ult;}if(/^\d{2}:\d{2}$/.test(sv.h))$('#daH').value=sv.h;if(/^\d{2}:\d{2}$/.test(sv.h2))$('#daH2').value=sv.h2;}}catch(x){}
       $('#daT').onchange=e=>{if(!P.value.trim()||P.value===ult)P.value=DD_TIPOS[e.target.value][1];ult=DD_TIPOS[e.target.value][1];};
       const add=()=>{if(SB_PAPEL!=='admin')return;const m=$('#daMsg'),tipo=$('#daT').value,data=$('#daD').value,hora=$('#daH').value,hora2=$('#daH2').value,loja=$('#daL').value.trim().replace(/[ \t]+/g,' '),luc=$('#daC').value.trim(),setor=$('#daS').value.trim();
@@ -1827,12 +1828,12 @@ function renderDedet(){
 }
 function ddForm(id){
   if(SB_PAPEL!=='admin')return;const L=ddLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;
-  const val=(k,d)=>esc(cur?(cur[k]||''):(d||''));const t0=cur?cur.tipo:'dedet';
+  const val=(k,d)=>esc(cur?(cur[k]||''):(d||''));const t0=cur&&cur.tipo!=='dedet'?cur.tipo:'gordura';
   const m=openModal({title:cur?'Editar serviço da escala':'Adicionar à escala',body:'<div class="eq-form">'+
    '<div class="fld"><label for="ddL">Loja *</label><input class="inp" id="ddL" maxlength="80" value="'+val('loja')+'" placeholder="Ex.: Renner"></div>'+
    '<div class="fld"><label for="ddC">LUC</label><input class="inp" id="ddC" maxlength="30" value="'+val('luc')+'" placeholder="Ex.: 2045"></div>'+
    '<div class="fld"><label for="ddS">Setor</label><input class="inp" id="ddS" maxlength="60" value="'+val('setor')+'" placeholder="Ex.: Piso L2, Praça de alimentação"></div>'+
-   '<div class="fld"><label for="ddT">Serviço *</label><select class="sel" id="ddT" style="width:100%">'+Object.keys(DD_TIPOS).map(k=>'<option value="'+k+'"'+(k===t0?' selected':'')+'>'+DD_TIPOS[k][0]+'</option>').join('')+'</select></div>'+
+   '<div class="fld"><label for="ddT">Serviço *</label><select class="sel" id="ddT" style="width:100%">'+DD_SEL.map(k=>'<option value="'+k+'"'+(k===t0?' selected':'')+'>'+DD_TIPOS[k][0]+'</option>').join('')+'</select></div>'+
    '<div class="fld"><label for="ddD">Data *</label><input class="inp" id="ddD" type="date" value="'+val('data',UI.hoje)+'"></div>'+
    '<div class="fld"><label for="ddH">Horário previsto *</label><div style="display:flex;gap:8px;align-items:center"><input class="inp" id="ddH" type="time" value="'+val('hora')+'"><span class="note">até</span><input class="inp" id="ddH2" type="time" value="'+val('hora2')+'" aria-label="Horário final (opcional)"></div></div>'+
    '<div class="fld w"><label for="ddP">Orientações de preparo para o lojista</label><textarea class="inp" id="ddP" maxlength="600" rows="4" style="width:100%">'+esc(cur?cur.prep:DD_TIPOS[t0][1])+'</textarea></div></div><p class="err" id="ddErr" style="min-height:18px"></p>',
@@ -1875,7 +1876,7 @@ function docImprimir(titulo,corpo,cls,sub){
   setTimeout(()=>window.print(),200);
 }
 function ddPeriodo(){const U=UI.dd;return U.de||U.ate?'Período: '+(U.de?fmtDia(U.de):'início')+' a '+(U.ate?fmtDia(U.ate):'sem data final'):'';}
-function ddTitulo(F){const t=[...new Set(F.map(i=>ddTipo(i.tipo)))];return t.length===1?t[0]:'Dedetização e Preventivas';}
+function ddTitulo(F){const t=[...new Set(F.map(i=>ddTipo(i.tipo)))];return t.length===1?t[0]:'Preventivas';}
 const ddOrient=F=>{const m=new Map();F.forEach(i=>{const k=ddTipo(i.tipo)+'\u0001'+(i.prep||'');if(i.prep&&!m.has(k))m.set(k,[ddTipo(i.tipo),i.prep]);});return [...m.values()];};
 function ddDocEscala(){
   const F=ddFiltrados();if(!F.length){toast('Não há serviços para exportar com esses filtros.','bad');return;}
