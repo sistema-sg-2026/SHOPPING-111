@@ -124,6 +124,7 @@ body{background:#f3f6fc}
 @media print{#docPrint.dp-port h1{font-size:21px;margin:4px 0 2px}#docPrint .dp-sub{font-size:14px;text-align:center;color:#0a3d91;margin:0 0 16px;text-transform:uppercase;letter-spacing:.4px}#docPrint.dp-port{font-size:12.5px;line-height:1.55}#docPrint.dp-port h3{font-size:13.5px;color:#0a3d91;text-transform:uppercase;margin:16px 0 6px;border-bottom:1px solid #cbd5e1;padding-bottom:3px;break-after:avoid}#docPrint.dp-port p{margin:6px 0}#docPrint.dp-port ul{margin:6px 0 6px 20px;padding:0}#docPrint.dp-port li{margin:2px 0}#docPrint .dp-dw{color:#64748b;font-size:10.5px}#docPrint .dp-per{color:#64748b;font-size:11px}#docPrint.dp-port p.dp-ass{margin:30px auto 0;text-align:center;font-weight:700;letter-spacing:.5px;border-top:1px solid #111;padding-top:6px;width:60%;margin-left:auto;margin-right:auto}}
 .dd-lin,.dd-lh{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:8px;margin-bottom:6px}.dd-lh{font-size:12px;font-weight:700;color:var(--muted);margin-top:10px}@media(max-width:600px){.dd-lin,.dd-lh{grid-template-columns:1.6fr 1fr 1.2fr;gap:5px}}
 .dd-add{border:1px solid var(--line);border-radius:12px;background:#f8fbff;padding:12px;margin:12px 0}.dd-t{font-weight:700;font-size:13px;color:#0a3d91;margin-bottom:8px}.dd-add .eq-bar label{display:flex;align-items:center;gap:6px}
+.au-ap{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#fbfdff}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -514,6 +515,9 @@ td.n,th.n{text-align:right}
     <button data-view="proc"><svg class="ic" data-i="flow"></svg>Processos e Planta</button>
     <button data-view="equip"><svg class="ic" data-i="wrench"></svg>Equipamentos<span class="cnt zero" id="navCntQ">0</span></button>
     <button data-view="dedet"><svg class="ic" data-i="cal2"></svg>Dedetização e Preventivas<span class="cnt zero" id="navCntD">0</span></button>
+    <button data-view="resid"><svg class="ic" data-i="trash2"></svg>Gestão de Resíduos</button>
+    <button data-view="event"><svg class="ic" data-i="star"></svg>Eventos e Apoio Operacional</button>
+    <button data-view="audit"><svg class="ic" data-i="scheck"></svg>Auditorias / Vistorias<span class="cnt zero" id="navCntU">0</span></button>
     <button data-view="coment"><svg class="ic" data-i="chat"></svg>Comentários e Ocorrências<span class="cnt zero" id="navCntC">0</span></button>
   </nav>
   <div class="sb-foot">
@@ -574,6 +578,10 @@ td.n,th.n{text-align:right}
     <section class="view" id="v-equip" aria-label="Equipamentos"></section>
 
     <section class="view" id="v-dedet" aria-label="Dedetização e preventivas"></section>
+
+    <section class="view" id="v-resid" aria-label="Gestão de resíduos"></section>
+    <section class="view" id="v-event" aria-label="Eventos e apoio operacional"></section>
+    <section class="view" id="v-audit" aria-label="Auditorias e vistorias"></section>
 
     <section class="view" id="v-coment" aria-label="Comentários e ocorrências"></section>
 
@@ -696,6 +704,9 @@ down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-
 up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
 rot:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
 alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+trash2:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/>',
+star:'<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+scheck:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M8 11l2 2 4-4"/>',
 cal2:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
 wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
 cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
@@ -925,7 +936,7 @@ function sbTela(){return new Promise(async res=>{
 });}
 function save(){
   commitDay();
-  const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[],dedet:S.dedet||[]};
+  const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[],dedet:S.dedet||[],resid:S.resid||[],event:S.event||[],audit:S.audit||[]};
   try{localStorage.setItem(KEY,JSON.stringify({S:out,filtro:UI.filtro}));sbPush(out);}
   catch(e){if(!warned){warned=true;toast('Armazenamento do navegador indisponível ou cheio. As alterações valem só nesta sessão.','bad');}}
 }
@@ -941,7 +952,7 @@ function load(){
         S.ambientes=S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq}));S.v=5;
       }
       if(!S.dias)S.dias={};if(!S.planos)S.planos={};if(!S.base){const have=new Set(S.itens.map(i=>i.dmlId+'|'+norm(i.nome)));baseItens(S.dmls).forEach(b=>{if(!have.has(b.dmlId+'|'+norm(b.nome)))S.itens.push(b);});S.base=1;}
-      if(!Array.isArray(S.mov))S.mov=[];if(!S.cfg||typeof S.cfg!=='object')S.cfg={};S.cfg.prazo=Number.isFinite(S.cfg.prazo)?S.cfg.prazo:3;S.cfg.cob=Number.isFinite(S.cfg.cob)?S.cfg.cob:7;if(!Array.isArray(S.coment))S.coment=[];if(!Array.isArray(S.ocorr))S.ocorr=[];if(!S.almox||!Array.isArray(S.almox.itens))S.almox=null;if(!S.avatars)S.avatars={};if(!Array.isArray(S.pins))S.pins=[];if(!Array.isArray(S.equip))S.equip=[];if(!Array.isArray(S.dedet))S.dedet=[];
+      if(!Array.isArray(S.mov))S.mov=[];if(!S.cfg||typeof S.cfg!=='object')S.cfg={};S.cfg.prazo=Number.isFinite(S.cfg.prazo)?S.cfg.prazo:3;S.cfg.cob=Number.isFinite(S.cfg.cob)?S.cfg.cob:7;if(!Array.isArray(S.coment))S.coment=[];if(!Array.isArray(S.ocorr))S.ocorr=[];if(!S.almox||!Array.isArray(S.almox.itens))S.almox=null;if(!S.avatars)S.avatars={};if(!Array.isArray(S.pins))S.pins=[];if(!Array.isArray(S.equip))S.equip=[];if(!Array.isArray(S.dedet))S.dedet=[];['resid','event','audit'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});
       {const base=blankAmb(),have=new Set(S.ambientes.map(a=>a.id));base.forEach(b=>{if(!have.has(b.id))S.ambientes.push(b);});
        S.ambientes.forEach(a=>{if(!Array.isArray(a.enc))a.enc=defEnc(a.nome);});
        const ord={};base.forEach((b,i)=>ord[b.id]=i);S.ambientes.sort((x,y)=>(ord[x.id]===undefined?999:ord[x.id])-(ord[y.id]===undefined?999:ord[y.id]));}
@@ -1042,7 +1053,7 @@ async function abrirConta(){
 
 /* ===== Visual de aplicativo no celular: barra de abas e saudação ===== */
 function montaApp(){
-  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',dedet:'Preventivas',proc:'Planta',coment:'Ocorrências'},CNT={limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
+  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',dedet:'Preventivas',resid:'Resíduos',event:'Eventos',audit:'Vistorias',proc:'Planta',coment:'Ocorrências'},CNT={limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
   $$('#nav button').forEach(b=>{if(getComputedStyle(b).display==='none')return;const v=b.dataset.view,t=document.createElement('button');t.type='button';t.dataset.v=v;t.setAttribute('aria-label',b.textContent.replace(/\d+$/,'').trim());t.innerHTML=b.querySelector('svg').outerHTML+'<span>'+ROT[v]+'</span><i class="tbn"></i>';t.onclick=()=>setView(v);tb.appendChild(t);});
   const cnt=()=>$$('#tabbar button').forEach(t=>{const c=CNT[t.dataset.v],n=c?(+($('#'+c).textContent)||0):0,i=t.querySelector('.tbn');i.textContent=n>99?'99+':n;i.style.display=n?'block':'none';});
   cnt();new MutationObserver(cnt).observe($('#nav'),{childList:true,characterData:true,subtree:true});
@@ -1053,7 +1064,7 @@ function montaApp(){
 }
 
 /* ===== KPIs do topo, navegação e filtro global ===== */
-const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],dedet:['Dedetização e Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
+const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],resid:['Gestão de Resíduos','Central de resíduos, docas, transporte e destinação final'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Dedetização e Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
 function counts(){
   const A=ambs(),I=itens();
   return {tot:A.length,limpo:A.filter(a=>a.status==='limpo').length,nao:A.filter(a=>a.status==='nao').length,pend:A.filter(a=>a.status==='pendente').length,
@@ -1073,7 +1084,7 @@ function renderKpis(){
   $('#bellDot').classList.toggle('zero',!c.nao);
   {const nA=$('#navCntA'),a=S.almox?S.almox.itens.filter(i=>/m[ií]nimo/i.test(i.obs)).length:0;nA.textContent=a;nA.classList.toggle('zero',!a);}
   {const nC=$('#navCntC'),n=nOcAb();nC.textContent=n;nC.classList.toggle('zero',!n);}
-  if(typeof eqNavCnt==='function')eqNavCnt();if(typeof ddNavCnt==='function')ddNavCnt();
+  if(typeof eqNavCnt==='function')eqNavCnt();if(typeof ddNavCnt==='function')ddNavCnt();if(typeof auNavCnt==='function')auNavCnt();
 }
 function setSeg(id,v){$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
 function setView(v){
@@ -1091,9 +1102,9 @@ function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').class
 function setFiltro(id){UI.filtro=id;UI.unid=null;UI.sel=null;UI.draft=null;UI.dirty=false;if(id!=='todas')UI.etapa=2;$('#gFilter').value=id;save();render();}
 function render(){
   /* aba Processos e Planta: só fluxo + mapa, sem o banner de indicadores */
-  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='estoque')?'none':'';
+  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='resid'||UI.view==='event'||UI.view==='audit'||UI.view==='estoque')?'none':'';
   renderKpis();
-  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet})[UI.view]();
+  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,resid:renderResid,event:renderEvent,audit:renderAudit})[UI.view]();
 }
 
 /* ===== Módulo 1: Checklist de limpeza ===== */
@@ -1905,6 +1916,248 @@ function ddXlsExec(){const F=ddFiltrados();if(!F.length){toast('Não há serviç
   docXls('execucao-preventivas-'+UI.hoje,docCab('RELATÓRIO DE EXECUÇÃO — '+ddTitulo(F),'Emitido em '+new Date().toLocaleDateString('pt-BR')+(ddPeriodo()?' · '+ddPeriodo():''))
    .concat([['Data prevista','Horário','Loja','LUC','Setor','Serviço','Situação','Executado por','Data/hora da execução','Motivo (não feito)','Observações']]).concat(F.map(i=>[fmtDia(i.data),ddHora(i),i.loja,i.luc||'',i.setor||'',ddTipo(i.tipo),ddSit(i)[0],i.quem||'',ddDT(i.dtx),i.mot||'',i.obs||''])),[14,14,28,10,22,24,12,24,20,26,40]);}
 
+
+/* ===== Módulos novos: utilitários comuns (Resíduos, Eventos, Auditorias) ===== */
+const mdId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const mdOpt=(arr,sel,blank)=>(blank?'<option value="">'+blank+'</option>':'')+arr.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(l)+'</option>';}).join('');
+const mdCel=c=>c&&typeof c==='object'?c.h:esc(c==null?'':c);
+const mdTab=(cols,rows)=>'<table class="dp-t"><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+mdCel(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const mdPer=(de,ate)=>de||ate?'Período: '+(de?fmtDia(de):'início')+' a '+(ate?fmtDia(ate):'sem data final'):'';
+const mdKg=n=>(Math.round((Number(n)||0)*100)/100).toLocaleString('pt-BR');
+const mdDT=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(v||'');return m?m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]:'';};
+const mdNow=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes());};
+const mdUser=()=>((SB_US||'')+'').replace(/^./,c=>c.toUpperCase());
+const mdVazio=()=>{toast('Não há registros para exportar com esses filtros.','bad');};
+function mdFoto(file){return new Promise((ok,no)=>{
+  if(!file||!/^image\//.test(file.type)){no(new Error('tipo'));return;}
+  const r=new FileReader();r.onerror=()=>no(new Error('leitura'));
+  r.onload=()=>{const im=new Image();im.onerror=()=>no(new Error('imagem'));im.onload=()=>{
+    let w=im.width,h=im.height,k=Math.min(1,800/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+    let q=.62,u=c.toDataURL('image/jpeg',q);while(u.length>140000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q);}
+    ok(imgOk(u));};im.src=String(r.result);};r.readAsDataURL(file);});}
+/* ===== Gestão de Resíduos ===== */
+const RS_TIPOS=[['comum','Lixo comum / Rejeito (aterro)','rej'],['organico','Orgânico','org'],['papelao','Papelão','rec'],['plastico','Plástico','rec'],['oleo','Óleo de cozinha','rec'],['vidro','Vidro','rec'],['metal','Metal','rec'],['infectante','Resíduo infectante / ambulatorial','rej'],['entulho','Entulho / volumosos','rej']];
+const RS_TURNOS=[['manha','Manhã'],['tarde','Tarde'],['noite','Noite']];
+const RS_ORIG=['Praça de Alimentação','Corredores / Mall','Lojas','Docas','Banheiros','Estacionamento','Administração','Outro'];
+const RS_DEST=['Aterro / Lixão','Cooperativa de Reciclagem','Empresa coletora especializada','Compostagem','Outro'];
+const RS_VOL=['sacos','bombonas','caçambas','outro'];
+const rsTipo=k=>RS_TIPOS.find(t=>t[0]===k)||RS_TIPOS[0];
+const rsTurno=k=>(RS_TURNOS.find(t=>t[0]===k)||['','?'])[1];
+const rsLista=()=>Array.isArray(S.resid)?S.resid:(S.resid=[]);
+UI.rs={q:'',de:'',ate:'',turno:'todos',orig:'todos',tipo:'todos'};
+function rsSoma(L){const o={kg:0,vol:0,rec:0,org:0,rej:0};L.forEach(r=>{const k=+r.kg||0;o.kg+=k;o.vol+=+r.vol||0;o[rsTipo(r.tipo)[2]]+=k;});o.pct=o.kg>0?Math.round(o.rec*1000/o.kg)/10:0;return o;}
+function rsFiltrados(){const U=UI.rs,q=norm(U.q.trim());
+  return rsLista().filter(r=>(U.turno==='todos'||r.turno===U.turno)&&(U.orig==='todos'||r.orig===U.orig)&&(U.tipo==='todos'||r.tipo===U.tipo)&&(!U.de||r.data>=U.de)&&(!U.ate||r.data<=U.ate)&&(!q||norm([r.orig,r.dest,r.emp,r.placa,r.mtr,r.resp,rsTipo(r.tipo)[1],r.obs].join(' ')).includes(q))).sort((a,b)=>(b.data+b.turno+b.t).toString().localeCompare((a.data+a.turno+a.t).toString()));}
+function renderResid(){
+  const v=$('#v-resid'),U=UI.rs;
+  if(!v.dataset.ok){v.dataset.ok=1;
+    v.innerHTML='<div class="stack"><div class="cards4" id="rsCards" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"></div><div class="card"><div class="eq-bar"><input class="inp grow" id="rsQ" type="search" placeholder="Buscar origem, empresa, placa, MTR, responsável..." aria-label="Buscar"><select class="sel" id="rsTu" aria-label="Turno"></select><select class="sel" id="rsOr" aria-label="Origem"></select><select class="sel" id="rsTp" aria-label="Tipo de resíduo"></select><label class="note">De <input class="inp" type="date" id="rsDe"></label><label class="note">Até <input class="inp" type="date" id="rsAte"></label><button class="btn btn-p so-adm" id="rsNovo" type="button">'+ic('plus')+'Novo lançamento</button></div><div class="eq-bar" style="margin:12px 0"><span class="note" id="rsCnt"></span><span class="grow"></span><button class="btn btn-sm" id="rsPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="rsXls" type="button">'+ic('down')+'Exportar Excel</button></div><div class="tbl-wrap"><table><thead><tr><th>Data / turno</th><th>Tipo de resíduo</th><th>Origem</th><th class="n">Peso (kg)</th><th class="n">Volumes</th><th>Destino / transporte</th><th>MTR</th><th>Responsável</th><th class="so-adm"></th></tr></thead><tbody id="rsBody"></tbody></table></div></div></div>';
+    $('#rsTu').innerHTML=mdOpt(RS_TURNOS,'','Todos os turnos').replace('value=""','value="todos"');$('#rsOr').innerHTML=mdOpt(RS_ORIG,'','Todas as origens').replace('value=""','value="todos"');$('#rsTp').innerHTML=mdOpt(RS_TIPOS.map(t=>[t[0],t[1]]),'','Todos os tipos').replace('value=""','value="todos"');
+    $('#rsQ').oninput=e=>{U.q=e.target.value;renderResid();};
+    [['#rsTu','turno'],['#rsOr','orig'],['#rsTp','tipo'],['#rsDe','de'],['#rsAte','ate']].forEach(x=>$(x[0]).onchange=e=>{U[x[1]]=e.target.value;renderResid();});
+    $('#rsNovo').onclick=()=>rsForm(null);$('#rsPdf').onclick=rsPdf;$('#rsXls').onclick=rsXls;
+    v.addEventListener('click',e=>{const b=e.target.closest('[data-rsed],[data-rsdel]');if(!b||SB_PAPEL!=='admin')return;if(b.dataset.rsed)rsForm(b.dataset.rsed);else rsExcluir(b.dataset.rsdel);});
+  }
+  const L=rsLista(),hoje=UI.hoje,mes=hoje.slice(0,7),H=rsSoma(L.filter(r=>r.data===hoje)),M=rsSoma(L.filter(r=>(r.data||'').slice(0,7)===mes));
+  $('#rsCards').innerHTML=statCard('tone-blue','box',mdKg(H.kg)+' <span style="font-size:15px;color:#64748b">kg</span>','Recolhido hoje',H.vol+' volume(s) · recicláveis '+mdKg(H.rec)+' kg · rejeito '+mdKg(H.rej)+' kg')+
+    statCard('tone-blue','list',mdKg(M.kg)+' <span style="font-size:15px;color:#64748b">kg</span>','Recolhido no mês',M.vol+' volume(s) em '+fmtDia(mes+'-01').slice(3))+
+    statCard('tone-green','check',mdKg(M.rec)+' <span style="font-size:15px;color:#64748b">kg</span>','Recicláveis (mês)','Papelão, plástico, óleo, vidro e metal · orgânico: '+mdKg(M.org)+' kg')+
+    statCard('tone-red','alert',mdKg(M.rej)+' <span style="font-size:15px;color:#64748b">kg</span>','Rejeito / destinação final (mês)','Lixo comum, infectante e entulho')+
+    statCard('tone-green','shield',M.pct.toLocaleString('pt-BR')+'%','Reciclagem (mês)','Recicláveis ÷ total recolhido no mês');
+  const F=rsFiltrados();$('#rsCnt').textContent=F.length+' de '+L.length+' lançamento(s)';
+  $('#rsBody').innerHTML=F.length?F.map(r=>{const t=rsTipo(r.tipo);return '<tr><td style="white-space:nowrap"><b>'+esc(fmtDia(r.data))+'</b><div class="note">'+esc(rsTurno(r.turno))+'</div></td><td>'+esc(t[1])+'<div class="note">'+(t[2]==='rec'?'Reciclável':t[2]==='org'?'Orgânico':'Rejeito / destino final')+'</div></td><td>'+esc(r.orig)+'</td><td class="n num"><b>'+(r.kg?mdKg(r.kg):'-')+'</b></td><td class="n num">'+(r.vol?esc(r.vol+' '+(r.volTp||'')):'-')+'</td><td>'+esc(r.dest||'')+'<div class="note">'+esc([r.emp,r.placa].filter(Boolean).join(' · '))+'</div></td><td class="num">'+esc(r.mtr||'')+'</td><td>'+esc(r.resp||'')+'</td><td class="n so-adm" style="white-space:nowrap"><button class="btn btn-sm" data-rsed="'+esc(r.id)+'">Editar</button> <button class="btn btn-sm" data-rsdel="'+esc(r.id)+'" style="color:#b91c1c">Excluir</button></td></tr>';}).join(''):'<tr><td colspan="9" class="empty">'+(L.length?'Nenhum lançamento com esses filtros.':'Nenhum lançamento ainda.'+(SB_PAPEL==='admin'?' Use "Novo lançamento".':''))+'</td></tr>';
+}
+function rsForm(id){
+  if(SB_PAPEL!=='admin')return;const L=rsLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;
+  const g=(k,d)=>esc(cur?(cur[k]==null?'':cur[k]):(d==null?'':d));
+  const m=openModal({title:cur?'Editar lançamento':'Novo lançamento de resíduos',wide:true,body:'<div class="eq-form">'+
+   '<div class="fld"><label for="rfD">Data *</label><input class="inp" id="rfD" type="date" value="'+g('data',UI.hoje)+'"></div>'+
+   '<div class="fld"><label for="rfT">Turno *</label><select class="sel" id="rfT" style="width:100%">'+mdOpt(RS_TURNOS,cur?cur.turno:'','Escolha...')+'</select></div>'+
+   '<div class="fld"><label for="rfP">Tipo de resíduo *</label><select class="sel" id="rfP" style="width:100%">'+mdOpt(RS_TIPOS.map(t=>[t[0],t[1]]),cur?cur.tipo:'','Escolha...')+'</select></div>'+
+   '<div class="fld"><label for="rfO">Origem / ponto de coleta *</label><input class="inp" id="rfO" list="rfOdl" maxlength="80" value="'+g('orig')+'" placeholder="Escolha ou digite"><datalist id="rfOdl">'+RS_ORIG.map(o=>'<option value="'+esc(o)+'">').join('')+'</datalist></div>'+
+   '<div class="fld"><label for="rfK">Peso (kg)</label><input class="inp" id="rfK" type="number" min="0" step="any" inputmode="decimal" value="'+g('kg')+'" placeholder="Ex.: 120,5"></div>'+
+   '<div class="fld"><label for="rfV">Volumes</label><div style="display:flex;gap:8px"><input class="inp" id="rfV" type="number" min="0" step="1" inputmode="numeric" value="'+g('vol')+'" placeholder="Qtd" style="width:40%"><select class="sel" id="rfVt" style="flex:1">'+mdOpt(RS_VOL,cur?cur.volTp:'sacos')+'</select></div></div>'+
+   '<div class="fld"><label for="rfDs">Destino</label><input class="inp" id="rfDs" list="rfDdl" maxlength="80" value="'+g('dest')+'" placeholder="Ex.: Aterro / Lixão"><datalist id="rfDdl">'+RS_DEST.map(o=>'<option value="'+esc(o)+'">').join('')+'</datalist></div>'+
+   '<div class="fld"><label for="rfE">Empresa / motorista responsável</label><input class="inp" id="rfE" maxlength="80" value="'+g('emp')+'"></div>'+
+   '<div class="fld"><label for="rfPl">Placa do veículo</label><input class="inp" id="rfPl" maxlength="10" value="'+g('placa')+'" placeholder="Ex.: ABC1D23" style="text-transform:uppercase"></div>'+
+   '<div class="fld"><label for="rfM">Nº do MTR / comprovante (opcional)</label><input class="inp" id="rfM" maxlength="40" value="'+g('mtr')+'"></div>'+
+   '<div class="fld"><label for="rfR">Responsável pelo lançamento *</label><input class="inp" id="rfR" maxlength="60" value="'+(cur?g('resp'):esc(mdUser()))+'"></div>'+
+   '<div class="fld w"><label for="rfOb">Observações</label><input class="inp" id="rfOb" maxlength="200" value="'+g('obs')+'"></div></div><p class="err" id="rfErr" style="min-height:18px"></p>',
+   foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="rfOk">'+(cur?'Salvar':'Registrar')+'</button>'});
+  $('#rfOk',m).onclick=()=>{const v=s=>$(s,m).value.trim().replace(/[ \t]+/g,' '),er=$('#rfErr',m);
+    const d={data:v('#rfD'),turno:v('#rfT'),tipo:v('#rfP'),orig:v('#rfO'),kg:v('#rfK')===''?0:Number(v('#rfK').replace(',','.')),vol:v('#rfV')===''?0:Math.round(Number(v('#rfV'))),volTp:v('#rfVt'),dest:v('#rfDs'),emp:v('#rfE'),placa:v('#rfPl').toUpperCase().replace(/\s+/g,''),mtr:v('#rfM'),resp:v('#rfR'),obs:v('#rfOb')};
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data)){er.textContent='Escolha a data.';return;}if(!d.turno){er.textContent='Escolha o turno.';return;}if(!d.tipo){er.textContent='Escolha o tipo de resíduo.';return;}if(!d.orig){er.textContent='Informe a origem / ponto de coleta.';return;}
+    if(!Number.isFinite(d.kg)||d.kg<0||d.kg>1e6||!Number.isFinite(d.vol)||d.vol<0||d.vol>1e5){er.textContent='Peso ou volumes inválidos.';return;}
+    if(!(d.kg>0||d.vol>0)){er.textContent='Informe o peso (kg) e/ou a quantidade de volumes.';return;}
+    if(!/^[A-Z0-9-]{0,10}$/.test(d.placa)){er.textContent='Placa inválida (use letras e números, sem espaços).';return;}
+    if(!d.resp){er.textContent='Informe o responsável pelo lançamento.';return;}
+    if(cur){Object.assign(cur,d);logEv('info','Resíduos: lançamento editado ('+rsTipo(d.tipo)[1]+', '+fmtDia(d.data)+').');}
+    else{L.push(Object.assign({id:mdId('rs'),t:Date.now()},d));logEv('info','Resíduos: '+rsTipo(d.tipo)[1]+' registrado ('+(d.kg?mdKg(d.kg)+' kg':d.vol+' vol.')+', '+d.orig+').');}
+    save();closeModal();render();toast(cur?'Lançamento atualizado.':'Lançamento registrado.','ok');};
+}
+async function rsExcluir(id){const L=rsLista(),r=L.find(x=>x.id===id);if(!r)return;if(!await askConfirm('Excluir o lançamento de '+rsTipo(r.tipo)[1]+' de '+fmtDia(r.data)+'? Não dá para desfazer (só pelo backup).','Excluir'))return;S.resid=L.filter(x=>x.id!==id);logEv('info','Resíduos: lançamento excluído.');save();render();toast('Lançamento excluído.','ok');}
+const rsLinha=r=>[fmtDia(r.data),rsTurno(r.turno),rsTipo(r.tipo)[1],r.orig,r.kg?mdKg(r.kg):'',r.vol?r.vol+' '+(r.volTp||''):'',r.dest||'',r.emp||'',r.placa||'',r.mtr||'',r.resp||'',r.obs||''];
+const rsCab=['Data','Turno','Tipo de resíduo','Origem','Peso (kg)','Volumes','Destino','Empresa / motorista','Placa','MTR','Responsável','Observações'];
+function rsPdf(){const F=rsFiltrados();if(!F.length)return mdVazio();const T=rsSoma(F);
+  docImprimir('Relatório de resíduos','<p class="dp-p">'+(mdPer(UI.rs.de,UI.rs.ate)?'<b>'+esc(mdPer(UI.rs.de,UI.rs.ate))+'</b><br>':'')+'Total: <b>'+mdKg(T.kg)+' kg</b> ('+T.vol+' volumes) · Recicláveis: <b>'+mdKg(T.rec)+' kg</b> · Orgânico: <b>'+mdKg(T.org)+' kg</b> · Rejeito / destinação final: <b>'+mdKg(T.rej)+' kg</b> · Reciclagem: <b>'+T.pct.toLocaleString('pt-BR')+'%</b></p>'+mdTab(rsCab.filter((c,i)=>i!==11||F.some(r=>r.obs)),F.map(r=>rsLinha(r).filter((c,i)=>i!==11||F.some(x=>x.obs)))),'','Gestão de Resíduos — Central de resíduos e destinação final');}
+function rsXls(){const F=rsFiltrados();if(!F.length)return mdVazio();const T=rsSoma(F);
+  docXls('residuos-'+UI.hoje,docCab('RELATÓRIO DE RESÍDUOS','Emitido em '+new Date().toLocaleDateString('pt-BR')+(mdPer(UI.rs.de,UI.rs.ate)?' · '+mdPer(UI.rs.de,UI.rs.ate):'')).concat([rsCab]).concat(F.map(r=>{const x=rsLinha(r);x[4]=r.kg||'';return x;})).concat([[],['Total (kg)','','','',T.kg],['Recicláveis (kg)','','','',T.rec],['Orgânico (kg)','','','',T.org],['Rejeito / destinação final (kg)','','','',T.rej],['% reciclagem','','','',T.pct]]),[12,10,30,24,12,14,28,24,12,16,18,30]);}
+/* ===== Eventos e Apoio Operacional ===== */
+const EV_CAT=[['campanha','Campanha sazonal'],['exposicao','Exposição'],['inauguracao','Inauguração'],['feriado','Feriado'],['horario','Horário estendido'],['outro','Outro']];
+const EV_EST=[['planejado','Planejado','b-neutral'],['andamento','Em andamento','b-warn'],['concluido','Concluído','b-ok']];
+const EV_ET=[['pre','Pré-evento / montagem'],['dur','Durante o evento'],['pos','Pós-evento / desmontagem']];
+const EV_MAT=[['','A providenciar'],['separado','Separado'],['requisitado','Requisitado']];
+const evCat=k=>(EV_CAT.find(c=>c[0]===k)||EV_CAT[5])[1];
+const evEst=k=>EV_EST.find(e=>e[0]===k)||EV_EST[0];
+const evMat=k=>(EV_MAT.find(c=>c[0]===k)||EV_MAT[0])[1];
+const evLista=()=>Array.isArray(S.event)?S.event:(S.event=[]);
+UI.ev={q:'',de:'',ate:'',loc:'todos',est:'todos'};
+const evPer=e=>fmtDia(e.ini)+(e.fim&&e.fim!==e.ini?' a '+fmtDia(e.fim):'');
+const evEquipe=e=>EV_ET.reduce((s,t)=>s+(+((e.et||{})[t[0]]||{}).equipe||0),0);
+function evFiltrados(){const U=UI.ev,q=norm(U.q.trim());
+  return evLista().filter(e=>(U.est==='todos'||e.est===U.est)&&(U.loc==='todos'||e.local===U.loc)&&(!U.de||(e.fim||e.ini)>=U.de)&&(!U.ate||e.ini<=U.ate)&&(!q||norm([e.nome,evCat(e.cat),e.local,e.resp,encNome(e.enc),e.hor].join(' ')).includes(q))).sort((a,b)=>a.ini.localeCompare(b.ini));}
+function renderEvent(){
+  const v=$('#v-event'),U=UI.ev;
+  if(!v.dataset.ok){v.dataset.ok=1;
+    v.innerHTML='<div class="stack"><div class="card"><div class="eq-bar"><input class="inp grow" id="evQ" type="search" placeholder="Buscar evento, local ou responsável..." aria-label="Buscar"><select class="sel" id="evLoc" aria-label="Local"></select><select class="sel" id="evEs" aria-label="Estado"><option value="todos">Todos os estados</option>'+EV_EST.map(e=>'<option value="'+e[0]+'">'+e[1]+'</option>').join('')+'</select><label class="note">De <input class="inp" type="date" id="evDe"></label><label class="note">Até <input class="inp" type="date" id="evAte"></label><button class="btn btn-p so-adm" id="evNovo" type="button">'+ic('plus')+'Novo evento / ação</button></div><div class="eq-chips" id="evChips" style="margin-top:12px"></div><div class="eq-bar" style="margin-bottom:10px"><span class="note">Lista (segue os filtros):</span><button class="btn btn-sm" id="evPdfL" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="evXlsL" type="button">'+ic('down')+'Exportar Excel</button></div><div class="tbl-wrap"><table><thead><tr><th>Evento / ação</th><th>Período e horário</th><th>Local</th><th>Responsáveis</th><th class="n">Equipe prevista</th><th>Estado</th><th></th></tr></thead><tbody id="evBody"></tbody></table></div></div></div>';
+    $('#evQ').oninput=e=>{U.q=e.target.value;renderEvent();};[['#evLoc','loc'],['#evEs','est'],['#evDe','de'],['#evAte','ate']].forEach(x=>$(x[0]).onchange=e=>{U[x[1]]=e.target.value;renderEvent();});
+    $('#evNovo').onclick=()=>evForm(null);$('#evPdfL').onclick=evPdfLista;$('#evXlsL').onclick=evXlsLista;
+    v.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const a=b.dataset.ev,id=b.dataset.id;if(a==='ac')evAcomp(id);else if(SB_PAPEL!=='admin')return;else if(a==='ed')evForm(id);else if(a==='del')evExcluir(id);});
+  }
+  const L=evLista(),locs=[...new Set(L.map(e=>e.local).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));if(U.loc!=='todos'&&!locs.includes(U.loc))U.loc='todos';
+  $('#evLoc').innerHTML='<option value="todos">Todos os locais</option>'+locs.map(l=>'<option value="'+esc(l)+'"'+(l===U.loc?' selected':'')+'>'+esc(l)+'</option>').join('');
+  const F=evFiltrados();$('#evChips').innerHTML='<span class="badge b-neutral">'+F.length+' de '+L.length+' evento(s)</span>'+EV_EST.map(s=>{const n=F.filter(e=>e.est===s[0]).length;return '<span class="badge '+s[2]+'">'+s[1]+': '+n+'</span>';}).join('');
+  $('#evBody').innerHTML=F.length?F.map(e=>{const s=evEst(e.est),n=(e.oc||[]).length;return '<tr><td style="min-width:180px"><b>'+esc(e.nome)+'</b><div class="note">'+esc(evCat(e.cat))+'</div></td><td style="white-space:nowrap">'+esc(evPer(e))+'<div class="note">'+esc(e.hor||'')+'</div></td><td>'+esc(e.local||'')+'</td><td>'+esc(e.resp||'')+'<div class="note">'+(e.enc?'Serv. Gerais: '+esc(encNome(e.enc)):'')+'</div></td><td class="n num">'+evEquipe(e)+'</td><td><span class="badge '+s[2]+'">'+s[1]+'</span>'+(n?'<div class="note">'+n+' ocorrência(s)</div>':'')+'</td><td class="n" style="white-space:nowrap"><button class="btn btn-sm btn-p" data-ev="ac" data-id="'+esc(e.id)+'">Acompanhar</button><span class="so-adm"> <button class="btn btn-sm" data-ev="ed" data-id="'+esc(e.id)+'">Editar</button> <button class="btn btn-sm" data-ev="del" data-id="'+esc(e.id)+'" style="color:#b91c1c">Excluir</button></span></td></tr>';}).join(''):'<tr><td colspan="7" class="empty">'+(L.length?'Nenhum evento com esses filtros.':'Nenhum evento cadastrado ainda.'+(SB_PAPEL==='admin'?' Use "Novo evento / ação".':''))+'</td></tr>';
+}
+function evForm(id){
+  if(SB_PAPEL!=='admin')return;const L=evLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;const g=(k,d)=>esc(cur?(cur[k]==null?'':cur[k]):(d==null?'':d));
+  const et=k=>((cur&&cur.et)||{})[k]||{};
+  const blocos=EV_ET.map(t=>{const x=et(t[0]);return '<fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0"><legend style="font-weight:700;color:#0a3d91;padding:0 6px">'+t[1]+'</legend><div class="eq-form"><div class="fld w"><label>Plano de limpeza e apoio</label><textarea class="inp" data-et="'+t[0]+'" data-f="plano" rows="2" maxlength="500" style="width:100%">'+esc(x.plano||'')+'</textarea></div><div class="fld"><label>Equipe / reforço previsto (pessoas)</label><input class="inp" type="number" min="0" step="1" data-et="'+t[0]+'" data-f="equipe" value="'+esc(x.equipe==null?'':x.equipe)+'"></div><div class="fld"><label>Materiais / insumos extras necessários</label><input class="inp" data-et="'+t[0]+'" data-f="mat" maxlength="300" value="'+esc(x.mat||'')+'" placeholder="Ex.: 20 sacos 100L, 2 rolos de papel"></div><div class="fld"><label>Situação dos materiais</label><select class="sel" data-et="'+t[0]+'" data-f="matSt" style="width:100%">'+mdOpt(EV_MAT,x.matSt||'')+'</select></div></div></fieldset>';}).join('');
+  const m=openModal({title:cur?'Editar evento / ação':'Novo evento / ação',wide:true,body:'<div class="eq-form">'+
+   '<div class="fld w"><label for="efN">Nome do evento / ação *</label><input class="inp" id="efN" maxlength="100" value="'+g('nome')+'"></div>'+
+   '<div class="fld"><label for="efC">Categoria *</label><select class="sel" id="efC" style="width:100%">'+mdOpt(EV_CAT,cur?cur.cat:'campanha')+'</select></div>'+
+   '<div class="fld"><label for="efL">Local / área do shopping</label><input class="inp" id="efL" maxlength="80" value="'+g('local')+'" placeholder="Ex.: Praça central"></div>'+
+   '<div class="fld"><label for="efI">Data de início *</label><input class="inp" id="efI" type="date" value="'+g('ini',UI.hoje)+'"></div>'+
+   '<div class="fld"><label for="efF">Data de fim</label><input class="inp" id="efF" type="date" value="'+g('fim')+'"></div>'+
+   '<div class="fld"><label for="efH">Horário especial de funcionamento</label><input class="inp" id="efH" maxlength="60" value="'+g('hor')+'" placeholder="Ex.: 10h às 23h"></div>'+
+   '<div class="fld"><label for="efR">Responsável pelo evento</label><input class="inp" id="efR" maxlength="80" value="'+g('resp')+'"></div>'+
+   '<div class="fld w"><label for="efE">Encarregado de Serviços Gerais designado</label><select class="sel" id="efE" style="width:100%">'+mdOpt(ENC_DEF.map(e=>[e.id,e.nome]),cur?cur.enc:'','Não definido')+'</select></div></div>'+
+   '<h4 style="margin:14px 0 0">Reforço operacional</h4>'+blocos+'<p class="err" id="efErr" style="min-height:18px"></p>',
+   foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="efOk">'+(cur?'Salvar':'Cadastrar')+'</button>'});
+  $('#efOk',m).onclick=()=>{const v=s=>$(s,m).value.trim().replace(/[ \t]+/g,' '),er=$('#efErr',m),d={nome:v('#efN'),cat:v('#efC'),local:v('#efL'),ini:v('#efI'),fim:v('#efF'),hor:v('#efH'),resp:v('#efR'),enc:v('#efE')};
+    if(!d.nome){er.textContent='Digite o nome do evento / ação.';return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(d.ini)){er.textContent='Escolha a data de início.';return;}if(d.fim&&d.fim<d.ini){er.textContent='A data de fim não pode ser antes do início.';return;}
+    const etp={};m.querySelectorAll('[data-et]').forEach(i=>{const t=i.dataset.et,f=i.dataset.f;(etp[t]=etp[t]||{})[f]=f==='equipe'?(i.value===''?'':Math.max(0,Math.round(+i.value))):i.value.trim();});d.et=etp;
+    if(cur){Object.assign(cur,d);logEv('info','Evento editado: '+d.nome+'.');}else{L.push(Object.assign({id:mdId('ev'),est:'planejado',oc:[],obsFim:'',t:Date.now()},d));logEv('info','Evento cadastrado: '+d.nome+' ('+fmtDia(d.ini)+').');}
+    save();closeModal();render();toast(cur?'Evento atualizado.':'Evento cadastrado.','ok');};
+}
+async function evExcluir(id){const L=evLista(),e=L.find(x=>x.id===id);if(!e)return;if(!await askConfirm('Excluir o evento "'+e.nome+'"? Não dá para desfazer (só pelo backup).','Excluir'))return;S.event=L.filter(x=>x.id!==id);logEv('info','Evento excluído: '+e.nome+'.');save();render();toast('Evento excluído.','ok');}
+function evAcomp(id){
+  const e=evLista().find(x=>x.id===id);if(!e)return;const adm=SB_PAPEL==='admin';if(!Array.isArray(e.oc))e.oc=[];
+  const lista=()=>e.oc.length?e.oc.slice().reverse().map(o=>'<li><b>'+esc(mdDT(o.t))+'</b> · '+esc(o.quem||'')+': '+esc(o.txt)+(adm?' <button class="btn btn-sm" data-ocdel="'+esc(o.id)+'" aria-label="Remover ocorrência" style="color:#b91c1c">×</button>':'')+'</li>').join(''):'<li class="note">Nenhuma ocorrência registrada.</li>';
+  const m=openModal({title:'Acompanhar: '+e.nome,wide:true,body:'<p class="note">'+esc(evCat(e.cat))+' · '+esc(evPer(e))+(e.hor?' · '+esc(e.hor):'')+(e.local?' · '+esc(e.local):'')+'</p>'+
+   '<div class="eq-form"><div class="fld"><label for="eaE">Estado do acompanhamento</label><select class="sel" id="eaE" style="width:100%"'+(adm?'':' disabled')+'>'+mdOpt(EV_EST.map(s=>[s[0],s[1]]),e.est)+'</select></div></div>'+
+   '<h4 style="margin:10px 0 4px">Ocorrências e intercorrências</h4><ul id="eaL" style="margin:0 0 8px 18px;padding:0;line-height:1.7">'+lista()+'</ul>'+(adm?'<div class="eq-bar"><input class="inp grow" id="eaO" maxlength="300" placeholder="Descreva a ocorrência (Enter para registrar)"><button class="btn btn-p" id="eaAdd" type="button">Registrar</button></div>':'')+
+   '<div class="fld" style="margin-top:12px"><label for="eaF">Observações finais / fecho do dia</label><textarea class="inp" id="eaF" rows="3" maxlength="800" style="width:100%"'+(adm?'':' disabled')+'>'+esc(e.obsFim||'')+'</textarea></div>',
+   foot:'<button class="btn" id="eaPdf" type="button">'+ic('down')+'Resumo PDF</button><button class="btn" id="eaXls" type="button">'+ic('down')+'Resumo Excel</button><span style="flex:1"></span><button class="btn" data-close>Fechar</button>'+(adm?'<button class="btn btn-p" id="eaOk">Salvar</button>':'')});
+  const aplica=()=>{if(!adm)return;e.est=$('#eaE',m).value;e.obsFim=$('#eaF',m).value.trim();};
+  if(adm){const add=()=>{const i=$('#eaO',m),t=i.value.trim();if(!t)return;e.oc.push({id:mdId('oc'),t:mdNow(),quem:mdUser(),txt:t});i.value='';aplica();save();$('#eaL',m).innerHTML=lista();renderEvent();i.focus();};
+    $('#eaAdd',m).onclick=add;$('#eaO',m).addEventListener('keydown',x=>{if(x.key==='Enter'){x.preventDefault();add();}});
+    m.addEventListener('click',x=>{const b=x.target.closest('[data-ocdel]');if(!b)return;e.oc=e.oc.filter(o=>o.id!==b.dataset.ocdel);aplica();save();$('#eaL',m).innerHTML=lista();renderEvent();});
+    $('#eaOk',m).onclick=()=>{aplica();logEv('info','Evento acompanhado: '+e.nome+' ('+evEst(e.est)[1]+').');save();closeModal();render();toast('Acompanhamento salvo.','ok');};}
+  $('#eaPdf',m).onclick=()=>{aplica();evPdf(e);};$('#eaXls',m).onclick=()=>{aplica();evXls(e);};
+}
+const evDados=e=>[['Categoria',evCat(e.cat)],['Período',evPer(e)],['Horário especial',e.hor||''],['Local',e.local||''],['Responsável pelo evento',e.resp||''],['Encarregado de Serviços Gerais',e.enc?encNome(e.enc):''],['Estado',evEst(e.est)[1]],['Equipe prevista (total)',String(evEquipe(e))]];
+const evEtapas=e=>EV_ET.map(t=>{const x=(e.et||{})[t[0]]||{};return [t[1],x.plano||'',x.equipe===''||x.equipe==null?'':String(x.equipe),x.mat||'',x.mat||x.matSt?evMat(x.matSt):''];});
+function evPdf(e){
+  docImprimir('Resumo da ação — '+e.nome,'<h3 class="dp-h3">Dados do evento</h3>'+mdTab(['Campo','Informação'],evDados(e))+'<h3 class="dp-h3">Reforço operacional</h3>'+mdTab(['Etapa','Plano de limpeza e apoio','Equipe','Materiais / insumos extras','Situação dos materiais'],evEtapas(e))+'<h3 class="dp-h3">Ocorrências e intercorrências</h3>'+((e.oc||[]).length?mdTab(['Data / hora','Registrado por','Ocorrência'],e.oc.map(o=>[mdDT(o.t),o.quem||'',o.txt])):'<p class="dp-p">Nenhuma ocorrência registrada.</p>')+'<h3 class="dp-h3">Fecho / observações finais</h3><p class="dp-p">'+(e.obsFim?esc(e.obsFim):'—')+'</p>','dp-port','Eventos e Apoio Operacional');}
+function evXls(e){
+  docXls('evento-'+(e.nome||'acao').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30)+'-'+UI.hoje,docCab('RESUMO DA AÇÃO — '+e.nome,'Emitido em '+new Date().toLocaleDateString('pt-BR')).concat(evDados(e)).concat([[],['Etapa','Plano de limpeza e apoio','Equipe','Materiais / insumos extras','Situação dos materiais']]).concat(evEtapas(e)).concat([[],['Ocorrências'],['Data / hora','Registrado por','Ocorrência']]).concat((e.oc||[]).map(o=>[mdDT(o.t),o.quem||'',o.txt])).concat([[],['Fecho / observações finais',e.obsFim||'']]),[30,50,12,36,22]);}
+const evCab=['Evento / ação','Categoria','Início','Fim','Horário especial','Local','Responsável','Encarregado SG','Estado','Equipe prevista','Ocorrências','Observações finais'];
+const evLinha=e=>[e.nome,evCat(e.cat),fmtDia(e.ini),e.fim?fmtDia(e.fim):'',e.hor||'',e.local||'',e.resp||'',e.enc?encNome(e.enc):'',evEst(e.est)[1],evEquipe(e),(e.oc||[]).length,e.obsFim||''];
+function evPdfLista(){const F=evFiltrados();if(!F.length)return mdVazio();docImprimir('Relatório de eventos e ações','<p class="dp-p">'+(mdPer(UI.ev.de,UI.ev.ate)?'<b>'+esc(mdPer(UI.ev.de,UI.ev.ate))+'</b><br>':'')+F.length+' evento(s) · concluídos: '+F.filter(e=>e.est==='concluido').length+' · em andamento: '+F.filter(e=>e.est==='andamento').length+' · planejados: '+F.filter(e=>e.est==='planejado').length+'</p>'+mdTab(evCab.slice(0,11),F.map(e=>evLinha(e).slice(0,11))),'','Eventos e Apoio Operacional');}
+function evXlsLista(){const F=evFiltrados();if(!F.length)return mdVazio();docXls('eventos-'+UI.hoje,docCab('RELATÓRIO DE EVENTOS E AÇÕES','Emitido em '+new Date().toLocaleDateString('pt-BR')+(mdPer(UI.ev.de,UI.ev.ate)?' · '+mdPer(UI.ev.de,UI.ev.ate):'')).concat([evCab]).concat(F.map(evLinha)),[34,20,12,12,18,22,22,20,14,12,12,40]);}
+/* ===== Auditorias / Vistorias ===== */
+const AU_TIPOS=[['limpeza','Qualidade de limpeza'],['adm','Inspeção da administração'],['sanitaria','Exigência sanitária'],['seguranca','Segurança operacional'],['outra','Outra']];
+const AU_GRAV=[['baixa','Baixa','b-neutral'],['media','Média','b-warn'],['alta','Alta','b-bad'],['critica','Crítica','b-bad']];
+const AU_ST=[['aberto','Aberto','b-bad'],['correcao','Em correção','b-warn'],['validacao','Aguardando validação','b-neutral'],['resolvido','Resolvido','b-ok']];
+const auTipo=k=>(AU_TIPOS.find(t=>t[0]===k)||AU_TIPOS[4])[1];
+const auGrav=k=>AU_GRAV.find(g=>g[0]===k)||AU_GRAV[1];
+const auSt=k=>AU_ST.find(s=>s[0]===k)||AU_ST[0];
+const auLista=()=>Array.isArray(S.audit)?S.audit:(S.audit=[]);
+UI.au={q:'',loc:'todos',tipo:'todos',resp:'todos',est:'todos'};
+const auAtraso=a=>!!a&&a.st!=='resolvido'&&!!a.prazo&&a.prazo<UI.hoje;
+const auSit=a=>a.st==='resolvido'?['Resolvido','b-ok']:auAtraso(a)?['Atrasado','b-bad']:auSt(a.st).slice(1);
+function auLinhas(){const out=[];auLista().forEach(v=>{if((v.apont||[]).length)v.apont.forEach(a=>out.push({v:v,a:a}));else out.push({v:v,a:null});});return out;}
+function auFiltradas(){const U=UI.au,q=norm(U.q.trim());
+  return auLinhas().filter(x=>(U.loc==='todos'||x.v.local===U.loc)&&(U.tipo==='todos'||x.v.tipo===U.tipo)&&(U.resp==='todos'||(x.a&&x.a.resp===U.resp))&&(U.est==='todos'||(x.a&&(U.est==='atrasado'?auAtraso(x.a):x.a.st===U.est)))&&(!q||norm([x.v.local,x.v.auditor,auTipo(x.v.tipo),x.a&&x.a.desc,x.a&&x.a.resp].join(' ')).includes(q)))
+   .sort((p,q2)=>(q2.v.dt||'').localeCompare(p.v.dt||''));}
+function auResumo(rows){const A=rows.filter(x=>x.a).map(x=>x.a);return {n:A.length,ab:A.filter(a=>a.st!=='resolvido').length,atr:A.filter(auAtraso).length,dentro:A.filter(a=>a.st!=='resolvido'&&!auAtraso(a)).length,res:A.filter(a=>a.st==='resolvido').length,v:new Set(rows.map(x=>x.v.id)).size};}
+function auNavCnt(){const n=document.getElementById('navCntU');if(!n)return;const c=auResumo(auLinhas()).atr;n.textContent=c;n.classList.toggle('zero',!c);}
+function renderAudit(){
+  const v=$('#v-audit'),U=UI.au;
+  if(!v.dataset.ok){v.dataset.ok=1;
+    v.innerHTML='<div class="stack"><div class="cards4" id="auCards"></div><div class="card"><div class="eq-bar"><input class="inp grow" id="auQ" type="search" placeholder="Buscar apontamento, local ou auditor..." aria-label="Buscar"><select class="sel" id="auLoc" aria-label="Local"></select><select class="sel" id="auTp" aria-label="Tipo de vistoria"></select><select class="sel" id="auRs" aria-label="Responsável"></select><select class="sel" id="auEs" aria-label="Estado"></select><button class="btn btn-p so-adm" id="auNovo" type="button">'+ic('plus')+'Nova vistoria</button></div><div class="eq-bar" style="margin:12px 0"><span class="note" id="auCnt"></span><span class="grow"></span><button class="btn btn-sm" id="auPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="auXls" type="button">'+ic('down')+'Exportar Excel</button></div><div class="tbl-wrap"><table><thead><tr><th>Vistoria</th><th>Apontamento</th><th>Gravidade</th><th>Prazo / responsável</th><th>Estado</th><th></th></tr></thead><tbody id="auBody"></tbody></table></div></div></div>';
+    $('#auQ').oninput=e=>{U.q=e.target.value;renderAudit();};[['#auLoc','loc'],['#auTp','tipo'],['#auRs','resp'],['#auEs','est']].forEach(x=>$(x[0]).onchange=e=>{U[x[1]]=e.target.value;renderAudit();});
+    $('#auNovo').onclick=()=>auForm(null);$('#auPdf').onclick=auPdf;$('#auXls').onclick=auXls;
+    v.addEventListener('click',e=>{const b=e.target.closest('[data-au],[data-aufoto]');if(!b)return;if(b.dataset.aufoto){const x=auLinhas().find(r=>r.a&&r.a.id===b.dataset.aufoto);if(x&&imgOk(x.a.foto))openModal({title:'Foto do apontamento',wide:true,body:'<div class="lightbox" style="text-align:center"><img src="'+imgOk(x.a.foto)+'" alt="Foto do apontamento" style="max-width:100%;max-height:70vh"></div>',foot:'<button class="btn" data-close>Fechar</button>'});return;}
+      const a=b.dataset.au,id=b.dataset.id;if(SB_PAPEL!=='admin')return;if(a==='st')auAtualiza(id);else if(a==='ed')auForm(id);else if(a==='del')auExcluir(id);});
+  }
+  const rows=auLinhas(),locs=[...new Set(auLista().map(x=>x.local).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')),resps=[...new Set(rows.map(x=>x.a&&x.a.resp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  if(U.loc!=='todos'&&!locs.includes(U.loc))U.loc='todos';if(U.resp!=='todos'&&!resps.includes(U.resp))U.resp='todos';
+  $('#auLoc').innerHTML='<option value="todos">Todos os locais</option>'+locs.map(l=>'<option value="'+esc(l)+'"'+(l===U.loc?' selected':'')+'>'+esc(l)+'</option>').join('');
+  $('#auTp').innerHTML='<option value="todos">Todos os tipos</option>'+AU_TIPOS.map(t=>'<option value="'+t[0]+'"'+(t[0]===U.tipo?' selected':'')+'>'+t[1]+'</option>').join('');
+  $('#auRs').innerHTML='<option value="todos">Todos os responsáveis</option>'+resps.map(l=>'<option value="'+esc(l)+'"'+(l===U.resp?' selected':'')+'>'+esc(l)+'</option>').join('');
+  $('#auEs').innerHTML='<option value="todos">Todos os estados</option>'+AU_ST.map(t=>'<option value="'+t[0]+'"'+(t[0]===U.est?' selected':'')+'>'+t[1]+'</option>').join('')+'<option value="atrasado"'+(U.est==='atrasado'?' selected':'')+'>Atrasados</option>';
+  const R=auResumo(rows);
+  $('#auCards').innerHTML=statCard('tone-red','alert',R.ab,'Apontamentos abertos','Ainda não resolvidos ('+R.n+' no total)')+statCard('tone-blue','clock',R.dentro,'Dentro do prazo','Abertos com prazo em dia ou sem prazo')+statCard('tone-red','x',R.atr,'Atrasados','Prazo de correção vencido')+statCard('tone-green','check',R.res,'Resolvidos',R.n?Math.round(R.res*100/R.n)+'% dos apontamentos':'-');
+  const F=auFiltradas();$('#auCnt').textContent=F.length+' linha(s) · '+auResumo(F).v+' vistoria(s)';
+  $('#auBody').innerHTML=F.length?F.map(x=>{const v2=x.v,a=x.a;const head='<td style="min-width:170px"><b>'+esc(auTipo(v2.tipo))+'</b><div class="note">'+esc(mdDT(v2.dt))+' · '+esc(v2.auditor||'')+'</div><div class="note">'+esc(v2.local||'')+'</div></td>';
+    const acV=v2.id;const adm='<td class="n so-adm" style="white-space:nowrap">'+(a?'<button class="btn btn-sm btn-p" data-au="st" data-id="'+esc(a.id)+'">Atualizar</button> ':'')+'<button class="btn btn-sm" data-au="ed" data-id="'+esc(acV)+'">Editar</button> <button class="btn btn-sm" data-au="del" data-id="'+esc(acV)+'" style="color:#b91c1c">Excluir</button></td>';
+    if(!a)return '<tr>'+head+'<td colspan="4" class="note">Sem apontamentos (vistoria sem não conformidades)</td>'+adm+'</tr>';
+    const s=auSit(a),g=auGrav(a.grav);
+    return '<tr>'+head+'<td style="min-width:220px">'+esc(a.desc)+(imgOk(a.foto)?' <button class="btn btn-sm" data-aufoto="'+esc(a.id)+'" type="button">'+ic('cam')+'Foto</button>':'')+(a.obsEnc?'<div class="note">Encerramento: '+esc(a.obsEnc)+'</div>':'')+'</td><td><span class="badge '+g[2]+'">'+g[1]+'</span></td><td style="white-space:nowrap">'+(a.prazo?esc(fmtDia(a.prazo)):'<span class="note">sem prazo</span>')+'<div class="note">'+esc(a.resp||'')+'</div></td><td><span class="badge '+s[1]+'">'+s[0]+'</span>'+(a.dtc?'<div class="note">'+esc(fmtDia(a.dtc))+'</div>':'')+'</td>'+adm+'</tr>';}).join(''):'<tr><td colspan="6" class="empty">'+(auLista().length?'Nada com esses filtros.':'Nenhuma vistoria registrada ainda.'+(SB_PAPEL==='admin'?' Use "Nova vistoria".':''))+'</td></tr>';
+  auNavCnt();
+}
+function auBloco(a){return '<div class="au-ap" data-id="'+esc(a.id)+'"><div class="eq-form"><div class="fld w"><label>Apontamento (não conformidade / observação) *</label><textarea class="inp" data-f="desc" rows="2" maxlength="500" style="width:100%">'+esc(a.desc||'')+'</textarea></div><div class="fld"><label>Gravidade</label><select class="sel" data-f="grav" style="width:100%">'+mdOpt(AU_GRAV.map(g=>[g[0],g[1]]),a.grav||'media')+'</select></div><div class="fld"><label>Prazo de correção</label><input class="inp" type="date" data-f="prazo" value="'+esc(a.prazo||'')+'"></div><div class="fld"><label>Responsável pela resolução</label><input class="inp" data-f="resp" maxlength="80" value="'+esc(a.resp||'')+'"></div><div class="fld"><label>Foto (opcional)</label><input type="file" accept="image/*" data-f="foto"><div data-f="prev" class="note">'+(imgOk(a.foto)?'<img src="'+imgOk(a.foto)+'" alt="Foto atual" style="height:44px;border-radius:6px;vertical-align:middle"> foto anexada':'')+'</div></div></div><button class="btn btn-sm" data-rm type="button" style="color:#b91c1c;margin-bottom:6px">Remover este apontamento</button></div>';}
+function auForm(id){
+  if(SB_PAPEL!=='admin')return;const L=auLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;
+  const fotos={};(cur?cur.apont||[]:[]).forEach(a=>{fotos[a.id]=a.foto||'';});
+  const m=openModal({title:cur?'Editar vistoria':'Nova vistoria',wide:true,body:'<div class="eq-form">'+
+   '<div class="fld"><label for="afT">Tipo de vistoria *</label><select class="sel" id="afT" style="width:100%">'+mdOpt(AU_TIPOS,cur?cur.tipo:'limpeza')+'</select></div>'+
+   '<div class="fld"><label for="afD">Data e hora *</label><input class="inp" id="afD" type="datetime-local" value="'+esc(cur?cur.dt:mdNow())+'"></div>'+
+   '<div class="fld"><label for="afA">Auditor / responsável pela inspeção *</label><input class="inp" id="afA" maxlength="80" value="'+esc(cur?cur.auditor:mdUser())+'"></div>'+
+   '<div class="fld"><label for="afL">Local / área vistoriada *</label><input class="inp" id="afL" maxlength="80" value="'+esc(cur?cur.local:'')+'" placeholder="Ex.: Praça de alimentação"></div></div>'+
+   '<h4 style="margin:14px 0 4px">Apontamentos</h4><div id="afAp">'+((cur&&cur.apont)||[]).map(auBloco).join('')+'</div><button class="btn btn-sm" id="afMais" type="button">'+ic('plus')+'Adicionar apontamento</button><p class="err" id="afErr" style="min-height:18px"></p>',
+   foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="afOk">'+(cur?'Salvar':'Registrar vistoria')+'</button>'});
+  const box=$('#afAp',m);
+  $('#afMais',m).onclick=()=>{const a={id:mdId('ap')};box.insertAdjacentHTML('beforeend',auBloco(a));box.lastElementChild.querySelector('textarea').focus();};
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)b.closest('.au-ap').remove();});
+  box.addEventListener('change',async e=>{if(e.target.dataset.f!=='foto')return;const w=e.target.closest('.au-ap'),pv=w.querySelector('[data-f=prev]'),f=e.target.files[0];if(!f)return;pv.textContent='Processando a foto...';
+    try{const u=await mdFoto(f);if(!u)throw 0;fotos[w.dataset.id]=u;pv.innerHTML='<img src="'+u+'" alt="Prévia da foto" style="height:44px;border-radius:6px;vertical-align:middle"> foto anexada';}catch(x){pv.textContent='Não foi possível usar essa imagem.';e.target.value='';}});
+  $('#afOk',m).onclick=()=>{const v=s=>$(s,m).value.trim().replace(/[ \t]+/g,' '),er=$('#afErr',m),d={tipo:v('#afT'),dt:v('#afD'),auditor:v('#afA'),local:v('#afL')};
+    if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(d.dt)){er.textContent='Informe a data e a hora da vistoria.';return;}if(!d.auditor){er.textContent='Informe o auditor / responsável.';return;}if(!d.local){er.textContent='Informe o local vistoriado.';return;}
+    const old={};(cur?cur.apont||[]:[]).forEach(a=>old[a.id]=a);const ap=[];let bad=false;
+    box.querySelectorAll('.au-ap').forEach(w=>{const f=k=>{const i=w.querySelector('[data-f='+k+']');return i?i.value.trim().replace(/[ \t]+/g,' '):'';},desc=f('desc');if(!desc){bad=true;return;}const o=old[w.dataset.id]||{st:'aberto',dtc:'',obsEnc:''};ap.push({id:w.dataset.id,desc:desc,grav:f('grav')||'media',prazo:f('prazo'),resp:f('resp'),foto:fotos[w.dataset.id]||'',st:o.st,dtc:o.dtc,obsEnc:o.obsEnc});});
+    if(bad){er.textContent='Todo apontamento precisa de uma descrição (ou remova o bloco vazio).';return;}d.apont=ap;
+    if(cur){Object.assign(cur,d);logEv('info','Vistoria editada: '+auTipo(d.tipo)+' em '+d.local+'.');}else{L.push(Object.assign({id:mdId('au'),t:Date.now()},d));logEv('info','Vistoria registrada: '+auTipo(d.tipo)+' em '+d.local+' ('+ap.length+' apontamento(s)).');}
+    save();closeModal();render();toast(cur?'Vistoria atualizada.':'Vistoria registrada.','ok');};
+}
+function auAtualiza(aid){
+  const x=auLinhas().find(r=>r.a&&r.a.id===aid);if(!x)return;const a=x.a;
+  const m=openModal({title:'Atualizar apontamento',body:'<p class="note"><b>'+esc(a.desc)+'</b><br>'+esc(auTipo(x.v.tipo))+' · '+esc(x.v.local||'')+'</p><div class="eq-form"><div class="fld"><label for="auS">Estado</label><select class="sel" id="auS" style="width:100%">'+mdOpt(AU_ST.map(s=>[s[0],s[1]]),a.st)+'</select></div><div class="fld"><label for="auDc">Data de conclusão (obrigatória se resolvido)</label><input class="inp" id="auDc" type="date" value="'+esc(a.dtc||'')+'"></div><div class="fld w"><label for="auOb">Observação de encerramento / andamento</label><input class="inp" id="auOb" maxlength="300" value="'+esc(a.obsEnc||'')+'"></div></div><p class="err" id="auE" style="min-height:18px"></p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="auOk">Salvar</button>'});
+  $('#auS',m).onchange=e=>{if(e.target.value==='resolvido'&&!$('#auDc',m).value)$('#auDc',m).value=UI.hoje;};
+  $('#auOk',m).onclick=()=>{const st=$('#auS',m).value,dc=$('#auDc',m).value;if(st==='resolvido'&&!/^\d{4}-\d{2}-\d{2}$/.test(dc)){$('#auE',m).textContent='Informe a data de conclusão.';return;}
+    a.st=st;a.dtc=st==='resolvido'?dc:'';a.obsEnc=$('#auOb',m).value.trim();logEv('info','Apontamento '+auSt(st)[1].toLowerCase()+': '+a.desc.slice(0,60)+'.');save();closeModal();render();toast('Apontamento atualizado.','ok');};
+}
+async function auExcluir(id){const L=auLista(),v=L.find(x=>x.id===id);if(!v)return;if(!await askConfirm('Excluir a vistoria "'+auTipo(v.tipo)+'" em '+(v.local||'')+' com '+(v.apont||[]).length+' apontamento(s)? Não dá para desfazer (só pelo backup).','Excluir'))return;S.audit=L.filter(x=>x.id!==id);logEv('info','Vistoria excluída.');save();render();toast('Vistoria excluída.','ok');}
+const auCab=['Data / hora','Tipo de vistoria','Local','Auditor','Apontamento','Gravidade','Prazo','Responsável','Estado','Conclusão','Obs. de encerramento'];
+const auLinha=x=>[mdDT(x.v.dt),auTipo(x.v.tipo),x.v.local||'',x.v.auditor||'',x.a?x.a.desc:'(sem apontamentos)',x.a?auGrav(x.a.grav)[1]:'',x.a&&x.a.prazo?fmtDia(x.a.prazo):'',x.a?x.a.resp||'':'',x.a?auSit(x.a)[0]:'',x.a&&x.a.dtc?fmtDia(x.a.dtc):'',x.a?x.a.obsEnc||'':''];
+function auPdf(){const F=auFiltradas();if(!F.length)return mdVazio();const R=auResumo(F),temF=F.some(x=>x.a&&imgOk(x.a.foto));
+  docImprimir('Relatório de vistoria','<p class="dp-p">Vistorias: <b>'+R.v+'</b> · Apontamentos: <b>'+R.n+'</b> · Abertos: <b>'+R.ab+'</b> · Dentro do prazo: <b>'+R.dentro+'</b> · Atrasados: <b>'+R.atr+'</b> · Resolvidos: <b>'+R.res+'</b></p>'+mdTab(auCab.slice(0,10).concat(temF?['Foto']:[]),F.map(x=>auLinha(x).slice(0,10).concat(temF?[{h:x.a&&imgOk(x.a.foto)?'<img src="'+imgOk(x.a.foto)+'" alt="" style="height:54px;width:auto">':''}]:[]))),'','Auditorias e Vistorias — Qualidade e Segurança');}
+function auXls(){const F=auFiltradas();if(!F.length)return mdVazio();const R=auResumo(F);
+  docXls('vistorias-'+UI.hoje,docCab('RELATÓRIO DE VISTORIA','Emitido em '+new Date().toLocaleDateString('pt-BR')+' · Apontamentos: '+R.n+' · Abertos: '+R.ab+' · Atrasados: '+R.atr+' · Resolvidos: '+R.res).concat([auCab]).concat(F.map(auLinha)),[18,26,24,20,50,12,12,20,20,12,34]);}
+
 /* ===== Almoxarifado Central: importa a planilha "Posição de estoque" do sistema ===== */
 const SEG_LB={EQU:'Equipamentos',LIM:'Limpeza',SEG:'EPIs / Segurança',FAR:'Fardamento',EXP:'Expediente',UTI:'Utilidades'};
 const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -2400,7 +2653,7 @@ function init(){
   window.zerarPainel=async function(){
     if(!await askConfirm('Zerar o painel? Isso apaga os registros de limpeza (fotos e motivos), os itens cadastrados nos DMLs e o histórico de todos os dias. Os checklists de todos os dias voltam para Pendente. Um backup é criado antes e pode ser restaurado em Minha conta.','Zerar painel'))return;
     if(SB_PAPEL!=='admin'||!await sbAud('zerar_painel')){toast('Não foi possível criar o backup de segurança. Nada foi apagado.','bad');return;}
-    const _keep={equip:S.equip,almox:S.almox,dedet:S.dedet};S=seed();S.equip=_keep.equip||[];S.dedet=_keep.dedet||[];S.almox=_keep.almox||null;clearFotos();cuSet(null);UI.lgSel=null;UI.csub='oc';UI.ocf='todas';UI.hoje=hojeStr();UI.dia=UI.hoje;applyDay(UI.dia);UI.dml='todos';UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.filtro='todas';UI.stAmb='todos';UI.stEst='todos';UI.tipo='todos';UI.enc='todos';UI.qAmb='';UI.qEst='';
+    const _keep={equip:S.equip,almox:S.almox,dedet:S.dedet,resid:S.resid,event:S.event,audit:S.audit};S=seed();S.equip=_keep.equip||[];S.dedet=_keep.dedet||[];S.resid=_keep.resid||[];S.event=_keep.event||[];S.audit=_keep.audit||[];S.almox=_keep.almox||null;clearFotos();cuSet(null);UI.lgSel=null;UI.csub='oc';UI.ocf='todas';UI.hoje=hojeStr();UI.dia=UI.hoje;applyDay(UI.dia);UI.dml='todos';UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.filtro='todas';UI.stAmb='todos';UI.stEst='todos';UI.tipo='todos';UI.enc='todos';UI.qAmb='';UI.qEst='';
     $('#gFilter').value='todas';$('#selTipo').value='todos';$('#qAmb').value='';$('#qEst').value='';setSeg('segStatus','todos');setSeg('segEst','todos');
     save();render();toast('Painel zerado.','ok');
   };
