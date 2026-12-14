@@ -37,3 +37,9 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Aba `bi` (`renderBI`): KPIs (`BI_KPIS`) e gráficos (`BI_CHARTS`) calculados por `biDados()` a partir de S (almox, itens/dmls/mov, cartas, equip, dias, ocorr). Gráficos em SVG próprio (barras/linhas/pizza-rosca), sem biblioteca externa (evita CDN/SRI/CSP).
 - Preferências (blocos visíveis, tipo de gráfico, período, encarregado, setor, painel aberto) em localStorage `pgsg_bi_<usuário>`; nada vai para o servidor. Encarregado/setor valem só para o checklist; período vale para checklist, ocorrências, movimentações e dedetização.
 - Exportação: PDF via `docImprimir` (logo + cabeçalho formal) e Excel com uma aba de indicadores + uma aba por gráfico visível.
+
+## Equipe / Funcionários
+- Aba `equipe` (`renderEquipe`, estado `S.equipe={f:[],h:[],resp:{},imp}`). `f`: id,nome,mat,cargo,turno,escala,setor,st(ativo|folga|ferias|doente|falta|desligado),de,ate,mot,cob(id do substituto). `h`: histórico de ausências (alimenta o absenteísmo do BI). `resp[ambienteId]=idFuncionario` = responsável por área do checklist.
+- Situação efetiva do dia: `fqSit(f,dia)`; fora do período (de/ate) o funcionário volta a "Trabalhando" sozinho; falta sem data vale só o dia. A coluna Escala/folga é só texto (não é interpretada).
+- Importador (`fqImportar`) reaproveita `ctLerArquivo`, detecta cabeçalho por sinônimos + fallback por trecho, pré-visualização e mapeamento manual; modo atualizar (por matrícula ou nome) ou substituir base.
+- Integrações: requisição do almoxarifado (`aj.fn/fnN`), card de cada área do checklist (`fqLinhaArea`), ocorrência (`o.fn`), equipamento (`op`, `opT`), BI (módulo `eqp`). Só o admin grava (sg_gravar), como os demais módulos novos.
