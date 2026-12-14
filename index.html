@@ -125,6 +125,7 @@ body{background:#f3f6fc}
 .dd-lin,.dd-lh{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:8px;margin-bottom:6px}.dd-lh{font-size:12px;font-weight:700;color:var(--muted);margin-top:10px}@media(max-width:600px){.dd-lin,.dd-lh{grid-template-columns:1.6fr 1fr 1.2fr;gap:5px}}
 .dd-add{border:1px solid var(--line);border-radius:12px;background:#f8fbff;padding:12px;margin:12px 0}.dd-t{font-weight:700;font-size:13px;color:#0a3d91;margin-bottom:8px}.dd-add .eq-bar label{display:flex;align-items:center;gap:6px}
 .au-ap{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#fbfdff}
+.ct-sheet{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:22px 28px;max-height:56vh;overflow:auto;margin-top:12px}.ct-doc{font:13.5px/1.55 "Times New Roman",Times,serif;color:#111;text-align:justify}.ct-doc p{margin:0 0 10px}.ct-logo{text-align:center;margin-bottom:10px}.ct-logo img{height:72px;width:auto}.ct-top{display:flex;justify-content:space-between;margin-bottom:16px}.ct-as{margin-top:14px!important}.ct-t{border-collapse:collapse;margin:4px 0 14px 22px;width:calc(100% - 22px)}.ct-t th{text-align:left;padding:2px 26px 4px 0;border-bottom:1px solid #111}.ct-t td{padding:2px 26px 2px 0}.ct-ul{list-style:none;padding:0;margin:0 0 10px 18px}.ct-ul li{margin:2px 0}.ct-ul li:before{content:"\2714\00a0";font-weight:700}.ct-dl{white-space:nowrap;font-size:13px}.ct-x{text-decoration:line-through;color:#94a3b8}.ct-sel{margin-top:5px;font-size:12px;padding:3px 6px;max-width:170px}#docPrint.dp-carta{font-family:"Times New Roman",Times,serif}#docPrint.dp-carta .ct-doc{font-size:12pt;line-height:1.5}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -515,7 +516,7 @@ td.n,th.n{text-align:right}
     <button data-view="proc"><svg class="ic" data-i="flow"></svg>Processos e Planta</button>
     <button data-view="equip"><svg class="ic" data-i="wrench"></svg>Equipamentos<span class="cnt zero" id="navCntQ">0</span></button>
     <button data-view="dedet"><svg class="ic" data-i="cal2"></svg>Dedetização e Preventivas<span class="cnt zero" id="navCntD">0</span></button>
-    <button data-view="resid"><svg class="ic" data-i="trash2"></svg>Gestão de Resíduos</button>
+    <button data-view="cartas"><svg class="ic" data-i="mail"></svg>Cartas de Dedetização</button>
     <button data-view="event"><svg class="ic" data-i="star"></svg>Eventos e Apoio Operacional</button>
     <button data-view="audit"><svg class="ic" data-i="scheck"></svg>Auditorias / Vistorias<span class="cnt zero" id="navCntU">0</span></button>
     <button data-view="coment"><svg class="ic" data-i="chat"></svg>Comentários e Ocorrências<span class="cnt zero" id="navCntC">0</span></button>
@@ -579,7 +580,7 @@ td.n,th.n{text-align:right}
 
     <section class="view" id="v-dedet" aria-label="Dedetização e preventivas"></section>
 
-    <section class="view" id="v-resid" aria-label="Gestão de resíduos"></section>
+    <section class="view" id="v-cartas" aria-label="Cartas de dedetização"></section>
     <section class="view" id="v-event" aria-label="Eventos e apoio operacional"></section>
     <section class="view" id="v-audit" aria-label="Auditorias e vistorias"></section>
 
@@ -708,7 +709,7 @@ trash2:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-
 star:'<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
 scheck:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M8 11l2 2 4-4"/>',
 cal2:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
-wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
 cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
 pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
 menu:'<path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/>',
@@ -936,7 +937,7 @@ function sbTela(){return new Promise(async res=>{
 });}
 function save(){
   commitDay();
-  const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[],dedet:S.dedet||[],resid:S.resid||[],event:S.event||[],audit:S.audit||[]};
+  const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[],dedet:S.dedet||[],resid:S.resid||[],cartas:S.cartas||{},event:S.event||[],audit:S.audit||[]};
   try{localStorage.setItem(KEY,JSON.stringify({S:out,filtro:UI.filtro}));sbPush(out);}
   catch(e){if(!warned){warned=true;toast('Armazenamento do navegador indisponível ou cheio. As alterações valem só nesta sessão.','bad');}}
 }
@@ -1053,7 +1054,7 @@ async function abrirConta(){
 
 /* ===== Visual de aplicativo no celular: barra de abas e saudação ===== */
 function montaApp(){
-  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',dedet:'Preventivas',resid:'Resíduos',event:'Eventos',audit:'Vistorias',proc:'Planta',coment:'Ocorrências'},CNT={limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
+  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',dedet:'Preventivas',cartas:'Cartas',event:'Eventos',audit:'Vistorias',proc:'Planta',coment:'Ocorrências'},CNT={limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
   $$('#nav button').forEach(b=>{if(getComputedStyle(b).display==='none')return;const v=b.dataset.view,t=document.createElement('button');t.type='button';t.dataset.v=v;t.setAttribute('aria-label',b.textContent.replace(/\d+$/,'').trim());t.innerHTML=b.querySelector('svg').outerHTML+'<span>'+ROT[v]+'</span><i class="tbn"></i>';t.onclick=()=>setView(v);tb.appendChild(t);});
   const cnt=()=>$$('#tabbar button').forEach(t=>{const c=CNT[t.dataset.v],n=c?(+($('#'+c).textContent)||0):0,i=t.querySelector('.tbn');i.textContent=n>99?'99+':n;i.style.display=n?'block':'none';});
   cnt();new MutationObserver(cnt).observe($('#nav'),{childList:true,characterData:true,subtree:true});
@@ -1064,7 +1065,7 @@ function montaApp(){
 }
 
 /* ===== KPIs do topo, navegação e filtro global ===== */
-const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],resid:['Gestão de Resíduos','Central de resíduos, docas, transporte e destinação final'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Dedetização e Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
+const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],cartas:['Cartas de Dedetização','Relação importada do Excel e carta individual por lojista'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Dedetização e Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
 function counts(){
   const A=ambs(),I=itens();
   return {tot:A.length,limpo:A.filter(a=>a.status==='limpo').length,nao:A.filter(a=>a.status==='nao').length,pend:A.filter(a=>a.status==='pendente').length,
@@ -1102,9 +1103,9 @@ function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').class
 function setFiltro(id){UI.filtro=id;UI.unid=null;UI.sel=null;UI.draft=null;UI.dirty=false;if(id!=='todas')UI.etapa=2;$('#gFilter').value=id;save();render();}
 function render(){
   /* aba Processos e Planta: só fluxo + mapa, sem o banner de indicadores */
-  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='resid'||UI.view==='event'||UI.view==='audit'||UI.view==='estoque')?'none':'';
+  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='cartas'||UI.view==='event'||UI.view==='audit'||UI.view==='estoque')?'none':'';
   renderKpis();
-  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,resid:renderResid,event:renderEvent,audit:renderAudit})[UI.view]();
+  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,cartas:renderCartas,event:renderEvent,audit:renderAudit})[UI.view]();
 }
 
 /* ===== Módulo 1: Checklist de limpeza ===== */
@@ -1870,8 +1871,8 @@ async function ddReabrir(id){const i=ddLista().find(x=>x.id===id);if(!i)return;i
 const docLogo=()=>{const g=document.querySelector('.sb-logo img');return g?g.getAttribute('src'):'';};
 function docImprimir(titulo,corpo,cls,sub){
   let d=document.getElementById('docPrint');if(!d){d=document.createElement('div');d.id='docPrint';document.body.appendChild(d);}
-  d.innerHTML='<div class="dp-head"><img src="'+esc(docLogo())+'" alt="Teresina Shopping"><div><b>TERESINA SHOPPING</b><br>Serviços Gerais</div></div><h1>'+esc(titulo)+'</h1>'+(sub?'<h2 class="dp-sub">'+esc(sub)+'</h2>':'')+corpo+'<div class="dp-foot">Teresina Shopping · Serviços Gerais · Documento emitido em '+new Date().toLocaleString('pt-BR')+'</div>';
-  d.className=cls||'';let pg=document.getElementById('dpPage');if(!pg){pg=document.createElement('style');pg.id='dpPage';document.head.appendChild(pg);}pg.textContent='@page{size:A4 '+(cls==='dp-port'?'portrait':'landscape')+';margin:14mm}';const old=document.title;document.title=titulo.replace(/[^\w\- ]+/g,'').trim()||'documento';
+  const car=/dp-carta/.test(cls||'');d.innerHTML=car?corpo:'<div class="dp-head"><img src="'+esc(docLogo())+'" alt="Teresina Shopping"><div><b>TERESINA SHOPPING</b><br>Serviços Gerais</div></div><h1>'+esc(titulo)+'</h1>'+(sub?'<h2 class="dp-sub">'+esc(sub)+'</h2>':'')+corpo+'<div class="dp-foot">Teresina Shopping · Serviços Gerais · Documento emitido em '+new Date().toLocaleString('pt-BR')+'</div>';
+  d.className=cls||'';let pg=document.getElementById('dpPage');if(!pg){pg=document.createElement('style');pg.id='dpPage';document.head.appendChild(pg);}pg.textContent='@page{size:A4 '+(/dp-(port|carta)/.test(cls||'')?'portrait':'landscape')+';margin:14mm}';const old=document.title;document.title=titulo.replace(/[^\w\- ]+/g,'').trim()||'documento';
   window.addEventListener('afterprint',()=>{d.innerHTML='';d.className='';document.title=old;pg.textContent='';},{once:true});
   setTimeout(()=>window.print(),200);
 }
@@ -1936,73 +1937,209 @@ function mdFoto(file){return new Promise((ok,no)=>{
     const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
     let q=.62,u=c.toDataURL('image/jpeg',q);while(u.length>140000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q);}
     ok(imgOk(u));};im.src=String(r.result);};r.readAsDataURL(file);});}
-/* ===== Gestão de Resíduos ===== */
-const RS_TIPOS=[['comum','Lixo comum / Rejeito (aterro)','rej'],['organico','Orgânico','org'],['papelao','Papelão','rec'],['plastico','Plástico','rec'],['oleo','Óleo de cozinha','rec'],['vidro','Vidro','rec'],['metal','Metal','rec'],['infectante','Resíduo infectante / ambulatorial','rej'],['entulho','Entulho / volumosos','rej']];
-const RS_TURNOS=[['manha','Manhã'],['tarde','Tarde'],['noite','Noite']];
-const RS_ORIG=['Praça de Alimentação','Corredores / Mall','Lojas','Docas','Banheiros','Estacionamento','Administração','Outro'];
-const RS_DEST=['Aterro / Lixão','Cooperativa de Reciclagem','Empresa coletora especializada','Compostagem','Outro'];
-const RS_VOL=['sacos','bombonas','caçambas','outro'];
-const rsTipo=k=>RS_TIPOS.find(t=>t[0]===k)||RS_TIPOS[0];
-const rsTurno=k=>(RS_TURNOS.find(t=>t[0]===k)||['','?'])[1];
-const rsLista=()=>Array.isArray(S.resid)?S.resid:(S.resid=[]);
-UI.rs={q:'',de:'',ate:'',turno:'todos',orig:'todos',tipo:'todos'};
-function rsSoma(L){const o={kg:0,vol:0,rec:0,org:0,rej:0};L.forEach(r=>{const k=+r.kg||0;o.kg+=k;o.vol+=+r.vol||0;o[rsTipo(r.tipo)[2]]+=k;});o.pct=o.kg>0?Math.round(o.rec*1000/o.kg)/10:0;return o;}
-function rsFiltrados(){const U=UI.rs,q=norm(U.q.trim());
-  return rsLista().filter(r=>(U.turno==='todos'||r.turno===U.turno)&&(U.orig==='todos'||r.orig===U.orig)&&(U.tipo==='todos'||r.tipo===U.tipo)&&(!U.de||r.data>=U.de)&&(!U.ate||r.data<=U.ate)&&(!q||norm([r.orig,r.dest,r.emp,r.placa,r.mtr,r.resp,rsTipo(r.tipo)[1],r.obs].join(' ')).includes(q))).sort((a,b)=>(b.data+b.turno+b.t).toString().localeCompare((a.data+a.turno+a.t).toString()));}
-function renderResid(){
-  const v=$('#v-resid'),U=UI.rs;
-  if(!v.dataset.ok){v.dataset.ok=1;
-    v.innerHTML='<div class="stack"><div class="cards4" id="rsCards" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"></div><div class="card"><div class="eq-bar"><input class="inp grow" id="rsQ" type="search" placeholder="Buscar origem, empresa, placa, MTR, responsável..." aria-label="Buscar"><select class="sel" id="rsTu" aria-label="Turno"></select><select class="sel" id="rsOr" aria-label="Origem"></select><select class="sel" id="rsTp" aria-label="Tipo de resíduo"></select><label class="note">De <input class="inp" type="date" id="rsDe"></label><label class="note">Até <input class="inp" type="date" id="rsAte"></label><button class="btn btn-p so-adm" id="rsNovo" type="button">'+ic('plus')+'Novo lançamento</button></div><div class="eq-bar" style="margin:12px 0"><span class="note" id="rsCnt"></span><span class="grow"></span><button class="btn btn-sm" id="rsPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="rsXls" type="button">'+ic('down')+'Exportar Excel</button></div><div class="tbl-wrap"><table><thead><tr><th>Data / turno</th><th>Tipo de resíduo</th><th>Origem</th><th class="n">Peso (kg)</th><th class="n">Volumes</th><th>Destino / transporte</th><th>MTR</th><th>Responsável</th><th class="so-adm"></th></tr></thead><tbody id="rsBody"></tbody></table></div></div></div>';
-    $('#rsTu').innerHTML=mdOpt(RS_TURNOS,'','Todos os turnos').replace('value=""','value="todos"');$('#rsOr').innerHTML=mdOpt(RS_ORIG,'','Todas as origens').replace('value=""','value="todos"');$('#rsTp').innerHTML=mdOpt(RS_TIPOS.map(t=>[t[0],t[1]]),'','Todos os tipos').replace('value=""','value="todos"');
-    $('#rsQ').oninput=e=>{U.q=e.target.value;renderResid();};
-    [['#rsTu','turno'],['#rsOr','orig'],['#rsTp','tipo'],['#rsDe','de'],['#rsAte','ate']].forEach(x=>$(x[0]).onchange=e=>{U[x[1]]=e.target.value;renderResid();});
-    $('#rsNovo').onclick=()=>rsForm(null);$('#rsPdf').onclick=rsPdf;$('#rsXls').onclick=rsXls;
-    v.addEventListener('click',e=>{const b=e.target.closest('[data-rsed],[data-rsdel]');if(!b||SB_PAPEL!=='admin')return;if(b.dataset.rsed)rsForm(b.dataset.rsed);else rsExcluir(b.dataset.rsdel);});
+/* ===== Cartas de Dedetização: relação importada do Excel + carta individual por lojista ===== */
+const CT_MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const CT_ST=[['pend','Pendente de carta','b-warn'],['carta','Carta gerada','b-neutral'],['real','Realizado','b-ok'],['nao','Não realizado','b-bad']];
+const CT_SIN={loja:['loja','lojista','nomedaloja','nomeloja','estabelecimento','descricao','unidade','razaosocial','cliente'],luc:['luc','localizacao','local','ponto','sala','lojaluc','lucloja'],data:['data','dia','datadedetizacao','datavisita','dataprevista','dataprogramada','datadaprogramacao'],hora:['hora','horario','horarios','horariodedetizacao','horaprevista'],st:['statusdavisita','status','situacao'],num:['ncomunicado','numerocomunicado','nocomunicado','numcomunicado','comunicado','numero','n','no'],obs:['observacao','observacoes','obs']};
+const CT_CAMPOS=[['loja','Loja *'],['luc','LUC / localização'],['data','Data *'],['hora','Horário'],['st','Status'],['num','Nº do comunicado'],['obs','Observações']];
+const ctNz=s=>norm(s==null?'':s).replace(/_/g,'');
+const ctNk=s=>norm(s==null?'':s);
+const ctMes=d=>d.slice(0,7);
+const ctMesNome=m=>CT_MESES[+m.slice(5,7)-1]+'/'+m.slice(0,4);
+const ctHf=h=>{if(!h)return '';const a=h.split(':');return (+a[0])+'h'+(a[1]&&a[1]!=='00'?a[1]:'');};
+const ctHora=i=>i.hora?(i.hora2?ctHf(i.hora)+' às '+ctHf(i.hora2):ctHf(i.hora)):'a definir';
+const ctDow=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'});}catch(e){return '';}};
+const ctDowC=d=>ctDow(d).slice(0,3);
+const ctCol=j=>{let s='';j++;while(j>0){s=String.fromCharCode(65+(j-1)%26)+s;j=Math.floor((j-1)/26);}return s;};
+const ctDados=()=>{if(!S.cartas||typeof S.cartas!=='object'||Array.isArray(S.cartas))S.cartas={};const C=S.cartas;if(!Array.isArray(C.it))C.it=[];if(!C.g||typeof C.g!=='object'||Array.isArray(C.g))C.g={};return C;};
+UI.ct={q:'',mes:'',st:'todos',de:'',ate:''};
+/* ---- leitura tolerante de datas, horas, status e cabeçalhos ---- */
+const ctOkD=(y,mo,d)=>(y>=2020&&y<=2099&&mo>=1&&mo<=12&&d>=1&&d<=31)?y+'-'+p2(mo)+'-'+p2(d):'';
+function ctData(v){
+  if(v==null||v==='')return '';
+  if(v instanceof Date)return isNaN(v)?'':ctOkD(v.getFullYear(),v.getMonth()+1,v.getDate());
+  if(typeof v==='number'){if(v<40000||v>73000)return '';const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5);return ctOkD(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}
+  const s=String(v).trim();let m;
+  if((m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s)))return ctOkD(+m[1],+m[2],+m[3]);
+  if((m=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/.exec(s))){let y=+m[3];if(y<100)y+=2000;return ctOkD(y,+m[2],+m[1]);}
+  return '';
+}
+function ctHoras(v){
+  if(v==null||v==='')return ['',''];
+  if(v instanceof Date)return isNaN(v)?['','']:[p2(v.getHours())+':'+p2(v.getMinutes()),''];
+  if(typeof v==='number'){if(v>=1&&v===Math.floor(v))return ['',''];let mi=Math.round((v-Math.floor(v))*1440);if(mi>=1440)mi=0;return [p2(Math.floor(mi/60))+':'+p2(mi%60),''];}
+  const t=[];String(v).replace(/(\d{1,2})\s*[:hH]\s*(\d{2})?(?:\s*:\s*\d{2})?/g,(a,h,mi)=>{if(+h<24&&(!mi||+mi<60))t.push(p2(+h)+':'+(mi||'00'));return a;});
+  return [t[0]||'',t[1]||''];
+}
+const ctStp=v=>{const s=norm(v==null?'':v);if(/cancel|nao_real|nao_feit/.test(s))return 'cancelada';if(/reagend/.test(s))return 'reagendada';if(/realizad|feit|conclu|execut/.test(s))return 'realizada';return '';};
+function ctMapear(rows){
+  let best=null;
+  for(let i=0;i<Math.min(rows.length,40);i++){
+    const r=rows[i]||[],col={},pr={},vis=[];
+    r.forEach((c,j)=>{const k=ctNz(c);if(!k)return;
+      for(const f in CT_SIN){const p=CT_SIN[f].indexOf(k);if(p>=0&&(pr[f]===undefined||p<pr[f])){pr[f]=p;col[f]=j;}}
+      if(/^v\d+$/.test(k)||/^data\d+$/.test(k))vis.push(j);});
+    const wide=vis.length>0&&col.data===undefined;
+    if((col.loja===undefined&&!wide)||(col.data===undefined&&!wide))continue;
+    const sc=(col.loja!==undefined?3:0)+(col.data!==undefined?3:2)+(col.hora!==undefined?1:0)+(col.luc!==undefined?1:0)+(col.st!==undefined?1:0);
+    if(!best||sc>best.sc)best={h:i,col:col,vis:wide?vis:[],lojaCol:col.loja!==undefined?col.loja:0,sc:sc};
   }
-  const L=rsLista(),hoje=UI.hoje,mes=hoje.slice(0,7),H=rsSoma(L.filter(r=>r.data===hoje)),M=rsSoma(L.filter(r=>(r.data||'').slice(0,7)===mes));
-  $('#rsCards').innerHTML=statCard('tone-blue','box',mdKg(H.kg)+' <span style="font-size:15px;color:#64748b">kg</span>','Recolhido hoje',H.vol+' volume(s) · recicláveis '+mdKg(H.rec)+' kg · rejeito '+mdKg(H.rej)+' kg')+
-    statCard('tone-blue','list',mdKg(M.kg)+' <span style="font-size:15px;color:#64748b">kg</span>','Recolhido no mês',M.vol+' volume(s) em '+fmtDia(mes+'-01').slice(3))+
-    statCard('tone-green','check',mdKg(M.rec)+' <span style="font-size:15px;color:#64748b">kg</span>','Recicláveis (mês)','Papelão, plástico, óleo, vidro e metal · orgânico: '+mdKg(M.org)+' kg')+
-    statCard('tone-red','alert',mdKg(M.rej)+' <span style="font-size:15px;color:#64748b">kg</span>','Rejeito / destinação final (mês)','Lixo comum, infectante e entulho')+
-    statCard('tone-green','shield',M.pct.toLocaleString('pt-BR')+'%','Reciclagem (mês)','Recicláveis ÷ total recolhido no mês');
-  const F=rsFiltrados();$('#rsCnt').textContent=F.length+' de '+L.length+' lançamento(s)';
-  $('#rsBody').innerHTML=F.length?F.map(r=>{const t=rsTipo(r.tipo);return '<tr><td style="white-space:nowrap"><b>'+esc(fmtDia(r.data))+'</b><div class="note">'+esc(rsTurno(r.turno))+'</div></td><td>'+esc(t[1])+'<div class="note">'+(t[2]==='rec'?'Reciclável':t[2]==='org'?'Orgânico':'Rejeito / destino final')+'</div></td><td>'+esc(r.orig)+'</td><td class="n num"><b>'+(r.kg?mdKg(r.kg):'-')+'</b></td><td class="n num">'+(r.vol?esc(r.vol+' '+(r.volTp||'')):'-')+'</td><td>'+esc(r.dest||'')+'<div class="note">'+esc([r.emp,r.placa].filter(Boolean).join(' · '))+'</div></td><td class="num">'+esc(r.mtr||'')+'</td><td>'+esc(r.resp||'')+'</td><td class="n so-adm" style="white-space:nowrap"><button class="btn btn-sm" data-rsed="'+esc(r.id)+'">Editar</button> <button class="btn btn-sm" data-rsdel="'+esc(r.id)+'" style="color:#b91c1c">Excluir</button></td></tr>';}).join(''):'<tr><td colspan="9" class="empty">'+(L.length?'Nenhum lançamento com esses filtros.':'Nenhum lançamento ainda.'+(SB_PAPEL==='admin'?' Use "Novo lançamento".':''))+'</td></tr>';
+  return best;
 }
-function rsForm(id){
-  if(SB_PAPEL!=='admin')return;const L=rsLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;
-  const g=(k,d)=>esc(cur?(cur[k]==null?'':cur[k]):(d==null?'':d));
-  const m=openModal({title:cur?'Editar lançamento':'Novo lançamento de resíduos',wide:true,body:'<div class="eq-form">'+
-   '<div class="fld"><label for="rfD">Data *</label><input class="inp" id="rfD" type="date" value="'+g('data',UI.hoje)+'"></div>'+
-   '<div class="fld"><label for="rfT">Turno *</label><select class="sel" id="rfT" style="width:100%">'+mdOpt(RS_TURNOS,cur?cur.turno:'','Escolha...')+'</select></div>'+
-   '<div class="fld"><label for="rfP">Tipo de resíduo *</label><select class="sel" id="rfP" style="width:100%">'+mdOpt(RS_TIPOS.map(t=>[t[0],t[1]]),cur?cur.tipo:'','Escolha...')+'</select></div>'+
-   '<div class="fld"><label for="rfO">Origem / ponto de coleta *</label><input class="inp" id="rfO" list="rfOdl" maxlength="80" value="'+g('orig')+'" placeholder="Escolha ou digite"><datalist id="rfOdl">'+RS_ORIG.map(o=>'<option value="'+esc(o)+'">').join('')+'</datalist></div>'+
-   '<div class="fld"><label for="rfK">Peso (kg)</label><input class="inp" id="rfK" type="number" min="0" step="any" inputmode="decimal" value="'+g('kg')+'" placeholder="Ex.: 120,5"></div>'+
-   '<div class="fld"><label for="rfV">Volumes</label><div style="display:flex;gap:8px"><input class="inp" id="rfV" type="number" min="0" step="1" inputmode="numeric" value="'+g('vol')+'" placeholder="Qtd" style="width:40%"><select class="sel" id="rfVt" style="flex:1">'+mdOpt(RS_VOL,cur?cur.volTp:'sacos')+'</select></div></div>'+
-   '<div class="fld"><label for="rfDs">Destino</label><input class="inp" id="rfDs" list="rfDdl" maxlength="80" value="'+g('dest')+'" placeholder="Ex.: Aterro / Lixão"><datalist id="rfDdl">'+RS_DEST.map(o=>'<option value="'+esc(o)+'">').join('')+'</datalist></div>'+
-   '<div class="fld"><label for="rfE">Empresa / motorista responsável</label><input class="inp" id="rfE" maxlength="80" value="'+g('emp')+'"></div>'+
-   '<div class="fld"><label for="rfPl">Placa do veículo</label><input class="inp" id="rfPl" maxlength="10" value="'+g('placa')+'" placeholder="Ex.: ABC1D23" style="text-transform:uppercase"></div>'+
-   '<div class="fld"><label for="rfM">Nº do MTR / comprovante (opcional)</label><input class="inp" id="rfM" maxlength="40" value="'+g('mtr')+'"></div>'+
-   '<div class="fld"><label for="rfR">Responsável pelo lançamento *</label><input class="inp" id="rfR" maxlength="60" value="'+(cur?g('resp'):esc(mdUser()))+'"></div>'+
-   '<div class="fld w"><label for="rfOb">Observações</label><input class="inp" id="rfOb" maxlength="200" value="'+g('obs')+'"></div></div><p class="err" id="rfErr" style="min-height:18px"></p>',
-   foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="rfOk">'+(cur?'Salvar':'Registrar')+'</button>'});
-  $('#rfOk',m).onclick=()=>{const v=s=>$(s,m).value.trim().replace(/[ \t]+/g,' '),er=$('#rfErr',m);
-    const d={data:v('#rfD'),turno:v('#rfT'),tipo:v('#rfP'),orig:v('#rfO'),kg:v('#rfK')===''?0:Number(v('#rfK').replace(',','.')),vol:v('#rfV')===''?0:Math.round(Number(v('#rfV'))),volTp:v('#rfVt'),dest:v('#rfDs'),emp:v('#rfE'),placa:v('#rfPl').toUpperCase().replace(/\s+/g,''),mtr:v('#rfM'),resp:v('#rfR'),obs:v('#rfOb')};
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data)){er.textContent='Escolha a data.';return;}if(!d.turno){er.textContent='Escolha o turno.';return;}if(!d.tipo){er.textContent='Escolha o tipo de resíduo.';return;}if(!d.orig){er.textContent='Informe a origem / ponto de coleta.';return;}
-    if(!Number.isFinite(d.kg)||d.kg<0||d.kg>1e6||!Number.isFinite(d.vol)||d.vol<0||d.vol>1e5){er.textContent='Peso ou volumes inválidos.';return;}
-    if(!(d.kg>0||d.vol>0)){er.textContent='Informe o peso (kg) e/ou a quantidade de volumes.';return;}
-    if(!/^[A-Z0-9-]{0,10}$/.test(d.placa)){er.textContent='Placa inválida (use letras e números, sem espaços).';return;}
-    if(!d.resp){er.textContent='Informe o responsável pelo lançamento.';return;}
-    if(cur){Object.assign(cur,d);logEv('info','Resíduos: lançamento editado ('+rsTipo(d.tipo)[1]+', '+fmtDia(d.data)+').');}
-    else{L.push(Object.assign({id:mdId('rs'),t:Date.now()},d));logEv('info','Resíduos: '+rsTipo(d.tipo)[1]+' registrado ('+(d.kg?mdKg(d.kg)+' kg':d.vol+' vol.')+', '+d.orig+').');}
-    save();closeModal();render();toast(cur?'Lançamento atualizado.':'Lançamento registrado.','ok');};
+function ctExtrair(rows,M){
+  const out=[],C=M.col;if(M.lojaCol===undefined||(C.data===undefined&&!M.vis.length))return out;
+  for(let i=M.h+1;i<rows.length;i++){
+    const r=rows[i];if(!r)continue;
+    let loja=String(r[M.lojaCol]==null?'':r[M.lojaCol]).trim().replace(/\s+/g,' ');
+    if(!loja||/^total/i.test(loja))continue;
+    let luc=C.luc!==undefined?String(r[C.luc]==null?'':r[C.luc]).trim():'';
+    if(!luc){const m=/^(.*?\S)\s+[-–]\s+(\d[\w\/.,\s]{0,18})$/.exec(loja);if(m){loja=m[1];luc=m[2].trim();}}
+    const b={loja:loja.slice(0,90),luc:luc.slice(0,30),stp:C.st!==undefined?ctStp(r[C.st]):'',num:C.num!==undefined&&r[C.num]!=null?String(r[C.num]).trim().slice(0,20):'',obs:C.obs!==undefined&&r[C.obs]!=null?String(r[C.obs]).trim().slice(0,160):''};
+    if(C.data===undefined){M.vis.forEach(j=>{const d=ctData(r[j]);if(d)out.push(Object.assign({data:d,hora:'',hora2:''},b));});}
+    else{const d=ctData(r[C.data]);if(!d)continue;const h=ctHoras(C.hora!==undefined?r[C.hora]:null);out.push(Object.assign({data:d,hora:h[0],hora2:h[1]},b));}
+  }
+  return out;
 }
-async function rsExcluir(id){const L=rsLista(),r=L.find(x=>x.id===id);if(!r)return;if(!await askConfirm('Excluir o lançamento de '+rsTipo(r.tipo)[1]+' de '+fmtDia(r.data)+'? Não dá para desfazer (só pelo backup).','Excluir'))return;S.resid=L.filter(x=>x.id!==id);logEv('info','Resíduos: lançamento excluído.');save();render();toast('Lançamento excluído.','ok');}
-const rsLinha=r=>[fmtDia(r.data),rsTurno(r.turno),rsTipo(r.tipo)[1],r.orig,r.kg?mdKg(r.kg):'',r.vol?r.vol+' '+(r.volTp||''):'',r.dest||'',r.emp||'',r.placa||'',r.mtr||'',r.resp||'',r.obs||''];
-const rsCab=['Data','Turno','Tipo de resíduo','Origem','Peso (kg)','Volumes','Destino','Empresa / motorista','Placa','MTR','Responsável','Observações'];
-function rsPdf(){const F=rsFiltrados();if(!F.length)return mdVazio();const T=rsSoma(F);
-  docImprimir('Relatório de resíduos','<p class="dp-p">'+(mdPer(UI.rs.de,UI.rs.ate)?'<b>'+esc(mdPer(UI.rs.de,UI.rs.ate))+'</b><br>':'')+'Total: <b>'+mdKg(T.kg)+' kg</b> ('+T.vol+' volumes) · Recicláveis: <b>'+mdKg(T.rec)+' kg</b> · Orgânico: <b>'+mdKg(T.org)+' kg</b> · Rejeito / destinação final: <b>'+mdKg(T.rej)+' kg</b> · Reciclagem: <b>'+T.pct.toLocaleString('pt-BR')+'%</b></p>'+mdTab(rsCab.filter((c,i)=>i!==11||F.some(r=>r.obs)),F.map(r=>rsLinha(r).filter((c,i)=>i!==11||F.some(x=>x.obs)))),'','Gestão de Resíduos — Central de resíduos e destinação final');}
-function rsXls(){const F=rsFiltrados();if(!F.length)return mdVazio();const T=rsSoma(F);
-  docXls('residuos-'+UI.hoje,docCab('RELATÓRIO DE RESÍDUOS','Emitido em '+new Date().toLocaleDateString('pt-BR')+(mdPer(UI.rs.de,UI.rs.ate)?' · '+mdPer(UI.rs.de,UI.rs.ate):'')).concat([rsCab]).concat(F.map(r=>{const x=rsLinha(r);x[4]=r.kg||'';return x;})).concat([[],['Total (kg)','','','',T.kg],['Recicláveis (kg)','','','',T.rec],['Orgânico (kg)','','','',T.org],['Rejeito / destinação final (kg)','','','',T.rej],['% reciclagem','','','',T.pct]]),[12,10,30,24,12,14,28,24,12,16,18,30]);}
+async function ctLerArquivo(f){
+  if(f.size>25*1024*1024)throw new Error('arquivo grande demais (máximo 25 MB)');
+  if(/\.(csv|txt)$/i.test(f.name))return [{nome:f.name,rows:csvRows(await f.text())}];
+  if(!window.XLSX)throw new Error('a biblioteca de leitura de Excel não carregou (sem internet?). Salve a planilha como CSV e importe de novo');
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:false});
+  return wb.SheetNames.map(n=>({nome:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,blankrows:false})}));
+}
+/* ---- agrupamento: uma linha por loja/LUC em cada mês ---- */
+function ctSt(g){
+  const o=g.G.st;if(o==='real'||o==='nao')return o;
+  const f=g.it.filter(i=>i.stp==='realizada').length,c=g.it.filter(i=>i.stp==='cancelada').length;
+  if(g.it.length&&f+c===g.it.length)return f?'real':'nao';
+  return g.G.gen?'carta':'pend';
+}
+function ctGrupos(){
+  const C=ctDados(),m=new Map();
+  C.it.forEach(i=>{const k=ctNk(i.loja)+'|'+ctNk(i.luc||'')+'|'+ctMes(i.data);let g=m.get(k);if(!g){g={k:k,loja:i.loja,luc:i.luc||'',mes:ctMes(i.data),it:[]};m.set(k,g);}g.it.push(i);});
+  return [...m.values()].map(g=>{g.it.sort((a,b)=>(a.data+(a.hora||'')).localeCompare(b.data+(b.hora||'')));g.ativos=g.it.filter(i=>i.stp!=='cancelada'&&i.stp!=='reagendada');g.G=C.g[g.k]||{};g.st=ctSt(g);return g;}).sort((a,b)=>a.loja.localeCompare(b.loja,'pt-BR'));
+}
+function ctFiltrados(G){
+  const U=UI.ct,q=norm(U.q.trim());
+  return G.filter(g=>(U.mes==='todos'||g.mes===U.mes)&&(U.st==='todos'||g.st===U.st)&&(!U.de||g.it.some(i=>i.data>=U.de))&&(!U.ate||g.it.some(i=>i.data<=U.ate))&&
+    (!q||norm(g.loja+' '+g.luc+' '+g.it.map(i=>fmtDia(i.data)+' '+i.data).join(' ')).includes(q)));
+}
+function renderCartas(){
+  const v=$('#v-cartas'),U=UI.ct;
+  if(!v.dataset.ok){v.dataset.ok=1;
+    v.innerHTML='<div class="stack"><div class="cards4" id="ctCards"></div><div class="card"><div class="eq-bar"><input class="inp grow" id="ctQ" type="search" placeholder="Buscar loja, LUC ou data (ex.: 03/12)..." aria-label="Buscar"><select class="sel" id="ctMes" aria-label="Mês"></select><select class="sel" id="ctSt" aria-label="Status"></select><label class="note">De <input class="inp" type="date" id="ctDe"></label><label class="note">Até <input class="inp" type="date" id="ctAte"></label></div>'+
+      '<div class="eq-bar" style="margin:12px 0"><span class="note" id="ctCnt"></span><span class="grow"></span><span class="note" id="ctImp"></span><button class="btn btn-p so-adm" id="ctImpBtn" type="button">'+ic('up')+'Importar Excel (.xlsx / .csv)</button><input type="file" id="ctFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden></div>'+
+      '<div class="tbl-wrap"><table><thead><tr><th>Loja / LUC</th><th>Data(s) e horário(s)</th><th>Status</th><th class="n">Ação</th></tr></thead><tbody id="ctBody"></tbody></table></div></div></div>';
+    $('#ctSt').innerHTML=mdOpt(CT_ST.map(s=>[s[0],s[1]]),'','Todos os status').replace('value=""','value="todos"');
+    $('#ctQ').oninput=e=>{U.q=e.target.value;renderCartas();};
+    [['#ctMes','mes'],['#ctSt','st'],['#ctDe','de'],['#ctAte','ate']].forEach(x=>$(x[0]).onchange=e=>{U[x[1]]=e.target.value;renderCartas();});
+    $('#ctImpBtn').onclick=()=>{if(SB_PAPEL==='admin')$('#ctFile').click();};
+    $('#ctFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)ctImportar(f);};
+    v.addEventListener('click',e=>{const b=e.target.closest('[data-ctc]');if(b)ctCarta(b.dataset.ctc);});
+    v.addEventListener('change',e=>{const s=e.target.closest('[data-ctst]');if(!s||SB_PAPEL!=='admin')return;const C=ctDados(),k=s.dataset.ctst,G=C.g[k]||(C.g[k]={});if(s.value)G.st=s.value;else delete G.st;save();renderCartas();});
+  }
+  const C=ctDados(),G=ctGrupos(),meses=[...new Set(G.map(g=>g.mes))].sort();
+  if(U.mes===''||(U.mes!=='todos'&&meses.indexOf(U.mes)<0))U.mes=meses.indexOf(UI.hoje.slice(0,7))>=0?UI.hoje.slice(0,7):(meses.length?meses[meses.length-1]:'todos');
+  $('#ctMes').innerHTML='<option value="todos">Todos os meses</option>'+meses.map(m=>'<option value="'+m+'"'+(m===U.mes?' selected':'')+'>'+esc(ctMesNome(m))+'</option>').join('');$('#ctMes').value=U.mes;
+  $('#ctSt').value=U.st;
+  $('#ctImp').textContent=C.imp?'Última importação: '+(C.imp.nome||'')+' · '+new Date(C.imp.t).toLocaleDateString('pt-BR'):'';
+  const M=G.filter(g=>U.mes==='todos'||g.mes===U.mes),n=s=>M.filter(g=>g.st===s).length;
+  $('#ctCards').innerHTML=statCard('tone-blue','list',M.length,'Lojas na relação',U.mes==='todos'?'Todos os meses':ctMesNome(U.mes))+statCard('tone-red','alert',n('pend'),'Pendentes de carta','Ainda sem carta gerada')+statCard('tone-blue','mail',n('carta'),'Cartas geradas','Aguardando execução')+statCard('tone-green','check',n('real'),'Realizadas',n('nao')+' não realizada(s)');
+  const F=ctFiltrados(G),adm=SB_PAPEL==='admin';
+  $('#ctCnt').textContent=F.length+' de '+G.length+' loja(s)';
+  $('#ctBody').innerHTML=F.length?F.map(g=>{const s=CT_ST.find(x=>x[0]===g.st);
+    return '<tr><td><b>'+esc(g.loja)+'</b>'+(g.luc?'<div class="note">LUC '+esc(g.luc)+'</div>':'')+'</td><td>'+g.it.map(i=>{const x=i.stp==='cancelada'||i.stp==='reagendada';return '<div class="ct-dl'+(x?' ct-x':'')+'">'+esc(ctDowC(i.data))+' '+esc(fmtDia(i.data))+' · '+esc(ctHora(i))+(x?' <span class="note">('+(i.stp==='cancelada'?'cancelada':'reagendada')+')</span>':'')+'</div>';}).join('')+'</td>'+
+      '<td><span class="badge '+s[2]+'">'+esc(s[1])+'</span>'+(adm?'<div><select class="sel ct-sel" data-ctst="'+esc(g.k)+'" aria-label="Alterar status"><option value="">Status automático</option><option value="real"'+(g.G.st==='real'?' selected':'')+'>Marcar realizado</option><option value="nao"'+(g.G.st==='nao'?' selected':'')+'>Marcar não realizado</option></select></div>':'')+'</td>'+
+      '<td class="n"><button class="btn btn-sm btn-p" data-ctc="'+esc(g.k)+'">'+(g.G.gen?'Ver Carta':'Gerar Carta')+'</button></td></tr>';}).join(''):'<tr><td colspan="4" class="note" style="text-align:center;padding:22px">'+(G.length?'Nenhuma loja com esses filtros.':'Nenhuma dedetização importada ainda.'+(adm?' Use <b>Importar Excel</b> para carregar a planilha da programação.':' O administrador precisa importar a planilha.'))+'</td></tr>';
+}
+/* ---- importação com pré-visualização e mapeamento de colunas ---- */
+async function ctImportar(f){
+  if(SB_PAPEL!=='admin')return;
+  let sheets;try{sheets=await ctLerArquivo(f);}catch(e){toast('Não consegui ler o arquivo: '+(e&&e.message||e),'bad');return;}
+  sheets=sheets.filter(s=>s.rows.length);if(!sheets.length){toast('A planilha está vazia.','bad');return;}
+  const info=sheets.map((s,i)=>{const M=ctMapear(s.rows);return {i:i,sc:M?M.sc+Math.min(2,Math.log10(s.rows.length+1)/2):-1};});
+  const W={i:info.reduce((a,b)=>b.sc>a.sc?b:a).i,M:null,regs:[],sel:new Set()};
+  const hoje=UI.hoje.slice(0,7);
+  const m=openModal({title:'Importar relação de dedetizações',wide:true,body:'<div class="eq-form" id="cmTop"></div><p class="err" id="cmErr" style="min-height:18px"></p><div id="cmMeses"></div><div id="cmPrev"></div>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="cmOk" type="button">Importar</button>'});
+  function calc(auto){const s=sheets[W.i];if(auto)W.M=ctMapear(s.rows)||{h:0,col:{},vis:[],lojaCol:undefined,sc:0};W.regs=ctExtrair(s.rows,W.M);
+    const ms=[...new Set(W.regs.map(r=>ctMes(r.data)))].sort();let pre=ms.filter(x=>x>=hoje);if(!pre.length&&ms.length)pre=[ms[ms.length-1]];W.sel=new Set(pre);}
+  function desenha(){
+    const s=sheets[W.i],hr=s.rows[W.M.h]||[],ncol=Math.max.apply(null,s.rows.slice(0,60).map(r=>(r||[]).length).concat([1]));
+    const opts=sel=>'<option value="">(não usar)</option>'+Array.from({length:Math.min(ncol,60)},(_,j)=>'<option value="'+j+'"'+(sel===j?' selected':'')+'>'+esc(ctCol(j)+' — '+(hr[j]!=null&&hr[j]!==''?String(hr[j]).slice(0,28):'sem título'))+'</option>').join('');
+    $('#cmTop',m).innerHTML=(sheets.length>1?'<div class="fld" style="grid-column:1/-1"><label for="cmSh">Aba da planilha</label><select class="sel" id="cmSh" style="width:100%">'+sheets.map((x,i)=>'<option value="'+i+'"'+(i===W.i?' selected':'')+'>'+esc(x.nome)+' ('+x.rows.length+' linhas)</option>').join('')+'</select></div>':'')+
+      CT_CAMPOS.map(c=>'<div class="fld"><label>'+c[1]+'</label><select class="sel" data-cm="'+c[0]+'" style="width:100%">'+opts(c[0]==='loja'?W.M.lojaCol:W.M.col[c[0]])+'</select></div>').join('')+(W.M.vis.length?'<p class="note" style="grid-column:1/-1">Planilha em formato de visitas (v1, v2…): cada coluna de visita vira uma data da loja.</p>':'');
+    $('#cmTop',m).querySelectorAll('[data-cm]').forEach(x=>x.onchange=()=>{const f=x.dataset.cm,j=x.value===''?undefined:+x.value;if(f==='loja')W.M.lojaCol=j;if(j===undefined)delete W.M.col[f];else W.M.col[f]=j;if(f==='data')W.M.vis=[];calc(false);desenha();});
+    const sh=$('#cmSh',m);if(sh)sh.onchange=()=>{W.i=+sh.value;calc(true);desenha();};
+    const ms={};W.regs.forEach(r=>{const k=ctMes(r.data);(ms[k]||(ms[k]={n:0,l:new Set()})).n++;ms[k].l.add(ctNk(r.loja));});
+    const ks=Object.keys(ms).sort();
+    $('#cmMeses',m).innerHTML=ks.length?'<div class="note" style="margin:6px 0 4px"><b>Meses a importar</b></div>'+ks.map(k=>'<label style="display:block;margin:3px 0"><input type="checkbox" data-cmm="'+k+'"'+(W.sel.has(k)?' checked':'')+'> '+esc(ctMesNome(k))+' · '+ms[k].n+' registro(s) · '+ms[k].l.size+' loja(s)</label>').join('')+
+      '<div style="margin:10px 0 2px"><label style="margin-right:16px"><input type="radio" name="cmModo" value="subst" checked> Substituir os meses marcados</label><label><input type="radio" name="cmModo" value="soma"> Somar ao que já existe</label></div>':'';
+    $('#cmMeses',m).querySelectorAll('[data-cmm]').forEach(x=>x.onchange=()=>{if(x.checked)W.sel.add(x.dataset.cmm);else W.sel.delete(x.dataset.cmm);atual();});
+    atual();
+  }
+  function atual(){
+    const R=W.regs.filter(r=>W.sel.has(ctMes(r.data)));
+    $('#cmErr',m).textContent=W.regs.length?'':'Não encontrei linhas com Loja e Data. Confira as colunas acima.';
+    $('#cmPrev',m).innerHTML=R.length?'<div class="note" style="margin:10px 0 4px"><b>'+R.length+' registro(s)</b> em '+new Set(R.map(r=>ctNk(r.loja))).size+' loja(s). Pré-visualização:</div><div class="tbl-wrap"><table><thead><tr><th>Loja</th><th>LUC</th><th>Data</th><th>Horário</th><th>Status</th></tr></thead><tbody>'+R.slice(0,6).map(r=>'<tr><td>'+esc(r.loja)+'</td><td>'+esc(r.luc)+'</td><td>'+esc(fmtDia(r.data))+'</td><td>'+esc(ctHora(r))+'</td><td>'+esc(r.stp||'—')+'</td></tr>').join('')+'</tbody></table></div>':'';
+    $('#cmOk',m).disabled=!R.length;
+  }
+  calc(true);desenha();
+  $('#cmOk',m).onclick=()=>{const R=W.regs.filter(r=>W.sel.has(ctMes(r.data)));if(!R.length)return;
+    const modo=(m.querySelector('[name=cmModo]:checked')||{}).value||'subst',res=ctAplicar(R,[...W.sel],modo,f.name);
+    closeModal();render();toast('Importado: '+res.novos+' novo(s), '+res.atual+' atualizado(s) em '+res.lojas+' loja(s).','ok');};
+}
+function ctAplicar(regs,meses,modo,nome){
+  const C=ctDados(),set=new Set(meses);
+  if(modo==='subst')C.it=C.it.filter(i=>!set.has(ctMes(i.data)));
+  const key=i=>ctNk(i.loja)+'|'+i.data+'|'+(i.hora||''),ex=new Map(C.it.map(i=>[key(i),i]));let novos=0,atual=0;const lj=new Set();
+  regs.forEach(r=>{lj.add(ctNk(r.loja));
+    const o=ex.get(key(r));
+    if(o){if(r.luc)o.luc=r.luc;if(r.hora2)o.hora2=r.hora2;if(r.stp)o.stp=r.stp;if(r.obs)o.obs=r.obs;atual++;}
+    else{const x={id:mdId('ct'),loja:r.loja,data:r.data};['luc','hora','hora2','stp','obs'].forEach(k=>{if(r[k])x[k]=r[k];});C.it.push(x);ex.set(key(x),x);novos++;}
+    if(r.num){const gk=ctNk(r.loja)+'|'+ctNk(r.luc||'')+'|'+ctMes(r.data),G=C.g[gk]||(C.g[gk]={});if(!G.n)G.n=r.num;}});
+  C.imp={t:Date.now(),nome:String(nome||'').slice(0,80)};UI.ct.mes='';
+  logEv('info','Cartas de dedetização: relação importada de "'+C.imp.nome+'" ('+regs.length+' registro(s), '+lj.size+' loja(s)).');save();
+  return {novos:novos,atual:atual,lojas:lj.size};
+}
+/* ---- a carta individual (modelo oficial do Teresina Shopping) ---- */
+const ctDataExt=d=>{const a=d.split('-');return a[2]+' de '+CT_MESES[+a[1]-1].toLowerCase()+' de '+a[0];};
+const ctNum=(n,ano)=>{n=(n||'').trim();return n?(n.indexOf('/')>=0?n:n+'/'+ano):'____/'+ano;};
+const ctPrefixo=l=>/^(loja|quiosque|vaga|espa[cç]o)\b/i.test(l)?'':'Loja ';
+const CT_ORIENT=['Manter a unidade acessível no horário informado;','Permitir o acesso da equipe responsável pela execução do serviço;','Retirar ou proteger adequadamente produtos e materiais que possam ser afetados pelo procedimento;','Observar as orientações específicas fornecidas pela empresa responsável pela dedetização;','Comunicar previamente à Administração qualquer impedimento que impossibilite a realização do serviço na data programada.'];
+function ctCartaDados(g,num,em){
+  const ano=em.slice(0,4),mes=ctMesNome(g.mes);
+  return {topo:'Teresina, '+ctDataExt(em),num:'Nº '+ctNum(num,ano),dest:g.loja+(g.luc?' – '+g.luc:''),assunto:'Programação de Dedetização – Mês de '+mes,nome:ctPrefixo(g.loja)+g.loja,mes:mes,linhas:g.ativos.map(i=>[fmtDia(i.data)+' ('+ctDow(i.data)+')',ctHora(i)])};
+}
+function ctCartaHtml(g,num,em,doc){
+  const D=ctCartaDados(g,num,em);
+  return '<div class="ct-doc"><div class="ct-logo"><img'+(doc?' width="150"':'')+' src="'+esc(docLogo())+'" alt="Teresina Shopping"></div>'+(doc?'<table width="100%" style="border:none"><tr><td style="border:none">'+esc(D.topo)+'</td><td style="border:none;text-align:right">'+esc(D.num)+'</td></tr></table>':'<div class="ct-top"><span>'+esc(D.topo)+'</span><span>'+esc(D.num)+'</span></div>')+
+   '<p class="ct-a">A<br>'+esc(D.dest)+'</p><p class="ct-as"><b><i>Assunto: '+esc(D.assunto)+'</i></b></p>'+
+   '<p>Informamos que será realizada a <b>dedetização preventiva da '+esc(D.nome)+'</b>, conforme cronograma previamente estabelecido, em continuidade ao programa de controle integrado de pragas do Teresina Shopping.</p>'+
+   '<p>Para o mês de <b>'+esc(D.mes)+'</b>, estão programadas as seguintes datas e horários:</p>'+
+   '<table class="ct-t"><thead><tr><th>Data</th><th>Horário</th></tr></thead><tbody>'+D.linhas.map(l=>'<tr><td>'+esc(l[0])+'</td><td>'+esc(l[1])+'</td></tr>').join('')+'</tbody></table>'+
+   '<p>Solicitamos providenciar <b>o acesso à loja no dia e horário programado</b>, bem como a adoção prévia de medidas necessárias para viabilizar a execução do serviço, conforme <b>orientações abaixo:</b></p>'+
+   '<ul class="ct-ul">'+CT_ORIENT.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ul>'+
+   '<p>Informamos, ainda, que <b>permanecem sob responsabilidade de cada lojista as ações internas de controle de pragas em sua respectiva unidade</b>, conforme já comunicado pela Administração.</p>'+
+   '<p>Contamos com a colaboração de todos para o cumprimento da programação e para a adequada manutenção das condições de higiene e salubridade do Empreendimento.</p><p>Atenciosamente,</p><p>Gerência de Operações</p></div>';
+}
+function ctCartaTxt(g,num,em){
+  const D=ctCartaDados(g,num,em);
+  return [D.topo+'          '+D.num,'','A',D.dest,'','Assunto: '+D.assunto,'','Informamos que será realizada a dedetização preventiva da '+D.nome+', conforme cronograma previamente estabelecido, em continuidade ao programa de controle integrado de pragas do Teresina Shopping.','','Para o mês de '+D.mes+', estão programadas as seguintes datas e horários:','','Data | Horário'].concat(D.linhas.map(l=>l[0]+' | '+l[1])).concat(['','Solicitamos providenciar o acesso à loja no dia e horário programado, bem como a adoção prévia de medidas necessárias para viabilizar a execução do serviço, conforme orientações abaixo:',''],CT_ORIENT.map(o=>'  - '+o),['','Informamos, ainda, que permanecem sob responsabilidade de cada lojista as ações internas de controle de pragas em sua respectiva unidade, conforme já comunicado pela Administração.','','Contamos com a colaboração de todos para o cumprimento da programação e para a adequada manutenção das condições de higiene e salubridade do Empreendimento.','','Atenciosamente,','Gerência de Operações','']).join('\r\n');
+}
+function ctCarta(k){
+  const g=ctGrupos().find(x=>x.k===k);if(!g)return;
+  if(!g.ativos.length){toast('Esta loja não tem datas ativas (todas canceladas ou reagendadas).','bad');return;}
+  const G=g.G;
+  const m=openModal({title:'Carta — '+g.loja,wide:true,body:'<div class="eq-form"><div class="fld"><label for="ccN">Nº do comunicado</label><input class="inp" id="ccN" maxlength="20" placeholder="ex.: 012" value="'+esc(G.n||'')+'"></div><div class="fld"><label for="ccE">Data de emissão</label><input class="inp" id="ccE" type="date" value="'+esc(G.em||UI.hoje)+'"></div></div><div class="ct-sheet" id="ccDoc"></div>',
+    foot:'<button class="btn" data-close>Fechar</button><button class="btn" id="ccCp" type="button">Copiar texto</button><button class="btn" id="ccDl" type="button">Baixar (.doc)</button><button class="btn btn-p" id="ccPr" type="button">'+ic('down')+'Imprimir / Salvar em PDF</button>'});
+  const val=()=>{const n=$('#ccN',m).value.trim(),e=/^\d{4}-\d{2}-\d{2}$/.test($('#ccE',m).value)?$('#ccE',m).value:UI.hoje;return [n,e];};
+  const pinta=()=>{const v=val();$('#ccDoc',m).innerHTML=ctCartaHtml(g,v[0],v[1]);};
+  const marca=()=>{if(SB_PAPEL!=='admin')return;const v=val(),C=ctDados(),x=C.g[g.k]||(C.g[g.k]={});x.n=v[0];x.em=v[1];if(!x.gen){x.gen=Date.now();logEv('info','Carta de dedetização gerada: '+g.loja+' ('+ctMesNome(g.mes)+').');}save();renderCartas();};
+  $('#ccN',m).oninput=pinta;$('#ccE',m).onchange=pinta;pinta();
+  $('#ccPr',m).onclick=()=>{const v=val();marca();docImprimir('Carta dedetização '+g.loja,ctCartaHtml(g,v[0],v[1]),'dp-carta');};
+  $('#ccCp',m).onclick=async()=>{const v=val(),t=ctCartaTxt(g,v[0],v[1]);marca();try{await navigator.clipboard.writeText(t);toast('Texto da carta copiado.','ok');}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Texto da carta copiado.','ok');}catch(e2){toast('Não foi possível copiar. Use Baixar.','bad');}ta.remove();}};
+  $('#ccDl',m).onclick=()=>{const v=val();marca();entregarArquivo('carta-dedetizacao-'+ctNk(g.loja).slice(0,40)+'-'+g.mes+'.doc','<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Carta</title><style>@page{size:21cm 29.7cm;margin:2cm}body{font:12pt "Times New Roman",serif}p{text-align:justify;margin:0 0 10pt}table{border-collapse:collapse}td,th{border:1px solid #000;padding:3px 12px;text-align:left}.ct-logo{text-align:center}.ct-logo img{height:70px}ul{list-style:none;padding-left:14pt}</style></head><body>'+ctCartaHtml(g,v[0],v[1],1)+'</body></html>');};
+}
 /* ===== Eventos e Apoio Operacional ===== */
 const EV_CAT=[['campanha','Campanha sazonal'],['exposicao','Exposição'],['inauguracao','Inauguração'],['feriado','Feriado'],['horario','Horário estendido'],['outro','Outro']];
 const EV_EST=[['planejado','Planejado','b-neutral'],['andamento','Em andamento','b-warn'],['concluido','Concluído','b-ok']];
@@ -2653,7 +2790,7 @@ function init(){
   window.zerarPainel=async function(){
     if(!await askConfirm('Zerar o painel? Isso apaga os registros de limpeza (fotos e motivos), os itens cadastrados nos DMLs e o histórico de todos os dias. Os checklists de todos os dias voltam para Pendente. Um backup é criado antes e pode ser restaurado em Minha conta.','Zerar painel'))return;
     if(SB_PAPEL!=='admin'||!await sbAud('zerar_painel')){toast('Não foi possível criar o backup de segurança. Nada foi apagado.','bad');return;}
-    const _keep={equip:S.equip,almox:S.almox,dedet:S.dedet,resid:S.resid,event:S.event,audit:S.audit};S=seed();S.equip=_keep.equip||[];S.dedet=_keep.dedet||[];S.resid=_keep.resid||[];S.event=_keep.event||[];S.audit=_keep.audit||[];S.almox=_keep.almox||null;clearFotos();cuSet(null);UI.lgSel=null;UI.csub='oc';UI.ocf='todas';UI.hoje=hojeStr();UI.dia=UI.hoje;applyDay(UI.dia);UI.dml='todos';UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.filtro='todas';UI.stAmb='todos';UI.stEst='todos';UI.tipo='todos';UI.enc='todos';UI.qAmb='';UI.qEst='';
+    const _keep={equip:S.equip,almox:S.almox,dedet:S.dedet,resid:S.resid,cartas:S.cartas,event:S.event,audit:S.audit};S=seed();S.equip=_keep.equip||[];S.dedet=_keep.dedet||[];S.resid=_keep.resid||[];S.cartas=_keep.cartas||{};S.event=_keep.event||[];S.audit=_keep.audit||[];S.almox=_keep.almox||null;clearFotos();cuSet(null);UI.lgSel=null;UI.csub='oc';UI.ocf='todas';UI.hoje=hojeStr();UI.dia=UI.hoje;applyDay(UI.dia);UI.dml='todos';UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.filtro='todas';UI.stAmb='todos';UI.stEst='todos';UI.tipo='todos';UI.enc='todos';UI.qAmb='';UI.qEst='';
     $('#gFilter').value='todas';$('#selTipo').value='todos';$('#qAmb').value='';$('#qEst').value='';setSeg('segStatus','todos');setSeg('segEst','todos');
     save();render();toast('Painel zerado.','ok');
   };
