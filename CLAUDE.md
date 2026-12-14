@@ -16,3 +16,10 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - "Zerar Painel": só admin; exige backup bem-sucedido antes (senão não apaga).
 - Front: CSP restritiva, SRI nas bibliotecas (jsDelivr), escape de HTML, validação de imagens (data URL), anti-clickjacking.
 - Pendências: ver relatório da Fase 2 (subdomínio do shopping, SSO com o sistema deles, cabeçalhos HSTS no domínio próprio, repositório privado).
+
+## Atualização 14/12/2026
+- Sessão persistente: o token fica em localStorage (`pgsg_tk`) e é revalidado por `sg_retomar` ao abrir/recarregar. Validade no servidor: 30 dias no total e 14 dias sem uso. Só "Sair"/"Trocar de conta" (ou bloqueio pelo admin) encerra. Risco aceito: quem usa um computador compartilhado deve clicar em Sair.
+- Menu: cabeçalho só com "Serviços Gerais" + logo; rodapé só com "Trocar de conta" e "Sair". "Minha conta" fica no avatar do topo; "Zerar painel" foi para dentro de Minha conta (admin). Zerar preserva equipamentos e almoxarifado.
+- Almoxarifado: base de 14/12/2026 (RELATORIO.xlsx, 138 itens). `S.almox.aj` (entradas/requisições) é histórico permanente; ao importar, as entradas antigas ganham `ap:1` (já refletidas no relatório) e perdem o botão Desfazer.
+- Mapa: só pontos DML (quadrados) são exibidos; pontos "área de limpeza" antigos continuam nos dados, escondidos.
+- Equipamentos (`S.equip`): cadastro/edição/exclusão só pelo admin; os demais só consultam. TAG única.
