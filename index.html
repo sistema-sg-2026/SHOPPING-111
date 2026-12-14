@@ -2028,12 +2028,13 @@ function renderCartas(){
   const v=$('#v-cartas'),U=UI.ct;
   if(!v.dataset.ok){v.dataset.ok=1;
     v.innerHTML='<div class="stack"><div class="cards4" id="ctCards"></div><div class="card"><div class="eq-bar"><input class="inp grow" id="ctQ" type="search" placeholder="Buscar loja, LUC ou data (ex.: 03/12)..." aria-label="Buscar"><select class="sel" id="ctMes" aria-label="Mês"></select><select class="sel" id="ctSt" aria-label="Status"></select><label class="note">De <input class="inp" type="date" id="ctDe"></label><label class="note">Até <input class="inp" type="date" id="ctAte"></label></div>'+
-      '<div class="eq-bar" style="margin:12px 0"><span class="note" id="ctCnt"></span><span class="grow"></span><span class="note" id="ctImp"></span><button class="btn btn-p so-adm" id="ctImpBtn" type="button">'+ic('up')+'Importar Excel (.xlsx / .csv)</button><input type="file" id="ctFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden></div>'+
+      '<div class="eq-bar" style="margin:12px 0"><span class="note" id="ctCnt"></span><span class="grow"></span><span class="note" id="ctImp"></span><button class="btn so-adm" id="ctDelBtn" type="button" style="color:#b91c1c">'+ic('trash2')+'Apagar importação</button><button class="btn btn-p so-adm" id="ctImpBtn" type="button">'+ic('up')+'Importar Excel (.xlsx / .csv)</button><input type="file" id="ctFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden></div>'+
       '<div class="tbl-wrap"><table><thead><tr><th>Loja / LUC</th><th>Data(s) e horário(s)</th><th>Status</th><th class="n">Ação</th></tr></thead><tbody id="ctBody"></tbody></table></div></div></div>';
     $('#ctSt').innerHTML=mdOpt(CT_ST.map(s=>[s[0],s[1]]),'','Todos os status').replace('value=""','value="todos"');
     $('#ctQ').oninput=e=>{U.q=e.target.value;renderCartas();};
     [['#ctMes','mes'],['#ctSt','st'],['#ctDe','de'],['#ctAte','ate']].forEach(x=>$(x[0]).onchange=e=>{U[x[1]]=e.target.value;renderCartas();});
     $('#ctImpBtn').onclick=()=>{if(SB_PAPEL==='admin')$('#ctFile').click();};
+    $('#ctDelBtn').onclick=ctApagar;
     $('#ctFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)ctImportar(f);};
     v.addEventListener('click',e=>{const b=e.target.closest('[data-ctc]');if(b)ctCarta(b.dataset.ctc);});
     v.addEventListener('change',e=>{const s=e.target.closest('[data-ctst]');if(!s||SB_PAPEL!=='admin')return;const C=ctDados(),k=s.dataset.ctst,G=C.g[k]||(C.g[k]={});if(s.value)G.st=s.value;else delete G.st;save();renderCartas();});
@@ -2051,6 +2052,16 @@ function renderCartas(){
     return '<tr><td><b>'+esc(g.loja)+'</b>'+(g.luc?'<div class="note">LUC '+esc(g.luc)+'</div>':'')+'</td><td>'+g.it.map(i=>{const x=i.stp==='cancelada'||i.stp==='reagendada';return '<div class="ct-dl'+(x?' ct-x':'')+'">'+esc(ctDowC(i.data))+' '+esc(fmtDia(i.data))+' · '+esc(ctHora(i))+(x?' <span class="note">('+(i.stp==='cancelada'?'cancelada':'reagendada')+')</span>':'')+'</div>';}).join('')+'</td>'+
       '<td><span class="badge '+s[2]+'">'+esc(s[1])+'</span>'+(adm?'<div><select class="sel ct-sel" data-ctst="'+esc(g.k)+'" aria-label="Alterar status"><option value="">Status automático</option><option value="real"'+(g.G.st==='real'?' selected':'')+'>Marcar realizado</option><option value="nao"'+(g.G.st==='nao'?' selected':'')+'>Marcar não realizado</option></select></div>':'')+'</td>'+
       '<td class="n"><button class="btn btn-sm btn-p" data-ctc="'+esc(g.k)+'">'+(g.G.gen?'Ver Carta':'Gerar Carta')+'</button></td></tr>';}).join(''):'<tr><td colspan="4" class="note" style="text-align:center;padding:22px">'+(G.length?'Nenhuma loja com esses filtros.':'Nenhuma dedetização importada ainda.'+(adm?' Use <b>Importar Excel</b> para carregar a planilha da programação.':' O administrador precisa importar a planilha.'))+'</td></tr>';
+}
+function ctApagar(){
+  if(SB_PAPEL!=='admin')return;const C=ctDados();
+  if(!C.it.length){toast('Não há nada importado para apagar.','bad');return;}
+  const ms=[...new Set(C.it.map(i=>ctMes(i.data)))].sort(),mes=UI.ct.mes!=='todos'&&ms.indexOf(UI.ct.mes)>=0?UI.ct.mes:'';
+  const m=openModal({title:'Apagar importação',body:'<p>Escolha o que apagar. As cartas já geradas e os status marcados dessas lojas também serão apagados.</p>'+(mes?'<label style="display:block;margin:8px 0"><input type="radio" name="cdW" value="mes" checked> Só '+esc(ctMesNome(mes))+' ('+C.it.filter(i=>ctMes(i.data)===mes).length+' registros)</label>':'')+'<label style="display:block;margin:8px 0"><input type="radio" name="cdW" value="tudo"'+(mes?'':' checked')+'> Toda a relação importada ('+C.it.length+' registros)</label><p class="note">Depois é só importar a planilha de novo.</p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="cdOk" type="button" style="background:#b91c1c">Apagar</button>'});
+  $('#cdOk',m).onclick=()=>{const w=(m.querySelector('[name=cdW]:checked')||{}).value;
+    if(w==='mes'){C.it=C.it.filter(i=>ctMes(i.data)!==mes);Object.keys(C.g).forEach(k=>{if(k.slice(-7)===mes)delete C.g[k];});}
+    else{C.it=[];C.g={};delete C.imp;}
+    UI.ct.mes='';logEv('info','Cartas de dedetização: importação apagada ('+(w==='mes'?ctMesNome(mes):'toda a relação')+').');save();closeModal();render();toast('Importação apagada.','ok');};
 }
 /* ---- importação com pré-visualização e mapeamento de colunas ---- */
 async function ctImportar(f){
