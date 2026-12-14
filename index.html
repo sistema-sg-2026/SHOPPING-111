@@ -127,6 +127,7 @@ body{background:#f3f6fc}
 .au-ap{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#fbfdff}
 .ct-sheet{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:22px 28px;max-height:56vh;overflow:auto;margin-top:12px}.ct-doc{font:13.5px/1.55 "Times New Roman",Times,serif;color:#111;text-align:justify}.ct-doc p{margin:0 0 10px}.ct-logo{text-align:center;margin-bottom:10px}.ct-logo img{height:72px;width:auto}.ct-top{display:flex;justify-content:space-between;margin-bottom:16px}.ct-as{margin-top:14px!important}.ct-t{border-collapse:collapse;margin:4px 0 14px 0;width:auto;min-width:75%}.ct-t th,.ct-t td{padding-right:60px}.ct-t th{text-align:left;padding:2px 26px 4px 0;border-bottom:1px solid #111}.ct-t td{padding:2px 26px 2px 0}.ct-ul{list-style:none;padding:0;margin:0 0 10px 18px}.ct-ul li{margin:2px 0}.ct-ul li:before{content:"\2714\00a0";font-weight:700}.ct-dl{white-space:nowrap;font-size:13px}.ct-x{text-decoration:line-through;color:#94a3b8}.ct-sel{margin-top:5px;font-size:12px;padding:3px 6px;max-width:170px}@media print{#docPrint.dp-carta{padding:16mm 20mm;box-sizing:border-box}}#docPrint.dp-carta{font-family:"Times New Roman",Times,serif}#docPrint.dp-carta .ct-doc{font-size:12pt;line-height:1.5}
 .ct-dia{border:1px solid #e2e8f0;border-radius:10px;margin:8px 0;padding:0 12px}.ct-dia>summary{cursor:pointer;padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ct-dia[open]>summary{border-bottom:1px solid #e2e8f0;margin-bottom:6px}
+.bi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}@media(max-width:560px){.bi-grid{grid-template-columns:1fr}}.bi-card .sec-title{margin-bottom:8px}.bi-tp{max-width:150px;font-size:12px;padding:4px 8px}.bi-cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:10px}.bi-fs{border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px}.bi-fs legend{padding:0 6px}.bi-ck{display:block;font-size:13px;margin:4px 0}.bi-pg{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}.bi-pc{break-inside:avoid}.bi-pt{font-weight:700;color:#0a3d91;font-size:12px;margin-bottom:4px}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -511,6 +512,7 @@ td.n,th.n{text-align:right}
   </div>
   <nav class="nav" id="nav">
     <button data-view="geral" aria-current="page"><svg class="ic" data-i="dash"></svg>Visão Geral</button>
+    <button data-view="bi"><svg class="ic" data-i="bars"></svg>BI / Dashboard</button>
     <button data-view="limpeza"><svg class="ic" data-i="clip"></svg>Checklist de Limpeza<span class="cnt zero" id="navCntL">0</span></button>
     <button data-view="estoque"><svg class="ic" data-i="box"></svg>Estoque e DMLs<span class="cnt zero" id="navCntE">0</span></button>
     <button data-view="almox"><svg class="ic" data-i="list"></svg>Almoxarifado<span class="cnt zero" id="navCntA">0</span></button>
@@ -580,6 +582,7 @@ td.n,th.n{text-align:right}
 
     <section class="view" id="v-dedet" aria-label="Dedetização e preventivas"></section>
 
+    <section class="view" id="v-bi" aria-label="BI / Dashboard"></section>
     <section class="view" id="v-cartas" aria-label="Cartas de dedetização"></section>
     <section class="view" id="v-event" aria-label="Eventos e apoio operacional"></section>
 
@@ -708,7 +711,7 @@ trash2:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-
 star:'<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
 scheck:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M8 11l2 2 4-4"/>',
 cal2:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
-mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+bars:'<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-8"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
 cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
 pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
 menu:'<path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/>',
@@ -1053,7 +1056,7 @@ async function abrirConta(){
 
 /* ===== Visual de aplicativo no celular: barra de abas e saudação ===== */
 function montaApp(){
-  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',dedet:'Preventivas',cartas:'Cartas',event:'Eventos',audit:'Vistorias',proc:'Planta',coment:'Ocorrências'},CNT={limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
+  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',dedet:'Preventivas',cartas:'Cartas',bi:'BI',event:'Eventos',audit:'Vistorias',proc:'Planta',coment:'Ocorrências'},CNT={limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
   $$('#nav button').forEach(b=>{if(getComputedStyle(b).display==='none')return;const v=b.dataset.view,t=document.createElement('button');t.type='button';t.dataset.v=v;t.setAttribute('aria-label',b.textContent.replace(/\d+$/,'').trim());t.innerHTML=b.querySelector('svg').outerHTML+'<span>'+ROT[v]+'</span><i class="tbn"></i>';t.onclick=()=>setView(v);tb.appendChild(t);});
   const cnt=()=>$$('#tabbar button').forEach(t=>{const c=CNT[t.dataset.v],n=c?(+($('#'+c).textContent)||0):0,i=t.querySelector('.tbn');i.textContent=n>99?'99+':n;i.style.display=n?'block':'none';});
   cnt();new MutationObserver(cnt).observe($('#nav'),{childList:true,characterData:true,subtree:true});
@@ -1064,7 +1067,7 @@ function montaApp(){
 }
 
 /* ===== KPIs do topo, navegação e filtro global ===== */
-const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],cartas:['Cartas de Dedetização','Relação importada do Excel e carta individual por lojista'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
+const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],bi:['BI / Dashboard','Indicadores e gráficos configuráveis, com exportação em PDF e Excel'],cartas:['Cartas de Dedetização','Relação importada do Excel e carta individual por lojista'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
 function counts(){
   const A=ambs(),I=itens();
   return {tot:A.length,limpo:A.filter(a=>a.status==='limpo').length,nao:A.filter(a=>a.status==='nao').length,pend:A.filter(a=>a.status==='pendente').length,
@@ -1102,9 +1105,9 @@ function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').class
 function setFiltro(id){UI.filtro=id;UI.unid=null;UI.sel=null;UI.draft=null;UI.dirty=false;if(id!=='todas')UI.etapa=2;$('#gFilter').value=id;save();render();}
 function render(){
   /* aba Processos e Planta: só fluxo + mapa, sem o banner de indicadores */
-  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='cartas'||UI.view==='event'||UI.view==='audit'||UI.view==='estoque')?'none':'';
+  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='cartas'||UI.view==='bi'||UI.view==='event'||UI.view==='audit'||UI.view==='estoque')?'none':'';
   renderKpis();
-  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,cartas:renderCartas,event:renderEvent,audit:renderAudit})[UI.view]();
+  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,cartas:renderCartas,bi:renderBI,event:renderEvent,audit:renderAudit})[UI.view]();
 }
 
 /* ===== Módulo 1: Checklist de limpeza ===== */
@@ -2342,6 +2345,177 @@ function auPdf(){const F=auFiltradas();if(!F.length)return mdVazio();const R=auR
 function auXls(){const F=auFiltradas();if(!F.length)return mdVazio();const R=auResumo(F);
   docXls('vistorias-'+UI.hoje,docCab('RELATÓRIO DE VISTORIA','Emitido em '+new Date().toLocaleDateString('pt-BR')+' · Apontamentos: '+R.n+' · Abertos: '+R.ab+' · Atrasados: '+R.atr+' · Resolvidos: '+R.res).concat([auCab]).concat(F.map(auLinha)),[18,26,24,20,50,12,12,20,20,12,34]);}
 
+/* ===== BI / Dashboard: KPIs e gráficos configuráveis (SVG próprio, sem biblioteca externa) ===== */
+const BI_MOD=[['alx','Almoxarifado'],['est','Estoque e DMLs'],['dd','Dedetização'],['eq','Equipamentos'],['ck','Checklist e Ocorrências']];
+const BI_TP=[['bar','Barras'],['line','Linhas'],['pie','Pizza / Rosca']];
+const BI_COR=['#2563eb','#16a34a','#f59e0b','#dc2626','#7c3aed','#0891b2','#db2777','#64748b'];
+const BI_PADRAO=()=>({on:{},tp:{},de:'',ate:'',enc:'todos',uni:'todas',cfg:0});
+let BI_P=null;
+const biKey=()=>'pgsg_bi_'+((typeof SB_US!=='undefined'&&SB_US)||'');
+function biPref(){if(BI_P)return BI_P;let p=null;try{p=JSON.parse(localStorage.getItem(biKey())||'null');}catch(e){}const d=BI_PADRAO();BI_P=p&&typeof p==='object'?Object.assign(d,p):d;if(!BI_P.on||typeof BI_P.on!=='object')BI_P.on={};if(!BI_P.tp||typeof BI_P.tp!=='object')BI_P.tp={};return BI_P;}
+const biSalva=()=>{try{localStorage.setItem(biKey(),JSON.stringify(BI_P));}catch(e){}};
+const biDia=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());};
+const biPct=(a,b)=>b>0?Math.round(a*1000/b)/10:0;
+const biNum=(v,m)=>m?(v>=1000?(Math.round(v/100)/10).toLocaleString('pt-BR')+' mil':Math.round(v).toLocaleString('pt-BR')):(Math.round(v*10)/10).toLocaleString('pt-BR');
+const biCut=(s,n)=>{s=String(s);return s.length>n?s.slice(0,n-1)+'…':s;};
+/* ---- dados: tudo calculado a partir do estado do sistema ---- */
+function biDados(){
+  const P=biPref(),inP=d=>(!P.de||d>=P.de)&&(!P.ate||d<=P.ate),D={};
+  /* almoxarifado (posição mais recente; o período não se aplica) */
+  const A=S.almox,AI=A?A.itens:[];
+  D.alx={ok:!!A,data:A?A.data:'',n:AI.length,val:AI.reduce((s,i)=>s+(+i.vt||0),0),min:AI.filter(i=>alxSit(i)==='min').length,exc:AI.filter(i=>alxSit(i)==='exc').length};
+  D.alx.norm=D.alx.n-D.alx.min-D.alx.exc;
+  const sg={};AI.forEach(i=>{const k=SEG_LB[i.seg]||i.seg||'Outros';(sg[k]||(sg[k]={v:0,n:0}));sg[k].v+=+i.vt||0;sg[k].n++;});
+  D.alx.seg=Object.keys(sg).map(k=>({l:k,v:sg[k].v,n:sg[k].n})).sort((a,b)=>b.v-a.v);
+  /* estoque dos DMLs (situação atual) */
+  const I=S.itens||[],ix={falta:0,baixo:0,ok:0};I.forEach(i=>ix[itSt(i)]++);
+  const sId=I.reduce((s,i)=>s+(+i.ideal||0),0),sAt=I.reduce((s,i)=>s+Math.min(+i.atual||0,+i.ideal||0),0);
+  D.est={n:I.length,falta:ix.falta,baixo:ix.baixo,ok:ix.ok,cob:biPct(sAt,sId),dml:(S.dmls||[]).map(d=>{const L=I.filter(i=>i.dmlId===d.id);return {n:d.nome,falta:L.filter(i=>itSt(i)==='falta').length,baixo:L.filter(i=>itSt(i)==='baixo').length,ok:L.filter(i=>itSt(i)==='ok').length};})};
+  const md={};(S.mov||[]).forEach(m=>{const d=biDia(m.t);if(!inP(d))return;(md[d]||(md[d]={e:0,s:0}));if(m.d>0)md[d].e+=m.d;else md[d].s+=-m.d;});
+  D.mov=Object.keys(md).sort().map(d=>({d:d,e:md[d].e,s:md[d].s}));
+  /* dedetização (cartas): visitas no período */
+  const C=ctDados(),dl=[],lj=new Set(),gens=new Set(),cnt={ok:0,atr:0,prog:0,canc:0};const pd={};
+  C.it.forEach(i=>{if(!inP(i.data))return;const gk=ctNk(i.loja)+'|'+ctNk(i.luc||'')+'|'+ctMes(i.data),G=C.g[gk],s=ctSitItem(i,G);dl.push(i);lj.add(ctNk(i.loja));if(G&&G.gen)gens.add(gk);
+    cnt[s==='reag'?'canc':s]++;(pd[i.data]||(pd[i.data]={ok:0,atr:0,prog:0}));if(pd[i.data][s]!==undefined)pd[i.data][s]++;});
+  D.dd={visitas:dl.length,lojas:lj.size,ok:cnt.ok,atr:cnt.atr,prog:cnt.prog,canc:cnt.canc,cartas:gens.size,dia:Object.keys(pd).sort().map(d=>Object.assign({d:d},pd[d]))};
+  D.dd.pctOk=biPct(D.dd.ok,D.dd.ok+D.dd.atr+D.dd.prog);
+  /* equipamentos */
+  const E=eqLista(),ec={};EQ_EST.forEach(e=>ec[e[0]]=0);E.forEach(e=>{if(ec[e.est]!==undefined)ec[e.est]++;});
+  const ef={};E.forEach(e=>{const k=(e.func||'').trim()||'Sem função informada';ef[k]=(ef[k]||0)+1;});
+  let efl=Object.keys(ef).map(k=>({l:k,v:ef[k]})).sort((a,b)=>b.v-a.v);if(efl.length>8){const r=efl.slice(7).reduce((s,x)=>s+x.v,0);efl=efl.slice(0,7).concat([{l:'Outras',v:r}]);}
+  D.eq={n:E.length,est:ec,bom:ec.otimo+ec.bom,man:ec.manut,ina:ec.inativo,reg:ec.regular,func:efl};
+  /* checklist (com filtros de encarregado e setor) e ocorrências */
+  const ids=new Set(S.ambientes.filter(a=>(P.uni==='todas'||a.unidadeId===P.uni)&&(P.enc==='todos'||(a.enc||[]).indexOf(P.enc)>=0)).map(a=>a.id));
+  const ck={limpo:0,nao:0,pend:0},cd=[];
+  Object.keys(S.dias||{}).sort().forEach(d=>{if(!inP(d))return;const rec=S.dias[d]||{},c={d:d,limpo:0,nao:0,pend:0};Object.keys(rec).forEach(id=>{if(!ids.has(id))return;const st=rec[id].status;if(st==='limpo')c.limpo++;else if(st==='nao')c.nao++;else c.pend++;});ck.limpo+=c.limpo;ck.nao+=c.nao;ck.pend+=c.pend;cd.push(c);});
+  const hj=S.dias[UI.hoje]||{},amb=S.ambientes.filter(a=>ids.has(a.id)),pendHoje=amb.filter(a=>!hj[a.id]||hj[a.id].status==='pendente').length;
+  D.ck={tot:amb.length,limpo:ck.limpo,nao:ck.nao,pend:ck.pend,reg:ck.limpo+ck.nao+ck.pend,pendHoje:pendHoje,dia:cd};
+  const OV=ocVivas(),od={};let reg=0,res=0;OV.forEach(o=>{const d=biDia(o.t);if(!inP(d))return;reg++;if(o.res)res++;(od[d]||(od[d]={n:0,r:0}));od[d].n++;if(o.res)od[d].r++;});
+  const pr={};OV.filter(o=>inP(biDia(o.t))).forEach(o=>{const k=o.prio||'—';pr[k]=(pr[k]||0)+1;});
+  D.oc={abertas:OV.filter(o=>!o.res).length,reg:reg,res:res,dia:Object.keys(od).sort().map(d=>({d:d,n:od[d].n,r:od[d].r})),prio:Object.keys(pr).map(k=>({l:k,v:pr[k]}))};
+  return D;
+}
+function P_ENC(){const P=biPref();return P.enc==='todos'?'Todos os encarregados':((ENC_DEF.find(e=>e.id===P.enc)||{}).nome||P.enc);}
+const biFmtD=d=>d.slice(8)+'/'+d.slice(5,7);
+/* ---- definição dos blocos (KPIs e gráficos) ---- */
+const BI_KPIS=[
+  {id:'k_alx_n',mod:'alx',t:'Materiais cadastrados',ic:'box',tone:'blue',v:D=>D.alx.ok?nfm(D.alx.n):'—',d:D=>D.alx.ok?'Posição de '+fmtDia(D.alx.data):'Almoxarifado ainda não importado'},
+  {id:'k_alx_v',mod:'alx',t:'Valor total em estoque',ic:'list',tone:'green',v:D=>D.alx.ok?brl(D.alx.val):'—',d:D=>'Soma da posição importada'},
+  {id:'k_alx_min',mod:'alx',t:'Itens em estoque mínimo',ic:'alert',tone:'red',v:D=>D.alx.ok?D.alx.min:'—',d:D=>'Marcados pelo sistema de origem'},
+  {id:'k_alx_exc',mod:'alx',t:'Itens em estoque excessivo',ic:'clock',tone:'amber',v:D=>D.alx.ok?D.alx.exc:'—',d:D=>'Acima do máximo cadastrado'},
+  {id:'k_est_n',mod:'est',t:'Itens nos DMLs',ic:'box',tone:'blue',v:D=>D.est.n,d:D=>'Em '+(S.dmls||[]).length+' DML(s)'},
+  {id:'k_est_crit',mod:'est',t:'Itens em falta / críticos',ic:'alert',tone:'red',v:D=>D.est.falta+D.est.baixo,d:D=>D.est.falta+' em falta · '+D.est.baixo+' em nível baixo'},
+  {id:'k_est_cob',mod:'est',t:'Cobertura geral do estoque',ic:'shield',tone:'green',v:D=>D.est.cob+'%',d:D=>'Quantidade atual ÷ ideal (cada item limitado ao ideal)'},
+  {id:'k_dd_lojas',mod:'dd',t:'Lojas programadas',ic:'cal2',tone:'blue',v:D=>D.dd.lojas,d:D=>D.dd.visitas+' visita(s) no período'},
+  {id:'k_dd_ok',mod:'dd',t:'Dedetizações realizadas',ic:'check',tone:'green',v:D=>D.dd.ok,d:D=>D.dd.pctOk+'% do que já venceu ou foi feito'},
+  {id:'k_dd_nao',mod:'dd',t:'Não realizadas (passaram do prazo)',ic:'alert',tone:'red',v:D=>D.dd.atr,d:D=>D.dd.prog+' ainda programada(s)'},
+  {id:'k_dd_cart',mod:'dd',t:'Cartas geradas',ic:'mail',tone:'blue',v:D=>D.dd.cartas,d:D=>'Lojas/mês com carta emitida (o envio não é registrado)'},
+  {id:'k_eq_n',mod:'eq',t:'Equipamentos',ic:'wrench',tone:'blue',v:D=>D.eq.n,d:D=>'Cadastrados no sistema'},
+  {id:'k_eq_bom',mod:'eq',t:'Em bom estado',ic:'check',tone:'green',v:D=>D.eq.bom,d:D=>'Ótimo ou bom · '+D.eq.reg+' regular(es)'},
+  {id:'k_eq_man',mod:'eq',t:'Em manutenção / inativos',ic:'alert',tone:'red',v:D=>D.eq.man+D.eq.ina,d:D=>D.eq.man+' em manutenção · '+D.eq.ina+' inativo(s)'},
+  {id:'k_ck_ord',mod:'ck',t:'Checklists em ordem',ic:'shield',tone:'green',v:D=>biPct(D.ck.limpo,D.ck.reg)+'%',d:D=>D.ck.limpo+' de '+D.ck.reg+' registros no período'},
+  {id:'k_ck_pend',mod:'ck',t:'Áreas pendentes hoje',ic:'clock',tone:'amber',v:D=>D.ck.pendHoje,d:D=>'De '+D.ck.tot+' área(s) · '+D.ck.nao+' "não limpo" no período'},
+  {id:'k_oc_ab',mod:'ck',t:'Ocorrências abertas',ic:'alert',tone:'red',v:D=>D.oc.abertas,d:D=>D.oc.reg+' registrada(s) no período · '+D.oc.res+' resolvida(s)'}
+];
+const BI_CHARTS=[
+  {id:'c_alx_seg',mod:'alx',t:'Almoxarifado: valor por segmento',tipos:['bar','pie'],def:'bar',money:1,g:D=>({cats:D.alx.seg.map(x=>x.l),series:[{n:'Valor (R$)',v:D.alx.seg.map(x=>x.v)}]})},
+  {id:'c_alx_sit',mod:'alx',t:'Almoxarifado: itens por situação',tipos:['pie','bar'],def:'pie',g:D=>({cor:['#16a34a', '#dc2626', '#f59e0b'],cats:['Normal','Estoque mínimo','Estoque excessivo'],series:[{n:'Itens',v:[D.alx.norm,D.alx.min,D.alx.exc]}]})},
+  {id:'c_est_dml',mod:'est',t:'Estoque por DML: situação dos itens',tipos:['bar','line','pie'],def:'bar',g:D=>({cor:['#dc2626', '#f59e0b', '#16a34a'],cats:D.est.dml.map(x=>x.n),series:[{n:'Em falta',v:D.est.dml.map(x=>x.falta)},{n:'Nível baixo',v:D.est.dml.map(x=>x.baixo)},{n:'OK',v:D.est.dml.map(x=>x.ok)}],pie:[{l:'Em falta',v:D.est.falta},{l:'Nível baixo',v:D.est.baixo},{l:'OK',v:D.est.ok}]})},
+  {id:'c_mov_dia',mod:'est',t:'Movimentação de estoque por dia',tipos:['line','bar'],def:'line',g:D=>({cor:['#16a34a', '#dc2626'],cats:D.mov.map(x=>biFmtD(x.d)),series:[{n:'Entradas',v:D.mov.map(x=>x.e)},{n:'Saídas',v:D.mov.map(x=>x.s)}]})},
+  {id:'c_dd_sit',mod:'dd',t:'Dedetizações por situação',tipos:['pie','bar'],def:'pie',g:D=>({cor:['#16a34a', '#dc2626', '#2563eb', '#94a3b8'],cats:['Realizadas','Passaram do prazo','Programadas','Canceladas / reagendadas'],series:[{n:'Visitas',v:[D.dd.ok,D.dd.atr,D.dd.prog,D.dd.canc]}]})},
+  {id:'c_dd_dia',mod:'dd',t:'Dedetizações por dia',tipos:['line','bar'],def:'line',g:D=>({cor:['#16a34a', '#dc2626', '#2563eb'],cats:D.dd.dia.map(x=>biFmtD(x.d)),series:[{n:'Realizadas',v:D.dd.dia.map(x=>x.ok)},{n:'Passaram do prazo',v:D.dd.dia.map(x=>x.atr)},{n:'Programadas',v:D.dd.dia.map(x=>x.prog)}]})},
+  {id:'c_eq_est',mod:'eq',t:'Equipamentos por estado',tipos:['pie','bar'],def:'pie',g:D=>({cor:['#16a34a', '#84cc16', '#f59e0b', '#dc2626', '#94a3b8'],cats:EQ_EST.map(e=>e[1]),series:[{n:'Equipamentos',v:EQ_EST.map(e=>D.eq.est[e[0]]||0)}]})},
+  {id:'c_eq_func',mod:'eq',t:'Equipamentos por função',tipos:['bar','pie'],def:'bar',g:D=>({cats:D.eq.func.map(x=>x.l),series:[{n:'Equipamentos',v:D.eq.func.map(x=>x.v)}]})},
+  {id:'c_ck_dia',mod:'ck',t:'Checklists por dia',tipos:['line','bar'],def:'line',g:D=>({cor:['#16a34a', '#dc2626', '#f59e0b'],cats:D.ck.dia.map(x=>biFmtD(x.d)),series:[{n:'Limpos',v:D.ck.dia.map(x=>x.limpo)},{n:'Não limpos',v:D.ck.dia.map(x=>x.nao)},{n:'Pendentes',v:D.ck.dia.map(x=>x.pend)}]})},
+  {id:'c_ck_st',mod:'ck',t:'Checklists: distribuição no período',tipos:['pie','bar'],def:'pie',g:D=>({cor:['#16a34a', '#dc2626', '#f59e0b'],cats:['Limpos','Não limpos','Pendentes'],series:[{n:'Registros',v:[D.ck.limpo,D.ck.nao,D.ck.pend]}]})},
+  {id:'c_oc_dia',mod:'ck',t:'Ocorrências por dia',tipos:['line','bar'],def:'line',g:D=>({cor:['#2563eb', '#16a34a'],cats:D.oc.dia.map(x=>biFmtD(x.d)),series:[{n:'Registradas',v:D.oc.dia.map(x=>x.n)},{n:'Resolvidas',v:D.oc.dia.map(x=>x.r)}]})},
+  {id:'c_oc_st',mod:'ck',t:'Ocorrências: abertas x resolvidas',tipos:['pie','bar'],def:'pie',g:D=>({cor:['#dc2626', '#16a34a'],cats:['Abertas','Resolvidas'],series:[{n:'Ocorrências',v:[D.oc.reg-D.oc.res,D.oc.res]}]})}
+];
+const biOn=id=>biPref().on[id]!==false;
+const biTipo=c=>{const t=biPref().tp[c.id];return c.tipos.indexOf(t)>=0?t:c.def;};
+/* ---- gráficos em SVG ---- */
+function biEscala(max){if(max>0&&max<=20)return Math.ceil(max/4)*4;const m=max>0?max:1,p=Math.pow(10,Math.floor(Math.log10(m))),f=m/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p;}
+const biTot=d=>d.series.reduce((s,x)=>s+x.v.reduce((a,b)=>a+b,0),0);
+function biLeg(items,cor){const C=cor||BI_COR;return '<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin-top:6px">'+items.map((x,i)=>'<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:2px;background:'+C[i%C.length]+';display:inline-block"></i>'+esc(x.l)+(x.v!==undefined?' <b>'+esc(x.v)+'</b>':'')+'</span>').join('')+'</div>';}
+function biBarra(d,mo){
+  const W=640,H=280,L=54,R=12,T=16,n=d.cats.length,B=n>5?80:44,pw=W-L-R,ph=H-T-B,mx=biEscala(Math.max.apply(null,[0].concat(d.series.reduce((a,s)=>a.concat(s.v),[])))),gw=pw/n,bw=Math.min(46,gw*.8/d.series.length);let g='';
+  for(let k=0;k<=4;k++){const y=T+ph-ph*k/4;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e2e8f0"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#64748b">'+biNum(mx*k/4,mo)+'</text>';}
+  d.cats.forEach((c,i)=>{const cx=L+gw*i+gw/2;d.series.forEach((s,j)=>{const v=s.v[i]||0,h=ph*v/mx,x=cx-bw*d.series.length/2+bw*j;g+='<rect x="'+x.toFixed(1)+'" y="'+(T+ph-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2" fill="'+(d.series.length===1&&d.cor?d.cor[i%d.cor.length]:(d.series.length>1&&d.cor?d.cor[j%d.cor.length]:BI_COR[j%BI_COR.length]))+'"><title>'+esc(c+' · '+s.n+': '+(mo?brl(v):nfm(v)))+'</title></rect>';if(n<=12&&d.series.length<=2&&v>0)g+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(T+ph-h-4).toFixed(1)+'" text-anchor="middle" font-size="10" fill="#334155">'+biNum(v,mo)+'</text>';});
+    const lb=biCut(c,n>5?16:14);g+=n>5?'<text transform="translate('+cx.toFixed(1)+','+(T+ph+12)+') rotate(-35)" text-anchor="end" font-size="11" fill="#334155">'+esc(lb)+'</text>':'<text x="'+cx.toFixed(1)+'" y="'+(T+ph+16)+'" text-anchor="middle" font-size="11" fill="#334155">'+esc(lb)+'</text>';});
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" style="width:100%;height:auto;display:block">'+g+'</svg>'+(d.series.length>1?biLeg(d.series.map(s=>({l:s.n})),d.cor):'');
+}
+function biLinha(d,mo){
+  const W=640,H=270,L=54,R=14,T=16,B=40,n=d.cats.length,pw=W-L-R,ph=H-T-B,mx=biEscala(Math.max.apply(null,[0].concat(d.series.reduce((a,s)=>a.concat(s.v),[])))),xs=i=>n===1?L+pw/2:L+pw*i/(n-1);let g='';
+  for(let k=0;k<=4;k++){const y=T+ph-ph*k/4;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e2e8f0"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#64748b">'+biNum(mx*k/4,mo)+'</text>';}
+  const st=Math.max(1,Math.ceil(n/9));d.cats.forEach((c,i)=>{if(i%st===0||(i===n-1&&(n-1)%st>=st/2))g+='<text x="'+xs(i).toFixed(1)+'" y="'+(T+ph+16)+'" text-anchor="middle" font-size="11" fill="#334155">'+esc(biCut(c,10))+'</text>';});
+  d.series.forEach((s,j)=>{const col=(d.cor||BI_COR)[j%(d.cor||BI_COR).length],pts=s.v.map((v,i)=>xs(i).toFixed(1)+','+(T+ph-ph*(v||0)/mx).toFixed(1));g+='<polyline fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round" points="'+pts.join(' ')+'"/>';s.v.forEach((v,i)=>{g+='<circle cx="'+xs(i).toFixed(1)+'" cy="'+(T+ph-ph*(v||0)/mx).toFixed(1)+'" r="3.2" fill="'+col+'"><title>'+esc(d.cats[i]+' · '+s.n+': '+(mo?brl(v):nfm(v)))+'</title></circle>';});});
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" style="width:100%;height:auto;display:block">'+g+'</svg>'+(d.series.length>1?biLeg(d.series.map(s=>({l:s.n})),d.cor):'');
+}
+function biPizza(d,mo){
+  const CO=d.cor||BI_COR,it=(d.pie||d.cats.map((c,i)=>({l:c,v:d.series[0].v[i]||0}))).map((x,i)=>Object.assign({k:i},x)).filter(x=>x.v>0),tot=it.reduce((s,x)=>s+x.v,0),cx=110,cy=110,r=100,ri=56;let a0=-Math.PI/2,g='';
+  const pt=(a,rr)=>(cx+rr*Math.cos(a)).toFixed(2)+' '+(cy+rr*Math.sin(a)).toFixed(2);
+  if(it.length===1)g='<circle cx="'+cx+'" cy="'+cy+'" r="'+((r+ri)/2)+'" fill="none" stroke="'+CO[it[0].k%CO.length]+'" stroke-width="'+(r-ri)+'"><title>'+esc(it[0].l+': 100%')+'</title></circle>';
+  else it.forEach((x,i)=>{const a1=a0+x.v/tot*2*Math.PI,big=a1-a0>Math.PI?1:0;g+='<path d="M'+pt(a0,r)+' A'+r+' '+r+' 0 '+big+' 1 '+pt(a1,r)+' L'+pt(a1,ri)+' A'+ri+' '+ri+' 0 '+big+' 0 '+pt(a0,ri)+' Z" fill="'+CO[x.k%CO.length]+'" stroke="#fff" stroke-width="1.5"><title>'+esc(x.l+': '+(mo?brl(x.v):nfm(x.v))+' ('+biPct(x.v,tot)+'%)')+'</title></path>';a0=a1;});
+  g+='<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">'+(mo?biNum(tot,1):nfm(tot))+'</text><text x="'+cx+'" y="'+(cy+16)+'" text-anchor="middle" font-size="11" fill="#64748b">total</text>';
+  return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px"><svg viewBox="0 0 220 220" role="img" style="width:210px;max-width:100%;height:auto;flex:none">'+g+'</svg><div style="flex:1;min-width:150px">'+it.map((x,i)=>'<div style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin:3px 0"><i style="width:11px;height:11px;border-radius:2px;background:'+CO[x.k%CO.length]+';display:inline-block;flex:none"></i><span style="flex:1">'+esc(x.l)+'</span><b>'+(mo?brl(x.v):nfm(x.v))+'</b><span style="color:#64748b;width:44px;text-align:right">'+biPct(x.v,tot).toLocaleString('pt-BR')+'%</span></div>').join('')+'</div></div>';
+}
+function biGrafico(c,D,tipo){
+  const d=c.g(D),mo=!!c.money;
+  const vazio=!d.cats.length||(tipo==='pie'?!(d.pie?d.pie.some(x=>x.v>0):d.series[0].v.some(v=>v>0)):!biTot(d));
+  if(vazio)return '<p class="note" style="text-align:center;padding:34px 8px">Sem dados para mostrar com esses filtros.</p>';
+  return tipo==='pie'?biPizza(d,mo):tipo==='line'?biLinha(d,mo):biBarra(d,mo);
+}
+/* ---- tela ---- */
+function biFiltroTxt(){const P=biPref();return [(P.de||P.ate)?mdPer(P.de,P.ate):'Período: todo o histórico','Encarregado: '+P_ENC(),'Setor: '+(P.uni==='todas'?'todos':uniNome(P.uni))].join(' · ');}
+function renderBI(){
+  const v=$('#v-bi'),P=biPref();
+  if(!v.dataset.ok){v.dataset.ok=1;
+    v.innerHTML='<div class="stack"><div class="card"><div class="eq-bar"><label class="note">De <input class="inp" type="date" id="biDe"></label><label class="note">Até <input class="inp" type="date" id="biAte"></label><select class="sel" id="biEnc" aria-label="Encarregado"></select><select class="sel" id="biUni" aria-label="Setor"></select><span class="grow"></span><button class="btn" id="biCfgBtn" type="button">'+ic('menu')+'Personalizar</button><button class="btn btn-sm" id="biPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="biXls" type="button">'+ic('down')+'Exportar Excel</button></div><p class="note" id="biNota" style="margin-top:8px"></p></div><div class="card" id="biCfg"></div><div class="cards4" id="biKpis" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"></div><div id="biGraf" class="bi-grid"></div></div>';
+    $('#biEnc').innerHTML='<option value="todos">Todos os encarregados</option>'+ENC_DEF.map(e=>'<option value="'+e.id+'">'+esc(e.nome)+'</option>').join('');
+    $('#biUni').innerHTML='<option value="todas">Todos os setores</option>'+UNIDADES.map(u=>'<option value="'+u.id+'">'+esc(u.nome)+'</option>').join('');
+    v.addEventListener('change',e=>{const t=e.target,P=biPref();
+      if(t.id==='biDe')P.de=t.value;else if(t.id==='biAte')P.ate=t.value;else if(t.id==='biEnc')P.enc=t.value;else if(t.id==='biUni')P.uni=t.value;
+      else if(t.dataset.bion)P.on[t.dataset.bion]=t.checked;
+      else if(t.dataset.bimod){BI_KPIS.concat(BI_CHARTS).filter(b=>b.mod===t.dataset.bimod).forEach(b=>P.on[b.id]=t.checked);}
+      else if(t.dataset.bitp)P.tp[t.dataset.bitp]=t.value;else return;
+      biSalva();renderBI();});
+    v.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const P=biPref();
+      if(b.id==='biCfgBtn'){P.cfg=P.cfg?0:1;biSalva();renderBI();}
+      else if(b.id==='biPdf')biPdf();else if(b.id==='biXls')biXls();
+      else if(b.id==='biReset'){const k=biKey();BI_P=null;try{localStorage.removeItem(k);}catch(x){}biPref();renderBI();toast('Visualização restaurada para o padrão.','ok');}
+      else if(b.dataset.bimall){BI_KPIS.concat(BI_CHARTS).forEach(x=>P.on[x.id]=b.dataset.bimall==='1');biSalva();renderBI();}});
+  }
+  $('#biDe').value=P.de;$('#biAte').value=P.ate;$('#biEnc').value=P.enc;$('#biUni').value=P.uni;
+  $('#biNota').textContent=biFiltroTxt()+'. Encarregado e setor valem para o checklist; o período vale para checklist, ocorrências, movimentações e dedetizações. Almoxarifado, DMLs e equipamentos mostram a situação atual.';
+  $('#biCfg').style.display=P.cfg?'':'none';
+  if(P.cfg){$('#biCfg').innerHTML='<div class="sec-title"><div><h3>O que mostrar</h3><p>Marque os blocos que quer ver. Sua escolha fica salva neste navegador.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-bimall="1" type="button">Marcar tudo</button><button class="btn btn-sm" data-bimall="0" type="button">Desmarcar tudo</button><button class="btn btn-sm" id="biReset" type="button">Restaurar padrão</button></div></div><div class="bi-cfg">'+BI_MOD.map(m=>{const L=BI_KPIS.concat(BI_CHARTS).filter(b=>b.mod===m[0]),all=L.every(b=>biOn(b.id));
+    return '<fieldset class="bi-fs"><legend><label><input type="checkbox" data-bimod="'+m[0]+'"'+(all?' checked':'')+'> <b>'+esc(m[1])+'</b></label></legend>'+L.map(b=>'<label class="bi-ck"><input type="checkbox" data-bion="'+b.id+'"'+(biOn(b.id)?' checked':'')+'> '+esc(b.t)+(b.id.charAt(0)==='c'?' <span class="note">(gráfico)</span>':'')+'</label>').join('')+'</fieldset>';}).join('')+'</div>';}
+  const D=biDados();
+  const K=BI_KPIS.filter(k=>biOn(k.id));
+  $('#biKpis').innerHTML=K.map(k=>statCard('tone-'+k.tone,k.ic,k.v(D),k.t,k.d(D))).join('');
+  const C=BI_CHARTS.filter(c=>biOn(c.id));
+  $('#biGraf').innerHTML=C.length?C.map(c=>'<div class="card bi-card"><div class="sec-title"><div><h3>'+esc(c.t)+'</h3></div><select class="sel bi-tp" data-bitp="'+c.id+'" aria-label="Tipo de gráfico">'+BI_TP.filter(t=>c.tipos.indexOf(t[0])>=0).map(t=>'<option value="'+t[0]+'"'+(biTipo(c)===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div>'+biGrafico(c,D,biTipo(c))+'</div>').join(''):(K.length?'':'<div class="card"><p class="note" style="text-align:center;padding:24px">Nada selecionado. Use <b>Personalizar</b> para escolher os indicadores e gráficos.</p></div>');
+}
+/* ---- exportação ---- */
+function biPdf(){
+  const D=biDados(),K=BI_KPIS.filter(k=>biOn(k.id)),C=BI_CHARTS.filter(c=>biOn(c.id));
+  if(!K.length&&!C.length){toast('Selecione ao menos um indicador ou gráfico para exportar.','bad');return;}
+  const kp=K.length?'<h3 class="dp-h3">Indicadores</h3><table class="dp-t"><thead><tr><th style="width:18%">Módulo</th><th>Indicador</th><th style="width:16%">Valor</th><th style="width:36%">Detalhe</th></tr></thead><tbody>'+K.map(k=>'<tr><td>'+esc((BI_MOD.find(m=>m[0]===k.mod)||[])[1])+'</td><td>'+esc(k.t)+'</td><td><b>'+esc(String(k.v(D)))+'</b></td><td>'+esc(k.d(D))+'</td></tr>').join('')+'</tbody></table>':'';
+  const gr=C.length?'<h3 class="dp-h3" style="break-before:page">Gráficos</h3><div class="bi-pg">'+C.map(c=>'<div class="bi-pc"><div class="bi-pt">'+esc(c.t)+'</div>'+biGrafico(c,D,biTipo(c))+'</div>').join('')+'</div>':'';
+  docImprimir('BI / Dashboard — Serviços Gerais','<p class="dp-p"><b>'+esc(biFiltroTxt())+'</b><br>Emitido em '+new Date().toLocaleString('pt-BR')+'</p>'+kp+gr);
+}
+function biXls(){
+  const D=biDados(),K=BI_KPIS.filter(k=>biOn(k.id)),C=BI_CHARTS.filter(c=>biOn(c.id));
+  if(!K.length&&!C.length){toast('Selecione ao menos um indicador ou gráfico para exportar.','bad');return;}
+  const res=docCab('BI / DASHBOARD — SERVIÇOS GERAIS',biFiltroTxt()+' · Emitido em '+new Date().toLocaleDateString('pt-BR')).concat([['Módulo','Indicador','Valor','Detalhe']],K.map(k=>[(BI_MOD.find(m=>m[0]===k.mod)||[])[1],k.t,String(k.v(D)),k.d(D)]));
+  if(!window.XLSX){docXls('bi-dashboard-'+UI.hoje,res,[24,38,18,52]);return;}
+  try{
+    const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(res);ws['!cols']=[{wch:24},{wch:38},{wch:18},{wch:52}];XLSX.utils.book_append_sheet(wb,ws,'Indicadores');
+    C.forEach(c=>{const d=c.g(D),tp=biTipo(c),rows=tp==='pie'&&d.pie?[['Categoria','Valor']].concat(d.pie.map(x=>[x.l,x.v])):[['Categoria'].concat(d.series.map(s=>s.n))].concat(d.cats.map((k,i)=>[k].concat(d.series.map(s=>s.v[i]||0))));
+      const w=XLSX.utils.aoa_to_sheet([[c.t],[]].concat(rows));w['!cols']=[{wch:34}].concat(d.series.map(()=>({wch:18})));XLSX.utils.book_append_sheet(wb,w,(c.t.replace(/[\\\/?*\[\]:]/g,'').slice(0,26)+' '+(C.indexOf(c)+1)));});
+    XLSX.writeFile(wb,'bi-dashboard-'+UI.hoje+'.xlsx');toast('Arquivo bi-dashboard-'+UI.hoje+'.xlsx pronto.','ok');
+  }catch(e){docXls('bi-dashboard-'+UI.hoje,res,[24,38,18,52]);}
+}
 /* ===== Almoxarifado Central: importa a planilha "Posição de estoque" do sistema ===== */
 const SEG_LB={EQU:'Equipamentos',LIM:'Limpeza',SEG:'EPIs / Segurança',FAR:'Fardamento',EXP:'Expediente',UTI:'Utilidades'};
 const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});

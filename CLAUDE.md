@@ -32,3 +32,8 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Importador (`ctImportar`, só admin): lê todas as abas (SheetJS, datas como serial → conversão sem fuso), escolhe a aba com melhor cabeçalho (sinônimos em `CT_SIN`), aceita formato longo (BD: Data/Hora/Descrição/Status) e largo (v1..v5), CSV com `;`. Pré-visualização com mapeamento manual de colunas, escolha de meses (padrão: mês atual em diante) e modo substituir/somar (chave loja+data+hora, preserva status e cartas).
 - Carta: `ctCartaHtml` (modelo oficial, A4 retrato, `dp-carta` em `docImprimir`), Nº e data editáveis, Copiar texto, Baixar .doc (HTML), Imprimir/PDF. Marca "carta gerada" só para admin.
 - Cartas > "Acompanhamento por dia": itens por data com situação Dedetizada (stp realizada ou grupo marcado realizado), Passou do prazo (data < hoje e não feita), Programada, Cancelada/Reagendada. Admin marca/desfaz item (`ctMarcaItem`, `okt`).
+
+## BI / Dashboard
+- Aba `bi` (`renderBI`): KPIs (`BI_KPIS`) e gráficos (`BI_CHARTS`) calculados por `biDados()` a partir de S (almox, itens/dmls/mov, cartas, equip, dias, ocorr). Gráficos em SVG próprio (barras/linhas/pizza-rosca), sem biblioteca externa (evita CDN/SRI/CSP).
+- Preferências (blocos visíveis, tipo de gráfico, período, encarregado, setor, painel aberto) em localStorage `pgsg_bi_<usuário>`; nada vai para o servidor. Encarregado/setor valem só para o checklist; período vale para checklist, ocorrências, movimentações e dedetização.
+- Exportação: PDF via `docImprimir` (logo + cabeçalho formal) e Excel com uma aba de indicadores + uma aba por gráfico visível.
