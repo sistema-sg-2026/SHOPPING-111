@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Migrar estado do painel entre projetos Supabase</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1b2430}
+  h1{font-size:20px} fieldset{border:1px solid #cdd5df;border-radius:8px;margin:12px 0;padding:12px 16px}
+  legend{font-weight:600;padding:0 6px} label{display:block;margin:8px 0 2px;font-size:13px;color:#43526a}
+  input[type=text],input[type=password],input[type=url]{width:100%;padding:8px;border:1px solid #b9c3d1;border-radius:6px;box-sizing:border-box}
+  button{padding:9px 16px;border:0;border-radius:6px;background:#1f5fbf;color:#fff;font-weight:600;cursor:pointer;margin:8px 8px 0 0}
+  button:disabled{background:#9aa8bd;cursor:not-allowed}
+  pre{background:#0d2a52;color:#e8eefc;padding:12px;border-radius:8px;white-space:pre-wrap;min-height:90px}
+  .aviso{background:#fff6e0;border:1px solid #f0cf86;border-radius:8px;padding:10px 14px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Migrar o estado do painel entre projetos Supabase</h1>
+<p class="aviso">Uso <b>único</b>, feito por um <b>administrador</b> do painel. Lê o estado completo do projeto de <b>origem</b> e grava no projeto de <b>destino</b>
+(mesmas funções <code>sg_ler</code>/<code>sg_gravar</code> que o painel usa). Nada é enviado para fora do seu navegador, exceto para os dois projetos informados.
+As senhas digitadas não são guardadas. Antes de gravar, o painel de destino gera backup do estado anterior, se existir. Veja <code>docs/MIGRACAO_DADOS.md</code>.</p>
+
+<fieldset><legend>Origem (projeto atual)</legend>
+  <label>URL do projeto</label><input id="oUrl" type="url" placeholder="https://xxxxxxxx.supabase.co">
+  <label>Chave pública (sb_publishable_…)</label><input id="oKey" type="text">
+  <label>Usuário admin</label><input id="oUsr" type="text" autocomplete="off">
+  <label>Senha</label><input id="oPwd" type="password" autocomplete="off">
+</fieldset>
+<fieldset><legend>Destino (projeto novo)</legend>
+  <label>URL do projeto</label><input id="dUrl" type="url" placeholder="https://yyyyyyyy.supabase.co">
+  <label>Chave pública (sb_publishable_…)</label><input id="dKey" type="text">
+  <label>Usuário admin</label><input id="dUsr" type="text" autocomplete="off">
+  <label>Senha</label><input id="dPwd" type="password" autocomplete="off">
+  <label><input id="sobrescrever" type="checkbox"> O destino já tem dados: autorizo sobrescrever (gera backup antes)</label>
+</fieldset>
+
+<button id="b1">1. Ler da origem</button>
+<button id="b2" disabled>2. Gravar no destino</button>
+<button id="b3" disabled>3. Conferir</button>
+<pre id="log">Aguardando…</pre>
+
+<script>
+(function(){
+  var estado = null, $ = function(i){return document.getElementById(i)};
+  function log(m){ $('log').textContent += '\n' + m; }
+  function limpar(){ $('log').textContent = ''; }
+  async function rpc(base, key, fn, body){
+    var r = await fetch(base.replace(/\/+$/,'') + '/rest/v1/rpc/' + fn, {
+      method:'POST', headers:{apikey:key, Authorization:'Bearer ' + key, 'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error(fn + ' → HTTP ' + r.status);
+    return r.json();
+  }
+  async function entrar(p){
+    var L = await rpc($(p+'Url').value, $(p+'Key').value, 'sg_login', {p_usuario:$(p+'Usr').value, p_senha:$(p+'Pwd').value, p_codigo:null});
+    if(!L || !L.ok || !L.token) throw new Error('Login recusado no ' + (p==='o'?'origem':'destino') + ' (' + ((L&&L.erro)||'sem detalhe') + ')');
+    if(L.papel !== 'admin') throw new Error('A conta usada não é administradora.');
+    return L.token;
+  }
+  function resumo(d){
+    var S = d && d.S ? d.S : {};
+    return Object.keys(S).sort().map(function(k){
+      var v = S[k]; var n = Array.isArray(v) ? v.length : (v && typeof v==='object' ? Object.keys(v).length : 1);
+      return k + ':' + n;
+    }).join('  ');
+  }
+  $('b1').onclick = async function(){
+    limpar(); $('b2').disabled = true; $('b3').disabled = true; estado = null;
+    try{
+      var tk = await entrar('o');
+      var R = await rpc($('oUrl').value, $('oKey').value, 'sg_ler', {p_senha:tk});
+      if(!R || !R.ok || !R.dados) throw new Error('A origem não devolveu estado.');
+      estado = R.dados;
+      log('Origem lida: ' + JSON.stringify(estado).length + ' caracteres.');
+      log('Módulos (nome:itens) → ' + resumo(estado));
+      try{ await rpc($('oUrl').value, $('oKey').value, 'sg_sair', {p_tk:tk}); }catch(e){}
+      $('b2').disabled = false;
+    }catch(e){ log('ERRO: ' + e.message); }
+  };
+  $('b2').onclick = async function(){
+    if(!estado) return;
+    $('b2').disabled = true;
+    try{
+      var tk = await entrar('d');
+      var atual = await rpc($('dUrl').value, $('dKey').value, 'sg_ler', {p_senha:tk});
+      if(atual && atual.dados && !$('sobrescrever').checked){
+        log('O destino já tem estado. Marque a autorização de sobrescrever e tente de novo.');
+        $('b2').disabled = false; return;
+      }
+      var ok = await rpc($('dUrl').value, $('dKey').value, 'sg_gravar', {p_senha:tk, p_dados:estado});
+      if(ok !== true) throw new Error('sg_gravar recusou a gravação.');
+      log('Gravado no destino.');
+      try{ await rpc($('dUrl').value, $('dKey').value, 'sg_sair', {p_tk:tk}); }catch(e){}
+      $('b3').disabled = false;
+    }catch(e){ log('ERRO: ' + e.message); $('b2').disabled = false; }
+  };
+  $('b3').onclick = async function(){
+    try{
+      var tk = await entrar('d');
+      var R = await rpc($('dUrl').value, $('dKey').value, 'sg_ler', {p_senha:tk});
+      var a = JSON.stringify(estado), b = JSON.stringify(R && R.dados);
+      log('Destino lido: ' + b.length + ' caracteres.');
+      log('Módulos (nome:itens) → ' + resumo(R && R.dados));
+      log(a === b ? 'CONFERE: origem e destino são idênticos.' : 'ATENÇÃO: há diferença entre origem e destino (compare os módulos acima).');
+      try{ await rpc($('dUrl').value, $('dKey').value, 'sg_sair', {p_tk:tk}); }catch(e){}
+    }catch(e){ log('ERRO: ' + e.message); }
+  };
+})();
+</script>
+</body>
+</html>
