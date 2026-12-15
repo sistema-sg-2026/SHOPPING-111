@@ -62,3 +62,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ### Visual moderno (15/12/2026)
 - Bloco CSS 'Visual moderno' no fim do primeiro <style>: menu como painel flutuante arredondado com item ativo em pílula branca, topbar em cartão, cartões grandes sem borda, controles em pílula (desktop ≥901px); no celular, barra de abas flutuante com aba ativa em gradiente. Seletores com prefixo 'html body' para vencer regras antigas. Só CSS: nenhuma função mudou.
+- Tema escuro: bloco 'sobrescritas geradas' (fundos claros fixos -> var(--surface), textos escuros -> var(--ink)); ao criar CSS novo com cor fixa clara, conferir no modo escuro.
