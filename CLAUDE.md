@@ -20,7 +20,7 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 ## Atualização 14/12/2026
 - Sessão persistente: o token fica em localStorage (`pgsg_tk`) e é revalidado por `sg_retomar` ao abrir/recarregar. Validade no servidor: 30 dias no total e 14 dias sem uso. Só "Sair"/"Trocar de conta" (ou bloqueio pelo admin) encerra. Risco aceito: quem usa um computador compartilhado deve clicar em Sair.
 - Menu: cabeçalho só com "Serviços Gerais" + logo; rodapé só com "Trocar de conta" e "Sair". "Minha conta" fica no avatar do topo; "Zerar painel" foi para dentro de Minha conta (admin). Zerar preserva equipamentos e almoxarifado.
-- Almoxarifado: base de 14/12/2026 (RELATORIO.xlsx, 138 itens). `S.almox.aj` (entradas/requisições) é histórico permanente; ao importar, as entradas antigas ganham `ap:1` (já refletidas no relatório) e perdem o botão Desfazer.
+- Almoxarifado: base de 15/12/2026 (RELATORIO_15.xlsx, 139 itens; antes 14/12, 138 itens). `S.almox.aj` (entradas/requisições) é histórico permanente; ao importar, as entradas antigas ganham `ap:1` (já refletidas no relatório) e perdem o botão Desfazer.
 - Mapa: só pontos DML (quadrados) são exibidos; pontos "área de limpeza" antigos continuam nos dados, escondidos.
 - Equipamentos (`S.equip`): cadastro/edição/exclusão só pelo admin; os demais só consultam. TAG única.
 - Dedetização e Preventivas (`S.dedet`): escala por loja/LUC/setor/data/horário/orientações e baixa (Feito com executante e data/hora; Não feito com motivo obrigatório e reagendamento). Só o admin altera. PDF = impressão do navegador (`#docPrint`, "Salvar como PDF") com a logo oficial da barra lateral; Excel via SheetJS (cai para CSV se a biblioteca não carregar). Zerar painel preserva `dedet`.
