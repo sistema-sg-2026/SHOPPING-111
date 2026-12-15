@@ -1,0 +1,11 @@
+# Segredos e dados nunca entram no Git
+.env
+.env.*
+!.env.example
+*.xlsx
+*.xls
+*.csv
+RELATORIO*
+backup*.json
+node_modules/
+.DS_Store
