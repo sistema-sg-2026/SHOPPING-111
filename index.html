@@ -225,6 +225,30 @@ html[data-tema="dark"] .topbar{background:rgba(18,28,49,.9)!important}
 html[data-tema="dark"] .inp,html[data-tema="dark"] .sel{box-shadow:inset 0 0 0 1px var(--line)}
 html[data-tema="dark"] .bell,html[data-tema="dark"] .btn-tema,html[data-tema="dark"] .filter{background:#17233b!important}
 html[data-tema="dark"] .nav button[aria-current="page"]{background:#e8f1fb;color:#0a3f78}
+/* ===== Refinamento de cores e ícones (visual profissional) ===== */
+:root{--bg:#f3f6fb;--ink:#111c33;--muted:#64728a;--line:#e3e9f3;--p:#1f5fbf;--p2:#17489a;--pl:#e7effc;--ok:#0f8a5f;--okbg:#e0f5ec;--okb:#9fdcc3;--warn:#b86e00;--warnbg:#fff1d6;--warnb:#f3cf8a;--bad:#c0362c;--badbg:#fde9e7;--badb:#f2b3ad}
+.ic{stroke-width:1.75}
+html body .sidebar{background:linear-gradient(185deg,#12356b 0%,#0d2a52 52%,#0a1f3d 100%)}
+html body .nav button{color:#c9d6ee;font-weight:500;font-size:13.5px;gap:10px;padding:5px 10px 5px 12px}
+html body .nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+html body .nav button .ic{width:27px;height:27px;font-size:16px;padding:5.5px;border-radius:9px;background:rgba(255,255,255,.08);color:#dbe6fa}
+html body .nav button[aria-current="page"]{background:#fff;color:#0d2a52}
+html body .nav button[aria-current="page"] .ic{background:#e7effc;color:#1f5fbf}
+html body .nav-grp{color:#7e96bd;letter-spacing:.1em;padding-top:10px}html body .sb-head{padding:12px 18px!important}html body .nav{padding-top:8px;padding-bottom:6px}html body .sb-foot{padding:8px 12px}
+html body .nav .cnt{background:#e5484d}
+html body .hero{background:linear-gradient(135deg,#1a4c9c 0%,#0d2a52 100%);box-shadow:0 18px 40px rgba(13,42,82,.3)}
+html body .btn-p{background:linear-gradient(180deg,#2a6bd0,#1f5fbf);border-color:#1f5fbf;box-shadow:0 8px 18px rgba(31,95,191,.28)}
+html body .btn-p:hover{background:#17489a;border-color:#17489a}
+html body .tone-blue{background:#e6eefc;color:#1f5fbf}html body .tone-green{background:#def5ec;color:#0f8a5f}html body .tone-red{background:#fde8e6;color:#c0362c}html body .tone-amber{background:#fff0d4;color:#b86e00}html body .tone-purple{background:#eee8fd;color:#6a47c9}
+html body .f-blue{background:#1f5fbf}html body .f-green{background:#0f9d6e}html body .f-red{background:#d64545}html body .f-amber{background:#e8a017}
+html body .stat .ico{width:46px;height:46px;font-size:22px;border-radius:15px}
+html body .stat .big{letter-spacing:-.03em}
+html body .card h3,html body .sec-title h3{letter-spacing:-.01em}
+html body thead th{color:#7a879c;font-weight:700}
+html body .badge{font-weight:600}
+html body .bell .ic,html body .btn .ic{stroke-width:1.9}
+@media(min-width:901px){html body{background:linear-gradient(135deg,#e9f0fb 0%,#f5f8fd 50%,#eaf1fb 100%) fixed}html body .topbar{box-shadow:0 8px 26px rgba(13,42,82,.08)}}
+html body #tabbar button[aria-current="page"]{background:linear-gradient(135deg,#1f5fbf,#0d2a52)}
 /* Tema escuro: sobrescritas geradas dos fundos/textos claros fixos */
 html[data-tema="dark"] .cta code,html[data-tema="dark"] .topbar,html[data-tema="dark"] .menu-btn,html[data-tema="dark"] .filter,html[data-tema="dark"] .bell,html[data-tema="dark"] #tabbar,html[data-tema="dark"] .bar,html[data-tema="dark"] .oc,html[data-tema="dark"] .oc .res,html[data-tema="dark"] .ico-pick button,html[data-tema="dark"] .btn,html[data-tema="dark"] .btn:hover,html[data-tema="dark"] .bigbar,html[data-tema="dark"] .rank .it,html[data-tema="dark"] .inp,html[data-tema="dark"] .sel,html[data-tema="dark"] .plt-wrap,html[data-tema="dark"] .plt-full,html[data-tema="dark"] .g3d-full,html[data-tema="dark"] .alx-seg,html[data-tema="dark"] .g3d-res,html[data-tema="dark"] .g3d-res button:hover,html[data-tema="dark"] .g3d-info,html[data-tema="dark"] .thumb,html[data-tema="dark"] .thumb img,html[data-tema="dark"] tr:hover td,html[data-tema="dark"] .qb,html[data-tema="dark"] .qb.plus,html[data-tema="dark"] .qb.minus,html[data-tema="dark"] .modal,html[data-tema="dark"] .modal .mh,html[data-tema="dark"] .modal .mf,html[data-tema="dark"] .drop,html[data-tema="dark"] .drop:hover,html[data-tema="dark"] .chips button,html[data-tema="dark"] .bpmn-scroll,html[data-tema="dark"] .drawer,html[data-tema="dark"] .drawer .kv div,html[data-tema="dark"] .drawer .ev,html[data-tema="dark"] .map-wrap,html[data-tema="dark"] .ucard,html[data-tema="dark"] .rowb,html[data-tema="dark"] .rowb:hover,html[data-tema="dark"] .dml-tabs .seg,html[data-tema="dark"] .addgrid .inp[readonly],html[data-tema="dark"] .ibtn,html[data-tema="dark"] .ibtn:hover,html[data-tema="dark"] .ibtn.del:hover,html[data-tema="dark"] .task,html[data-tema="dark"] .task.done,html[data-tema="dark"] .encbtn,html[data-tema="dark"] .encbtn:hover,html[data-tema="dark"] .encbtn:focus-visible,html[data-tema="dark"] .whobar{background:var(--surface)!important;color:var(--ink)}
 html[data-tema="dark"] .hello h2,html[data-tema="dark"] .menu-btn,html[data-tema="dark"] #tabbar button[aria-current="page"],html[data-tema="dark"] .dd-t,html[data-tema="dark"] .ct-doc,html[data-tema="dark"] .bi-pt,html[data-tema="dark"] .g3d-msg,html[data-tema="dark"] .drop,html[data-tema="dark"] .drawer .ev,html[data-tema="dark"] .rowb .rt span.encl{color:var(--ink)!important}
@@ -234,7 +258,7 @@ html[data-tema="dark"] .amb,html[data-tema="dark"] .rowb{border-left-color:var(-
 html[data-tema="dark"] [style*="background:#fff"],html[data-tema="dark"] [style*="background:#f8fafc"],html[data-tema="dark"] [style*="background:#f1f5f9"]{background:var(--surface)!important;color:var(--ink)}
 html[data-tema="dark"] [style*="color:#0a3d91"],html[data-tema="dark"] [style*="color:#0f172a"],html[data-tema="dark"] [style*="color:#334155"]{color:var(--ink)!important}
 html[data-tema="dark"] .encbtn small,html[data-tema="dark"] .note{color:var(--muted)!important}
-html[data-tema="dark"] .btn-p,html[data-tema="dark"] .btn-p *{background:#2563eb!important;color:#fff!important}
+html[data-tema="dark"] .btn-p{background:#2563eb!important;color:#fff!important}html[data-tema="dark"] .btn-p *{color:#fff!important}
 /* FIM MODO SEM SUBTITULOS */
 </style>
 <style>
