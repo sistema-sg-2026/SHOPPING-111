@@ -4266,5 +4266,54 @@ sbTela().then(()=>{$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{session
 </script>
 <div id="wm" aria-hidden="true"></div>
 <nav id="tabbar" aria-label="Navegação principal" hidden></nav>
+<style>
+/* ASSISTENTE IA */
+#iaBtn{position:fixed;right:18px;bottom:18px;z-index:900;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(135deg,#1f5fbf,#0d2a52);color:#fff;font-size:22px;box-shadow:0 8px 22px rgba(13,42,82,.35)}
+#iaBtn[hidden],#iaBox[hidden]{display:none}
+#iaBox{position:fixed;right:18px;bottom:80px;z-index:901;width:min(380px,calc(100vw - 24px));height:min(520px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-radius:20px;box-shadow:0 18px 50px rgba(15,23,42,.28);overflow:hidden}
+#iaBox header{padding:12px 14px;background:linear-gradient(135deg,#1a4c9c,#0d2a52);color:#fff;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+#iaBox header button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+#iaMsgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.iaM{max-width:88%;padding:8px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.iaM.u{align-self:flex-end;background:#1f5fbf;color:#fff}
+.iaM.a{align-self:flex-start;background:rgba(100,116,139,.15);color:var(--ink,#0f172a)}
+.iaSug{display:flex;flex-wrap:wrap;gap:6px}
+.iaSug button{border:1px solid var(--line,#cbd5e1);background:transparent;color:inherit;border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer}
+#iaForm{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line,#e2e8f0)}
+#iaIn{flex:1;border:1px solid var(--line,#cbd5e1);border-radius:999px;padding:8px 12px;font-size:14px;background:transparent;color:inherit}
+#iaForm button{border:0;border-radius:999px;background:#1f5fbf;color:#fff;padding:0 14px;font-weight:700;cursor:pointer}
+#iaNota{font-size:10.5px;opacity:.65;padding:0 12px 8px}
+@media(max-width:600px){#iaBtn{bottom:92px;right:12px}#iaBox{bottom:152px;right:12px}}
+</style>
+<button id="iaBtn" type="button" aria-label="Abrir assistente" title="Assistente do painel" hidden>💬</button>
+<section id="iaBox" aria-label="Assistente do painel" hidden>
+  <header><span>Assistente do Painel</span><button type="button" id="iaX" aria-label="Fechar">×</button></header>
+  <div id="iaMsgs" aria-live="polite"></div>
+  <div id="iaNota">Responde sobre o uso do painel e totais gerais. Não digite senhas nem dados pessoais.</div>
+  <form id="iaForm"><input id="iaIn" maxlength="1500" placeholder="Pergunte algo sobre o painel…" autocomplete="off"><button type="submit">Enviar</button></form>
+</section>
+<script>
+(function(){
+  var btn=document.getElementById('iaBtn'),box=document.getElementById('iaBox'),msgs=document.getElementById('iaMsgs'),inp=document.getElementById('iaIn'),hist=[],busy=false;
+  var SUG=['Como abro uma OS?','Quantas máquinas estão paradas?','Como registro uma pesagem de resíduos?','Como importo o relatório do almoxarifado?'];
+  function add(t,c){var d=document.createElement('div');d.className='iaM '+c;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+  function sug(){var w=document.createElement('div');w.className='iaSug';SUG.forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=function(){w.remove();ask(s);};w.appendChild(b);});msgs.appendChild(w);}
+  function abre(){box.hidden=false;btn.hidden=true;if(!msgs.children.length){add('Olá! Sou o assistente do painel. Posso explicar como usar cada aba e informar totais gerais do dia.','a');sug();}inp.focus();}
+  btn.onclick=abre;document.getElementById('iaX').onclick=function(){box.hidden=true;btn.hidden=!SB_PAPEL;};
+  setInterval(function(){var ok=!!(typeof SB_PAPEL!=='undefined'&&SB_PAPEL&&typeof SB_PW!=='undefined'&&SB_PW);if(!ok){box.hidden=true;btn.hidden=true;}else if(box.hidden){btn.hidden=false;}},1000);
+  var ERR={sessao:'Sua sessão expirou. Entre novamente.',limite:'Você atingiu o limite de perguntas por hora. Tente mais tarde.',sem_chave:'O assistente ainda não foi ativado pelo administrador do sistema.'};
+  async function ask(t){
+    if(busy||!t.trim())return;busy=true;add(t,'u');hist.push({role:'user',content:t});var w=add('Pensando…','a');
+    try{
+      var r=await fetch(SB_RPC.replace('/rest/v1/rpc/','/functions/v1/assistente'),{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({tk:SB_PW,mensagens:hist.slice(-10)})});
+      var j=null;try{j=await r.json();}catch(e){}
+      if(r.ok&&j&&j.resposta){w.textContent=j.resposta;hist.push({role:'assistant',content:j.resposta});}
+      else{hist.pop();w.textContent=(j&&ERR[j.erro])||(r.status===404?'O assistente ainda não foi instalado no servidor.':'Não consegui responder agora. Tente novamente.');}
+    }catch(e){hist.pop();w.textContent='Sem conexão com o assistente.';}
+    busy=false;msgs.scrollTop=msgs.scrollHeight;
+  }
+  document.getElementById('iaForm').onsubmit=function(e){e.preventDefault();var t=inp.value;inp.value='';ask(t);};
+})();
+</script>
 </body>
 </html>
