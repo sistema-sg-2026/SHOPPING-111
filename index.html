@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src https://ioephnjmzwlypnvbtlpl.supabase.co; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src https://tliremjcjpxifhtpzkxm.supabase.co; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location;}catch(e){}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1021,7 +1021,7 @@ function checkRollover(){
 }
 function pruneMov(){const lim=Date.now()-180*864e5;S.mov=(S.mov||[]).filter(m=>m.t>=lim).slice(-4000);return S.mov;}
 /* Nuvem (Supabase): acesso por senha; só o administrador grava. A conferência das senhas é feita no servidor. */
-const SB_RPC='https://ioephnjmzwlypnvbtlpl.supabase.co/rest/v1/rpc/',SB_KEY='sb_publishable_Sg7W6kyYtI_ZkCztA18EWw_HwPBpVwt',SB_H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
+const SB_RPC='https://tliremjcjpxifhtpzkxm.supabase.co/rest/v1/rpc/',SB_KEY='sb_publishable_2bmzxBbmfL8-DZUu0AABIQ_8ww2Ozn8',SB_H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
 let sbT=null,SB_PW=null,SB_PAPEL=null,SB_QUEM=null,SB_LAST=0;
 const sbCall=async(fn,args)=>{const r=await fetch(SB_RPC+fn,{method:'POST',headers:SB_H,body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json();};
 function sbPush(out){if(!SB_PAPEL||SB_PAPEL==='visitante')return;clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:out,filtro:UI.filtro,t:t}})){SB_LAST=t;localStorage.setItem('pgsg_sync_t',String(t));}}catch(e){}},2000);}
