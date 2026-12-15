@@ -47,3 +47,8 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 ### Equipe — Chamada do dia e Relatório do mês
 - Sub-abas `cham` e `mes`. Falta = entrada em `S.equipe.h` `{st:'falta',de:d,ate:d}`; `fqSitData(f,d)` dá a situação em uma data; `fqMarca(id,tipo,d)` (só admin) marca Presente/Faltou (hoje via `fqSetSit`, dias passados direto no histórico). Sem marcação = presente.
 - `fqMesCalc(ym)`: conta dias distintos por situação no mês (até hoje); absenteísmo = (faltas+atestados)/(efetivo×dias decorridos). Ranking "Mais faltosos"; exporta PDF/Excel (2 abas). Chamada exporta PDF/Excel com todos os funcionários.
+
+### Proteção contra perda de módulos (15/12/2026)
+- Incidente: as cartas de dedetização sumiram do estado na nuvem (14/12 entre 14:35 e 16:15). Causa provável: um admin com versão antiga do painel em cache gravou `S` inteiro sem a chave `cartas` (o `save()` antigo tinha lista fixa de chaves) e sobrescreveu tudo (`sg_gravar` admin = último a gravar vence).
+- Correção no servidor (migração `sg_gravar_preserva_modulos`): no `sg_gravar` do admin, se o `S` recebido NÃO trouxer `cartas, equipe, equip, dedet, event, audit, resid, almox`, a chave é copiada do estado atual. Apagar de propósito continua funcionando (o cliente novo envia a chave vazia).
+- Restaurado de `painel_sg_backups` id 15: `cartas.g` (3 cartas numeradas). As 458 datas foram reimportadas pelo usuário em 15/12 11:04.
