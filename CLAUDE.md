@@ -53,3 +53,9 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Correção no servidor (migração `sg_gravar_preserva_modulos`): no `sg_gravar` do admin, se o `S` recebido NÃO trouxer `cartas, equipe, equip, dedet, event, audit, resid, almox`, a chave é copiada do estado atual. Apagar de propósito continua funcionando (o cliente novo envia a chave vazia).
 - Restaurado de `painel_sg_backups` id 15: `cartas.g` (3 cartas numeradas). As 458 datas foram reimportadas pelo usuário em 15/12 11:04.
 - Aba Preventivas removida do menu em 15/12/2026 (botão retirado; seção, código e dados `S.dedet` preservados).
+
+### Menu agrupado, tema escuro, Preventivas & OS e Gestão de Resíduos (15/12/2026)
+- Menu lateral com títulos de grupo (`.nav-grp`): MONITORAMENTO, OPERAÇÃO EM CAMPO, RECURSOS & LOGÍSTICA, CONTROLE TÉCNICO. Tema claro/escuro: botão `#btnTema` no topo, preferência em `localStorage pgsg_tema`, atributo `html[data-tema="dark"]` (variáveis CSS + overrides no fim do primeiro `<style>`).
+- `os` (`S.os={l,rem,n}`, só admin grava): OS/preventivas ligadas a `S.equip` por `eq`. Parado = `est==='manut'` ou OS corretiva aberta; disponibilidade = (base sem inativos − parados)/base. Corretiva com "marcar em manutenção" guarda `est0` e restaura o estado ao concluir (se não houver outra OS corretiva aberta). Preventiva com `rec` dias gera a próxima ao concluir. Remanejamento (`S.os.rem`) muda `loc` (e operador) do equipamento similar; "Devolver" restaura. Contador do menu = OS atrasadas.
+- `rs` (`S.rs={l}`, só admin grava): pesagens/coletas; situação de cada caçamba = último registro por área+tipo; crítica/cheia gera alerta de retirada; "Retirada feita" cria um registro `colet` com 0 kg (preserva o histórico).
+- `sg_gravar` (admin) preserva `os` e `rs` (e os demais módulos) quando o cliente não os envia. Menu antigo "Preventivas" (dedet) segue oculto; `S.resid` (legado) preservado sem uso.

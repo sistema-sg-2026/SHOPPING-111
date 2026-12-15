@@ -132,6 +132,52 @@ body{background:#f3f6fc}
 .fq-chip.on{background:#0a3d91;color:#fff;border-color:#0a3d91}.fq-chip b{margin-left:4px}
 /* MODO SEM SUBTITULOS (teste de layout, 15/12/2026): para voltar, apague este bloco */
 .sec-title p,.hero p.sub,.topbar .sub,.stat .hint,.kpi .d,.view p.note:not(#alxCount),.view .card>p.note,.view .sec-title+p,.view .sec-head p{display:none!important}
+/* Grupos do menu, Preventivas & OS, Resíduos e tema escuro */
+.sidebar{overflow-y:auto}
+.nav-grp{font-size:10.5px;font-weight:700;letter-spacing:.09em;color:#93c5fd;padding:14px 14px 4px;opacity:.9;text-transform:uppercase}
+.nav-grp:first-child{padding-top:2px}
+.seg button.on{background:#fff;color:var(--p);box-shadow:var(--sh)}
+.os-r-crit{background:rgba(220,38,38,.09)}.os-r-crit td:first-child{box-shadow:inset 4px 0 0 #dc2626}
+.rs-bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden;min-width:90px}.rs-bar i{display:block;height:100%;border-radius:99px}
+.rs-alert{background:var(--badbg)!important;border:1px solid var(--badb)!important;color:var(--bad)}.rs-alert h3{color:var(--bad);display:flex;gap:8px;align-items:center}
+.btn-tema{background:none;border:1px solid var(--line);border-radius:10px;padding:9px;font-size:18px;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.btn-tema svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-tema="dark"]{--bg:#0b1220;--surface:#121c31;--ink:#e6edf7;--muted:#97a6bd;--line:#26334d;--pl:#14233d;--ok:#4ade80;--okbg:rgba(34,197,94,.16);--okb:rgba(74,222,128,.35);--warn:#fbbf24;--warnbg:rgba(245,158,11,.16);--warnb:rgba(251,191,36,.35);--bad:#f87171;--badbg:rgba(239,68,68,.16);--badb:rgba(248,113,113,.38);--sh:0 1px 3px rgba(0,0,0,.45);color-scheme:dark}
+html[data-tema="dark"] body{background:var(--bg);color:var(--ink)}
+html[data-tema="dark"] .topbar{background:rgba(18,28,49,.96)!important;border-color:var(--line)}
+html[data-tema="dark"] .card,html[data-tema="dark"] .kpi3 .card,html[data-tema="dark"] .cm-head,html[data-tema="dark"] .pc{background:var(--surface)!important;color:var(--ink);border-color:var(--line)}
+html[data-tema="dark"] .btn{background:#17233b;color:var(--ink);border-color:var(--line)}
+html[data-tema="dark"] .btn:hover{background:#1c2b49;border-color:#3a4c70}
+html[data-tema="dark"] .btn-p{background:#2563eb;border-color:#2563eb;color:#fff}
+html[data-tema="dark"] .inp,html[data-tema="dark"] .sel,html[data-tema="dark"] textarea,html[data-tema="dark"] input,html[data-tema="dark"] select{background:#0f1a2e;color:var(--ink);border-color:var(--line)}
+html[data-tema="dark"] .filter,html[data-tema="dark"] .bell{background:#17233b!important;border-color:var(--line)!important}
+html[data-tema="dark"] .filter select{background:transparent;color:var(--ink)}
+html[data-tema="dark"] .seg{background:#0f1a2e}html[data-tema="dark"] .seg button{color:var(--muted)}
+html[data-tema="dark"] .seg button.on,html[data-tema="dark"] .seg button[aria-pressed="true"]{background:#1d2c4a;color:#fff}
+html[data-tema="dark"] .modal,html[data-tema="dark"] .modal .mh,html[data-tema="dark"] .modal .mf{background:var(--surface);color:var(--ink)}
+html[data-tema="dark"] th{background:#0f1a2e!important;color:var(--muted)}
+html[data-tema="dark"] td,html[data-tema="dark"] th{border-color:var(--line)!important}
+html[data-tema="dark"] tbody tr:hover{background:rgba(148,163,184,.07)}
+html[data-tema="dark"] .b-neutral,html[data-tema="dark"] .b-none{background:#1a2740;color:#cbd5e1;border-color:var(--line)}
+html[data-tema="dark"] .note,html[data-tema="dark"] .sec-title p,html[data-tema="dark"] .stat .hint{color:var(--muted)}
+html[data-tema="dark"] .btn-tema,html[data-tema="dark"] .bell{color:var(--ink)}
+html[data-tema="dark"] #tabbar{background:var(--surface);border-color:var(--line)}
+html[data-tema="dark"] .tone-blue{background:rgba(59,130,246,.18);color:#93c5fd}
+html[data-tema="dark"] .tone-green{background:rgba(34,197,94,.18);color:#86efac}
+html[data-tema="dark"] .tone-amber{background:rgba(245,158,11,.18);color:#fcd34d}
+html[data-tema="dark"] .tone-red{background:rgba(239,68,68,.18);color:#fca5a5}
+html[data-tema="dark"] .rs-alert{color:var(--bad)}
+html[data-tema="dark"] .btn,html[data-tema="dark"] button.btn,html[data-tema="dark"] .btn-sm,html[data-tema="dark"] .ibtn,html[data-tema="dark"] .qb,html[data-tema="dark"] .chips button{background:#17233b!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-tema="dark"] .btn-p{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+html[data-tema="dark"] .oc,html[data-tema="dark"] .alx-seg,html[data-tema="dark"] .ucard,html[data-tema="dark"] .rowb,html[data-tema="dark"] .task,html[data-tema="dark"] .lg-u,html[data-tema="dark"] .g3d-res,html[data-tema="dark"] .g3d-info,html[data-tema="dark"] .drawer,html[data-tema="dark"] .rank .it,html[data-tema="dark"] .drawer .kv div{background:var(--surface)!important;color:var(--ink)}
+html[data-tema="dark"] .bigbar,html[data-tema="dark"] .bar,html[data-tema="dark"] .prog .bar{background:#0f1a2e!important}
+html[data-tema="dark"] .map-wrap,html[data-tema="dark"] .plt-wrap,html[data-tema="dark"] .bpmn-scroll{background:#0f1a2e}
+html[data-tema="dark"] .pc-red{background:rgba(239,68,68,.14);border-color:var(--badb)}html[data-tema="dark"] .pc-amber{background:rgba(245,158,11,.14);border-color:var(--warnb)}
+html[data-tema="dark"] .alertbox{background:var(--badbg);border-color:var(--badb);color:#fecaca}
+html[data-tema="dark"] tr:hover td{background:rgba(148,163,184,.07)}
+html[data-tema="dark"] h1,html[data-tema="dark"] h2,html[data-tema="dark"] h3,html[data-tema="dark"] b,html[data-tema="dark"] label{color:inherit}
+.nav button{padding-top:8px;padding-bottom:8px}.nav{gap:2px}
+#osBody td:first-child{white-space:nowrap}
 /* FIM MODO SEM SUBTITULOS */
 </style>
 <style>
@@ -516,17 +562,23 @@ td.n,th.n{text-align:right}
     <button class="sb-close" id="sbClose" aria-label="Fechar menu"><svg class="ic" data-i="x"></svg></button>
   </div>
   <nav class="nav" id="nav">
+    <div class="nav-grp" role="presentation">MONITORAMENTO</div>
     <button data-view="geral" aria-current="page"><svg class="ic" data-i="dash"></svg>Visão Geral</button>
     <button data-view="bi"><svg class="ic" data-i="bars"></svg>BI / Dashboard</button>
+    <div class="nav-grp" role="presentation">OPERAÇÃO EM CAMPO</div>
     <button data-view="limpeza"><svg class="ic" data-i="clip"></svg>Checklist de Limpeza<span class="cnt zero" id="navCntL">0</span></button>
-    <button data-view="estoque"><svg class="ic" data-i="box"></svg>Estoque e DMLs<span class="cnt zero" id="navCntE">0</span></button>
-    <button data-view="almox"><svg class="ic" data-i="list"></svg>Almoxarifado<span class="cnt zero" id="navCntA">0</span></button>
-    <button data-view="proc"><svg class="ic" data-i="flow"></svg>Processos e Planta</button>
-    <button data-view="equip"><svg class="ic" data-i="wrench"></svg>Equipamentos<span class="cnt zero" id="navCntQ">0</span></button>
-    <button data-view="equipe"><svg class="ic" data-i="users"></svg>Equipe / Funcionários<span class="cnt zero" id="navCntF">0</span></button>
-    <button data-view="cartas"><svg class="ic" data-i="mail"></svg>Cartas de Dedetização</button>
+    <button data-view="resid"><svg class="ic" data-i="rot"></svg>Gestão de Resíduos<span class="cnt zero" id="navCntR">0</span></button>
     <button data-view="event"><svg class="ic" data-i="star"></svg>Eventos e Apoio Operacional</button>
     <button data-view="coment"><svg class="ic" data-i="chat"></svg>Comentários e Ocorrências<span class="cnt zero" id="navCntC">0</span></button>
+    <div class="nav-grp" role="presentation">RECURSOS &amp; LOGÍSTICA</div>
+    <button data-view="estoque"><svg class="ic" data-i="box"></svg>Estoque e DMLs<span class="cnt zero" id="navCntE">0</span></button>
+    <button data-view="almox"><svg class="ic" data-i="list"></svg>Almoxarifado<span class="cnt zero" id="navCntA">0</span></button>
+    <button data-view="equip"><svg class="ic" data-i="wrench"></svg>Equipamentos<span class="cnt zero" id="navCntQ">0</span></button>
+    <button data-view="os"><svg class="ic" data-i="wrench"></svg>Preventivas &amp; OS<span class="cnt zero" id="navCntO">0</span></button>
+    <button data-view="equipe"><svg class="ic" data-i="users"></svg>Equipe / Funcionários<span class="cnt zero" id="navCntF">0</span></button>
+    <div class="nav-grp" role="presentation">CONTROLE TÉCNICO</div>
+    <button data-view="cartas"><svg class="ic" data-i="mail"></svg>Cartas de Dedetização</button>
+    <button data-view="proc"><svg class="ic" data-i="flow"></svg>Processos e Planta</button>
   </nav>
   <div class="sb-foot">
     <button class="btn-reset" id="btnTroca" type="button"><svg class="ic" data-i="user"></svg>Trocar de conta</button>
@@ -543,6 +595,7 @@ td.n,th.n{text-align:right}
     <div class="top-right">
       <label class="filter" title="Filtro global por Unidade"><svg class="ic" data-i="school"></svg>
         <select id="gFilter" aria-label="Filtrar por encarregado"></select></label>
+      <button class="btn-tema" id="btnTema" type="button" aria-label="Alternar modo claro e escuro" aria-pressed="false" title="Modo claro / escuro"></button>
       <button class="bell" id="bell" aria-label="Ver pendências de limpeza"><svg class="ic" data-i="bell"></svg><span class="dot zero" id="bellDot"></span></button>
     </div>
   </header>
@@ -588,6 +641,8 @@ td.n,th.n{text-align:right}
     <section class="view" id="v-dedet" aria-label="Dedetização e preventivas"></section>
 
     <section class="view" id="v-equipe" aria-label="Equipe e funcionários"></section>
+    <section class="view" id="v-os" aria-label="Preventivas e ordens de serviço"></section>
+    <section class="view" id="v-resid" aria-label="Gestão de resíduos"></section>
     <section class="view" id="v-bi" aria-label="BI / Dashboard"></section>
     <section class="view" id="v-cartas" aria-label="Cartas de dedetização"></section>
     <section class="view" id="v-event" aria-label="Eventos e apoio operacional"></section>
@@ -690,6 +745,15 @@ td.n,th.n{text-align:right}
   </main>
 </div>
 
+<script>
+/* Tema claro / escuro: preferência salva no navegador */
+(function(){var K='pgsg_tema',MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+function get(){try{return localStorage.getItem(K)==='dark'?'dark':'light';}catch(e){return 'light';}}
+function ap(t){document.documentElement.setAttribute('data-tema',t);var b=document.getElementById('btnTema');if(b){b.setAttribute('aria-pressed',t==='dark'?'true':'false');b.innerHTML=t==='dark'?SUN:MOON;b.title=t==='dark'?'Mudar para modo claro':'Mudar para modo escuro';}var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='dark'?'#0b1220':'#0a4a85');}
+ap(get());
+document.addEventListener('DOMContentLoaded',function(){ap(get());var b=document.getElementById('btnTema');if(b)b.addEventListener('click',function(){var t=get()==='dark'?'light':'dark';try{localStorage.setItem(K,t);}catch(e){}ap(t);});});
+})();
+</script>
 <script type="application/json" id="almoxSeed">{"data":"2026-12-15","imp":{"t":1797336000000,"nome":"RELATORIO_15.xlsx"},"itens":[{"cod":"000000354","desc":"AVENTAL DE RASPA","seg":"SEG","un":"UN","ult":"2026-12-02","qtd":3,"vu":46.29,"vt":138.87,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000000358","desc":"AVENTAL TREVIRA KP350 1,00X 0,70 COR: PRETO","seg":"SEG","un":"UN","ult":"2025-09-13","qtd":20,"vu":21.86,"vt":437.2,"min":1,"max":12,"obs":"Estoque excessivo"},{"cod":"000000548","desc":"BONE LEGIONÁRIO ATACAMA UVLINE COR GELO / AREIA / AZUL MARINHO","seg":"SEG","un":"UN","ult":"2026-12-09","qtd":7,"vu":94.6,"vt":662.2,"min":1,"max":10,"obs":""},{"cod":"000000854","desc":"CAPA P/ CHUVA REF. 6030-1 AZUL TAM. G","seg":"SEG","un":"UN","ult":"2026-02-24","qtd":4,"vu":336.78,"vt":1347.12,"min":1,"max":5,"obs":""},{"cod":"000000856","desc":"CAPA P/ CHUVA REF. 6030-1 AZUL TAM. M","seg":"SEG","un":"UN","ult":"2026-02-09","qtd":4,"vu":336.78,"vt":1347.12,"min":1,"max":5,"obs":""},{"cod":"000001206","desc":"CINTO NYLON 3 X 115 CM PRETO","seg":"FAR","un":"UN","ult":"2026-11-17","qtd":6,"vu":3.45,"vt":20.7,"min":1,"max":20,"obs":""},{"cod":"000001373","desc":"CONJUNTO MOTOQUEIRO KPS AZUL REF: 4511 TAM G CA 33330","seg":"SEG","un":"CJ","ult":"2026-12-05","qtd":8,"vu":733.74,"vt":5869.92,"min":1,"max":4,"obs":"Estoque excessivo"},{"cod":"000001375","desc":"CONJUNTO MOTOQUEIRO KPS AZUL REF: 4511 TAM M CA 33330","seg":"SEG","un":"CJ","ult":"2025-12-31","qtd":11,"vu":645.8,"vt":7103.8,"min":1,"max":4,"obs":"Estoque excessivo"},{"cod":"000001996","desc":"FIBRA BRANCA BETTANIN","seg":"LIM","un":"UN","ult":"2026-12-04","qtd":56,"vu":1.99,"vt":111.44,"min":2,"max":4,"obs":"Estoque excessivo"},{"cod":"000002040","desc":"FITA BROTHER M231 PARA ROTULADORA PT80 12MMX8M","seg":"EXP","un":"UN","ult":"2026-11-09","qtd":2,"vu":65.9,"vt":131.8,"min":1,"max":3,"obs":""},{"cod":"000002097","desc":"FIVELA METAL C/PONTEIRA","seg":"FAR","un":"UN","ult":"2026-11-17","qtd":5,"vu":3.55,"vt":17.75,"min":5,"max":20,"obs":"Estoque mínimo"},{"cod":"000002578","desc":"LAÇO P/ CABELO COM REDE E PRESILHA","seg":"FAR","un":"UN","ult":"2026-12-07","qtd":19,"vu":6.908,"vt":131.25,"min":1,"max":25,"obs":""},{"cod":"000002794","desc":"LUSTRA MOVEIS 500ML","seg":"LIM","un":"UN","ult":"2026-12-07","qtd":18,"vu":19.3,"vt":347.4,"min":1,"max":2,"obs":"Estoque excessivo"},{"cod":"000002843","desc":"LUVA LATEX NITRÍLICA G PROMAT C.A. 31.944/ VOLK C.A 16.314","seg":"SEG","un":"PR","ult":"2026-12-14","qtd":50,"vu":8.82,"vt":441,"min":1,"max":100,"obs":""},{"cod":"000003215","desc":"OCULOS CARBOGRAFITE SEG SUPER VISION CINZA CA 41.252","seg":"SEG","un":"UN","ult":"2026-11-18","qtd":16,"vu":21.9,"vt":350.4,"min":1,"max":20,"obs":""},{"cod":"000003220","desc":"OCULOS SEGURANÇA CAYMAN CARBOGRAFITE AMBAR","seg":"SEG","un":"UN","ult":"2023-09-29","qtd":20,"vu":24.15,"vt":483,"min":1,"max":20,"obs":"Estoque máximo"},{"cod":"000003221","desc":"OCULOS SEGURANÇA CAYMAN CARBOGRAFITE CINZA CA 17.038 COD 012344912","seg":"SEG","un":"UN","ult":"2026-12-14","qtd":11,"vu":25.8,"vt":283.8,"min":1,"max":2,"obs":"Estoque excessivo"},{"cod":"000003280","desc":"PANO DE MICROFIBRA 30X30","seg":"LIM","un":"UN","ult":"2026-12-14","qtd":30,"vu":2.8,"vt":84,"min":1,"max":100,"obs":""},{"cod":"000003283","desc":"PANO MULTIUSO 33X50 CM COM 300MTS BETTANIN","seg":"LIM","un":"RL","ult":"2026-12-11","qtd":2,"vu":87.86,"vt":175.72,"min":1,"max":300,"obs":""},{"cod":"000003306","desc":"PAPEL TOALHA CELULOSE 2400 FLS","seg":"LIM","un":"FD","ult":"2026-12-04","qtd":25,"vu":20.99,"vt":524.75,"min":1,"max":6,"obs":"Estoque excessivo"},{"cod":"000003711","desc":"PROTETOR AURICULAR TIPO PLUG DE SILICONE","seg":"SEG","un":"UN","ult":"2026-09-21","qtd":38,"vu":3.9,"vt":148.2,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000004193","desc":"SACO LIXO 80X90X4 100LTS C/100UND - AZUL","seg":"LIM","un":"PC","ult":"2026-11-27","qtd":260,"vu":45,"vt":11700,"min":10,"max":20,"obs":"Estoque excessivo"},{"cod":"000004195","desc":"SACO LIXO 90X40X3 40LTS C/100UND - PRETO","seg":"LIM","un":"PC","ult":"2026-12-04","qtd":130,"vu":25,"vt":3250,"min":5,"max":40,"obs":"Estoque excessivo"},{"cod":"000004196","desc":"SACO LIXO 97X97X4 200LTS C/100UND - PRETO","seg":"LIM","un":"PC","ult":"2026-12-11","qtd":167,"vu":50,"vt":8350,"min":10,"max":20,"obs":"Estoque excessivo"},{"cod":"000004197","desc":"SACO LIXO 97X97X6 200LTS C/100UND - AMARELO","seg":"LIM","un":"PC","ult":"2026-11-27","qtd":42,"vu":55,"vt":2310,"min":1,"max":100,"obs":""},{"cod":"000004198","desc":"SACO LIXO 97X97X6 200LTS C/100UND - VERDE","seg":"LIM","un":"PC","ult":"2026-11-27","qtd":37,"vu":55,"vt":2035,"min":1,"max":300,"obs":""},{"cod":"000004953","desc":"CONJUNTO MOTOQUEIRO KPS AZUL REF: 4511 TAM P CA 33330","seg":"SEG","un":"CJ","ult":"2025-10-21","qtd":7,"vu":645.8,"vt":4520.6,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000006533","desc":"CAMISA MALHA FIO 30 VERDE BANDEIRA M/C LOGOMARCA M","seg":"FAR","un":"UN","ult":"2026-12-09","qtd":13,"vu":33,"vt":429,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000006535","desc":"CAMISA MALHA FIO 30 VERDE BANDEIRA M/L LOGOMARCA G","seg":"FAR","un":"UN","ult":"2026-12-09","qtd":7,"vu":32,"vt":224,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000006536","desc":"CAMISA MALHA FIO 30 VERDE BANDEIRA M/L LOGOMARCA M","seg":"FAR","un":"UN","ult":"2026-12-11","qtd":29,"vu":30,"vt":870,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000006537","desc":"CAMISA MALHA FIO 30 VERDE BANDEIRA M/L LOGOMARCA P","seg":"FAR","un":"UN","ult":"2026-09-04","qtd":41,"vu":33,"vt":1353,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000006538","desc":"CAMISA MALHA FIO30 VERDE BANDEIRA M/C LOGOMARCA GG","seg":"FAR","un":"UN","ult":"2026-02-14","qtd":29,"vu":28,"vt":812,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000013744","desc":"ABAFADOR PELTOR 3M X5A ID 3M XA007709224 C.A 32841","seg":"SEG","un":"UN","ult":"2026-11-30","qtd":9,"vu":482.3417,"vt":4341.07,"min":1,"max":5,"obs":"Estoque excessivo"},{"cod":"000013847","desc":"BOTA PVC CANO MÉDIO Nº 35 PRETO/AMARELO WORK FLEX","seg":"SEG","un":"PR","ult":"2025-08-07","qtd":6,"vu":60.2,"vt":361.2,"min":1,"max":6,"obs":"Estoque máximo"},{"cod":"000013848","desc":"BOTA PVC CANO MÉDIO Nº 36 PRETO/AMARELO WORK FLEX","seg":"SEG","un":"PR","ult":"2026-10-16","qtd":3,"vu":54.18,"vt":162.54,"min":1,"max":7,"obs":""},{"cod":"000013849","desc":"BOTA PVC CANO MÉDIO Nº 37 PRETO/AMARELO WORK FLEX","seg":"SEG","un":"PR","ult":"2026-06-01","qtd":13,"vu":54.18,"vt":704.34,"min":1,"max":9,"obs":"Estoque excessivo"},{"cod":"000013850","desc":"BOTA PVC CANO MÉDIO Nº 38 PRETO/AMARELO WORK FLEX","seg":"SEG","un":"PR","ult":"2026-11-18","qtd":21,"vu":61.74,"vt":1296.54,"min":1,"max":7,"obs":"Estoque excessivo"},{"cod":"000013851","desc":"BOTA PVC CANO MÉDIO Nº 39 PRETO/AMARELO WORK FLEX","seg":"SEG","un":"PR","ult":"2025-03-21","qtd":23,"vu":54.18,"vt":1246.14,"min":1,"max":8,"obs":"Estoque excessivo"},{"cod":"000013852","desc":"BOTA PVC CANO MÉDIO Nº 40 PRETO/AMARELO WORK FLEX","seg":"SEG","un":"PR","ult":"2026-12-12","qtd":13,"vu":61.74,"vt":802.62,"min":1,"max":16,"obs":""},{"cod":"000013853","desc":"BOTA PVC CANO MÉDIO Nº 41 PRETO/AMARELO WORK FLEX","seg":"SEG","un":"PR","ult":"2026-12-03","qtd":12,"vu":61.74,"vt":740.88,"min":1,"max":6,"obs":"Estoque excessivo"},{"cod":"000013854","desc":"BOTA PVC CANO MÉDIO Nº 42 PRETO/AMARELO WORK FLEX","seg":"SEG","un":"PR","ult":"2026-12-05","qtd":3,"vu":61.74,"vt":185.22,"min":1,"max":3,"obs":"Estoque máximo"},{"cod":"000013855","desc":"BOTA PVC CANO MÉDIO Nº 43 PRETO/AMARELO WORK FLEX","seg":"SEG","un":"PR","ult":"2026-11-27","qtd":3,"vu":56.28,"vt":168.84,"min":1,"max":4,"obs":""},{"cod":"000013856","desc":"BOTA PVC CANO MÉDIO Nº 44 PRETO/AMARELO WORK FLEX","seg":"SEG","un":"PR","ult":"2026-11-18","qtd":1,"vu":56.28,"vt":56.28,"min":1,"max":1,"obs":"Estoque máximo"},{"cod":"000013858","desc":"BOTA PVC CANO MÉDIO Nº 34 PRETO/AMARELO WORK FLEX","seg":"SEG","un":"PR","ult":"2025-10-17","qtd":1,"vu":56.28,"vt":56.28,"min":1,"max":2,"obs":"Estoque mínimo"},{"cod":"000013946","desc":"ALCOOL 70% 1L","seg":"LIM","un":"UN","ult":"2026-12-04","qtd":6,"vu":8.5,"vt":51,"min":1,"max":10,"obs":""},{"cod":"000014231","desc":"MASCARA RESPIRADOR N95","seg":"SEG","un":"UN","ult":"2026-12-11","qtd":115,"vu":2,"vt":230,"min":1,"max":400,"obs":""},{"cod":"000014429","desc":"LUVA LATEX NITRÍLICA M PROMAT C.A. 31.944/ VOLK C.A 16.314","seg":"SEG","un":"PR","ult":"2026-12-12","qtd":95,"vu":8.82,"vt":837.9,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000015183","desc":"ÁLCOOL EM GEL 5L","seg":"LIM","un":"BB","ult":"2026-12-04","qtd":12,"vu":46.9,"vt":562.8,"min":1,"max":20,"obs":""},{"cod":"000015210","desc":"MACACÃO DUPONT EASYSAFE G CA 41223","seg":"SEG","un":"UN","ult":"2024-11-07","qtd":36,"vu":39.9,"vt":1436.4,"min":1,"max":60,"obs":""},{"cod":"000015211","desc":"MACACÃO DUPONT EASYSAFE M CA 41223","seg":"SEG","un":"UN","ult":"2025-02-08","qtd":15,"vu":45.54,"vt":683.1,"min":1,"max":40,"obs":""},{"cod":"000015298","desc":"PAPEL HIGIENICO FOLHA DUPLA HRD250 250MTS 12RLS - IPEL","seg":"LIM","un":"FR","ult":"2026-12-11","qtd":45,"vu":175.2,"vt":7884,"min":1,"max":2,"obs":"Estoque excessivo"},{"cod":"000015354","desc":"BLOQUEADOR SOLAR NEUTROGENA SUN FRESH FPS70 200ML","seg":"SEG","un":"UN","ult":"2026-11-10","qtd":17,"vu":126.99,"vt":2158.83,"min":1,"max":2,"obs":"Estoque excessivo"},{"cod":"000015601","desc":"AVENTAL BRASOPOLIS TREVIRA KP1000 LJ/PT 120 X 070 C/ ILHOS","seg":"SEG","un":"UN","ult":"2026-12-09","qtd":22,"vu":19.8295,"vt":436.25,"min":1,"max":12,"obs":"Estoque excessivo"},{"cod":"000015661","desc":"MANGUITO MANGA LONGA PROTEÇÃO UV FPS50 - PRETO","seg":"SEG","un":"PR","ult":"2026-12-04","qtd":33,"vu":11.99,"vt":395.67,"min":1,"max":20,"obs":"Estoque excessivo"},{"cod":"000015685","desc":"CALÇA MASCULINA SOCIAL JEANS PRETA 38","seg":"FAR","un":"UN","ult":"2026-05-29","qtd":1,"vu":80,"vt":80,"min":1,"max":1,"obs":"Estoque máximo"},{"cod":"000015686","desc":"CALÇA MASCULINA SOCIAL JEANS PRETA 40","seg":"FAR","un":"UN","ult":"2025-05-24","qtd":1,"vu":80,"vt":80,"min":1,"max":1,"obs":"Estoque máximo"},{"cod":"000015688","desc":"CALÇA MASCULINA SOCIAL JEANS PRETA 44","seg":"FAR","un":"UN","ult":"2025-12-16","qtd":4,"vu":80,"vt":320,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015689","desc":"CALÇA MASCULINA SOCIAL JEANS PRETA 46","seg":"FAR","un":"UN","ult":"2026-07-15","qtd":2,"vu":80,"vt":160,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015691","desc":"CALÇA FEMININA SOCIAL JEANS PRETA 40","seg":"FAR","un":"UN","ult":"2026-03-23","qtd":2,"vu":80,"vt":160,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015692","desc":"CALÇA FEMININA SOCIAL JEANS PRETA 42","seg":"FAR","un":"UN","ult":"2026-01-05","qtd":4,"vu":80,"vt":320,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015693","desc":"CALÇA FEMININA SOCIAL JEANS PRETA 44","seg":"FAR","un":"UN","ult":"2026-05-29","qtd":9,"vu":80,"vt":720,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015694","desc":"CALÇA FEMININA SOCIAL JEANS PRETA 46","seg":"FAR","un":"UN","ult":"2025-01-21","qtd":2,"vu":80,"vt":160,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015720","desc":"CALÇA FEMININA SOCIAL JEANS PRETA 48","seg":"FAR","un":"UN","ult":"2026-04-22","qtd":7,"vu":80,"vt":560,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015875","desc":"BOTA MARLUVAS 70B19E 34 MICROFIBRA CA: 35841","seg":"FAR","un":"PR","ult":"2026-09-14","qtd":5,"vu":108.3,"vt":541.5,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015876","desc":"BOTA MARLUVAS 70B19E 35 MICROFIBRA CA: 35841","seg":"FAR","un":"PR","ult":"2026-02-06","qtd":6,"vu":108.3,"vt":649.8,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015878","desc":"BOTA MARLUVAS 70B19E 37 MICROFIBRA CA: 35841","seg":"FAR","un":"PR","ult":"2026-11-10","qtd":5,"vu":115.28,"vt":576.4,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015879","desc":"BOTA MARLUVAS 70B19E 38 MICROFIBRA CA: 35841","seg":"FAR","un":"PR","ult":"2026-12-11","qtd":2,"vu":126.17,"vt":252.34,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015880","desc":"BOTA MARLUVAS 70B19E 39 MICROFIBRA CA: 35841","seg":"FAR","un":"PR","ult":"2026-11-10","qtd":1,"vu":126.17,"vt":126.17,"min":1,"max":1,"obs":"Estoque máximo"},{"cod":"000015882","desc":"BOTA MARLUVAS 70B19E 41 MICROFIBRA CA: 35841","seg":"FAR","un":"PR","ult":"2026-07-29","qtd":4,"vu":100.75,"vt":403,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000015884","desc":"BOTA MARLUVAS 70B19E 43 MICROFIBRA CA: 35841","seg":"FAR","un":"PR","ult":"2026-12-05","qtd":2,"vu":134.2675,"vt":268.54,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000016065","desc":"BOTA ELETRICISTA 70B19C M 34 C.A.34554 MARLUVAS COM COMPOSITE PT","seg":"FAR","un":"UN","ult":"2026-09-15","qtd":7,"vu":103.99,"vt":727.93,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000016157","desc":"BLUSA FEMININA M/C XGG CEDROMIX COR CINZA/ DETALHE VERDE MUSGO","seg":"FAR","un":"UN","ult":"2022-07-08","qtd":23,"vu":65,"vt":1495,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016158","desc":"BLUSA FEMININA M/C G CEDROMIX COR CINZA/ DETALHE VERDE MUSGO","seg":"FAR","un":"UN","ult":"2026-11-21","qtd":19,"vu":65,"vt":1235,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016160","desc":"BLUSA FEMININA M/C P CEDROMIX COR CINZA/ DETALHE VERDE MUSGO","seg":"FAR","un":"UN","ult":"2026-12-02","qtd":17,"vu":78,"vt":1326,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016162","desc":"CAMISA MASCULINA M/C P CEDROMIX COR CINZA/ DETALHE VERDE MUSGO","seg":"FAR","un":"UN","ult":"2026-11-19","qtd":25,"vu":78,"vt":1950,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016163","desc":"CAMISA MASCULINA M/C M CEDROMIX COR CINZA/ DETALHE VERDE MUSGO","seg":"FAR","un":"UN","ult":"2026-12-11","qtd":12,"vu":78,"vt":936,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016164","desc":"CAMISA MASCULINA M/C G CEDROMIX COR CINZA/ DETALHE VERDE MUSGO","seg":"FAR","un":"UN","ult":"2026-12-09","qtd":6,"vu":78,"vt":468,"min":1,"max":10,"obs":""},{"cod":"000016165","desc":"CAMISA MASCULINA M/C GG CEDROMIX COR CINZA/ DETALHE VERDE MUSGO","seg":"FAR","un":"UN","ult":"2026-07-17","qtd":9,"vu":65,"vt":585,"min":1,"max":10,"obs":""},{"cod":"000016166","desc":"CAMISA MASCULINA M/C XGG CEDROMIX COR CINZA/ DETALHE VERDE MUSGO","seg":"FAR","un":"UN","ult":"2023-07-24","qtd":34,"vu":68,"vt":2312,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016168","desc":"CALÇA FEM S/ BOLSOS POLICOTON VERDE MUSGO 38","seg":"FAR","un":"UN","ult":"2026-11-30","qtd":2,"vu":75,"vt":150,"min":1,"max":10,"obs":""},{"cod":"000016169","desc":"CALÇA FEM S/ BOLSOS POLICOTON VERDE MUSGO 40","seg":"FAR","un":"UN","ult":"2026-12-05","qtd":34,"vu":75,"vt":2550,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016170","desc":"CALÇA FEM S/ BOLSOS POLICOTON VERDE MUSGO 42","seg":"FAR","un":"UN","ult":"2026-11-14","qtd":17,"vu":75,"vt":1275,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016171","desc":"CALÇA FEM S/ BOLSOS POLICOTON VERDE MUSGO 44","seg":"FAR","un":"UN","ult":"2026-10-23","qtd":35,"vu":75,"vt":2625,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016172","desc":"CALÇA FEM S/ BOLSOS POLICOTON VERDE MUSGO 46","seg":"FAR","un":"UN","ult":"2026-11-21","qtd":3,"vu":64,"vt":192,"min":1,"max":10,"obs":""},{"cod":"000016173","desc":"CALÇA FEM S/ BOLSOS POLICOTON VERDE MUSGO 48","seg":"FAR","un":"UN","ult":"2025-06-07","qtd":8,"vu":75,"vt":600,"min":1,"max":10,"obs":""},{"cod":"000016174","desc":"CALÇA FEM S/ BOLSOS POLICOTON VERDE MUSGO 50","seg":"FAR","un":"UN","ult":"2026-12-10","qtd":2,"vu":75,"vt":150,"min":1,"max":10,"obs":""},{"cod":"000016175","desc":"CALÇA MASC S/ BOLSOS POLICOTON VERDE MUSGO 38","seg":"FAR","un":"UN","ult":"2026-12-03","qtd":9,"vu":75,"vt":675,"min":1,"max":10,"obs":""},{"cod":"000016176","desc":"CALÇA MASC S/ BOLSOS POLICOTON VERDE MUSGO 36","seg":"FAR","un":"UN","ult":"2026-08-19","qtd":21,"vu":75,"vt":1575,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016177","desc":"CALÇA MASC S/ BOLSOS POLICOTON VERDE MUSGO 40","seg":"FAR","un":"UN","ult":"2026-12-11","qtd":10,"vu":75,"vt":750,"min":1,"max":10,"obs":"Estoque máximo"},{"cod":"000016178","desc":"CALÇA MASC S/ BOLSOS POLICOTON VERDE MUSGO 42","seg":"FAR","un":"UN","ult":"2026-12-09","qtd":6,"vu":75,"vt":450,"min":1,"max":10,"obs":""},{"cod":"000016179","desc":"CALÇA MASC S/ BOLSOS POLICOTON VERDE MUSGO 44","seg":"FAR","un":"UN","ult":"2026-07-29","qtd":35,"vu":75,"vt":2625,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016180","desc":"CALÇA MASC S/ BOLSOS POLICOTON VERDE MUSGO 46","seg":"FAR","un":"UN","ult":"2026-11-19","qtd":3,"vu":75,"vt":225,"min":1,"max":10,"obs":""},{"cod":"000016181","desc":"CALÇA MASC S/ BOLSOS POLICOTON VERDE MUSGO 48","seg":"FAR","un":"UN","ult":"2026-06-11","qtd":3,"vu":75,"vt":225,"min":1,"max":10,"obs":""},{"cod":"000016182","desc":"CALÇA MASC S/ BOLSOS POLICOTON VERDE MUSGO 50","seg":"FAR","un":"UN","ult":"2025-11-19","qtd":2,"vu":64,"vt":128,"min":1,"max":10,"obs":""},{"cod":"000016183","desc":"CALÇA MASC S/ BOLSOS POLICOTON VERDE MUSGO 34","seg":"FAR","un":"UN","ult":"2025-03-06","qtd":18,"vu":64,"vt":1152,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000016184","desc":"CALÇA FEM S/ BOLSOS POLICOTON VERDE MUSGO 34","seg":"FAR","un":"UN","ult":"2026-08-19","qtd":4,"vu":64,"vt":256,"min":1,"max":10,"obs":""},{"cod":"000016185","desc":"CAMISA MASCULINA M/C EXGG CEDROMIX COR CINZA/ DETALHE VERDE MUSGO","seg":"FAR","un":"UN","ult":"2023-07-24","qtd":2,"vu":68,"vt":136,"min":1,"max":10,"obs":""},{"cod":"000016186","desc":"BLUSA FEMININA M/C XGG CEDROMIX COR CINZA/ DETALHE VERDE MUSGO S","seg":"FAR","un":"UN","ult":"2022-02-10","qtd":5,"vu":60,"vt":300,"min":1,"max":10,"obs":""},{"cod":"000016255","desc":"GARRAFA SQUEEZE PLÁSTICO C/ TAMPA E ALÇA 600ML","seg":"UTI","un":"UN","ult":"2026-12-09","qtd":21,"vu":13,"vt":273,"min":1,"max":90,"obs":""},{"cod":"000016296","desc":"BLUSA FEMININA M/C GG CEDROMIX COR CINZA/DETALHE VERDE MUSGO","seg":"FAR","un":"UN","ult":"2026-04-15","qtd":23,"vu":65,"vt":1495,"min":1,"max":22,"obs":"Estoque excessivo"},{"cod":"000016297","desc":"BOTA MARLUVAS 70B19E 44 MICROFIBRA CA: 35841","seg":"FAR","un":"UN","ult":"2026-08-08","qtd":4,"vu":126.17,"vt":504.68,"min":1,"max":2,"obs":"Estoque excessivo"},{"cod":"000016298","desc":"BOTA MARLUVAS 70B19E 45 MICROFIBRA CA: 35841","seg":"FAR","un":"UN","ult":"2026-08-08","qtd":1,"vu":126.17,"vt":126.17,"min":1,"max":1,"obs":"Estoque máximo"},{"cod":"000016372","desc":"SACO EM ROLO 25X35 SUPORTE PET 50 SACOS","seg":"LIM","un":"UN","ult":"2026-07-06","qtd":35,"vu":43.9,"vt":1536.5,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000016665","desc":"LUVA FENA VAQUETA RASPA PUNHO 20CM CA 42994","seg":"SEG","un":"PR","ult":"2026-01-05","qtd":2,"vu":29.465,"vt":58.93,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000016681","desc":"BALACLAVA TÉRMICA MOTOQUEIRO NA COR PRETA","seg":"SEG","un":"UN","ult":"2026-10-15","qtd":5,"vu":19.2,"vt":96,"min":1,"max":8,"obs":""},{"cod":"000016867","desc":"ABAFADOR DE RUIDO TIPO PLUG","seg":"SEG","un":"UN","ult":"2025-12-23","qtd":10,"vu":1.34,"vt":13.4,"min":1,"max":10,"obs":"Estoque máximo"},{"cod":"000016986","desc":"OCULOS PANDA KALIPSO INCOLOR CA 10344","seg":"SEG","un":"UN","ult":"2026-12-05","qtd":26,"vu":10.15,"vt":263.9,"min":1,"max":30,"obs":""},{"cod":"000017016","desc":"CAMISA MASCULINA M/C XGGG CEDROMIX COR CINZA/ DETALHE VERDE MUSGO","seg":"FAR","un":"UN","ult":"2026-12-14","qtd":2,"vu":0,"vt":0,"min":1,"max":2,"obs":"Estoque máximo"},{"cod":"000017082","desc":"LUVA NITRÍLICA PRETA CA 41.485, 38260 TAM P","seg":"SEG","un":"CX","ult":"2025-11-28","qtd":12,"vu":26,"vt":312,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000017083","desc":"LUVA NITRÍLICA PRETA CA 41.485, 38260 TAM M","seg":"SEG","un":"CX","ult":"2026-12-12","qtd":111,"vu":31.17,"vt":3459.87,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000017084","desc":"LUVA NITRÍLICA PRETA CA 41.485, 38260 TAM G","seg":"SEG","un":"CX","ult":"2026-12-12","qtd":118,"vu":31.17,"vt":3678.06,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000017165","desc":"LUVA VAQUETA DE COBERTURA C.A 26742","seg":"SEG","un":"UN","ult":"2024-06-20","qtd":12,"vu":27.9533,"vt":335.44,"min":1,"max":12,"obs":"Estoque máximo"},{"cod":"000017178","desc":"BONÉ MOD. AMERICANO MICRO CINZA CLARO","seg":"FAR","un":"UN","ult":"2026-12-05","qtd":57,"vu":14.9,"vt":849.3,"min":1,"max":50,"obs":"Estoque excessivo"},{"cod":"000017304","desc":"BONE ÁRABE EM HELANCA AZUL FECHADO COM TELA - TEKNOLUVAS","seg":"SEG","un":"UN","ult":"2025-04-15","qtd":2,"vu":99.555,"vt":199.11,"min":1,"max":5,"obs":""},{"cod":"000017487","desc":"CAPACETE MONTANA FOCUS CLASSE A TIPO III VENTILADO CA 14816","seg":"SEG","un":"UN","ult":"2025-11-25","qtd":3,"vu":208.5,"vt":625.5,"min":1,"max":10,"obs":""},{"cod":"000017616","desc":"CINTA ERG. REFLET C/SUSP. T-G DANNY","seg":"SEG","un":"UN","ult":"2026-12-03","qtd":11,"vu":96,"vt":1056,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000017744","desc":"CALÇA FEMININA EM SARJA PRETA 42","seg":"FAR","un":"UN","ult":"2026-01-13","qtd":1,"vu":95,"vt":95,"min":1,"max":1,"obs":"Estoque máximo"},{"cod":"000017745","desc":"CALÇA FEMININA EM SARJA PRETA 44","seg":"FAR","un":"UN","ult":"2026-09-28","qtd":2,"vu":95,"vt":190,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000018163","desc":"LUVA LATEX NITRÍLICA XG PROMAT C.A. 31.944/ VOLK C.A 16.314","seg":"SEG","un":"PR","ult":"2026-08-21","qtd":6,"vu":8.12,"vt":48.72,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000018165","desc":"BOTA MARLUVAS 70B19E 46 MICROFIBRA CA: 35841","seg":"FAR","un":"PR","ult":"2025-10-15","qtd":2,"vu":142.455,"vt":284.91,"min":1,"max":1,"obs":"Estoque excessivo"},{"cod":"000018280","desc":"ADAPTADORES TORNEIRA + ENGATE RAPIDO MANGUEIRA COR LARANJA/CINZA","seg":"LIM","un":"UN","ult":"2026-12-04","qtd":23,"vu":7.899,"vt":181.68,"min":1,"max":5,"obs":"Estoque excessivo"},{"cod":"000018486","desc":"CAMISA FEM PROFIT MC P MARÍTIMO-C 1259 REF 2026","seg":"FAR","un":"UN","ult":"2026-04-27","qtd":6,"vu":86,"vt":516,"min":2,"max":10,"obs":""},{"cod":"000018487","desc":"CAMISA FEM PROFIT MC M MARÍTIMO-C 1259 REF 2026","seg":"FAR","un":"UN","ult":"2026-04-27","qtd":3,"vu":86,"vt":258,"min":2,"max":10,"obs":""},{"cod":"000018488","desc":"CAMISA FEM PROFIT MC G MARÍTIMO-C 1259 REF 2026","seg":"FAR","un":"UN","ult":"2026-12-05","qtd":4,"vu":86,"vt":344,"min":2,"max":10,"obs":""},{"cod":"000018489","desc":"CAMISA FEM PROFIT MC GG MARÍTIMO-C 1259 REF 2026","seg":"FAR","un":"UN","ult":"2026-04-27","qtd":2,"vu":86,"vt":172,"min":2,"max":10,"obs":"Estoque mínimo"},{"cod":"000018490","desc":"CAMISA FEM PROFIT MC XG MARÍTIMO-C 1259 REF 2026","seg":"FAR","un":"UN","ult":"2026-04-02","qtd":2,"vu":86,"vt":172,"min":2,"max":10,"obs":"Estoque mínimo"},{"cod":"000018493","desc":"CAMISA MASC PROFIT MC M MARÍTIMO-C 1259 REF 2026","seg":"FAR","un":"UN","ult":"2026-12-02","qtd":6,"vu":86,"vt":516,"min":2,"max":10,"obs":""},{"cod":"000018494","desc":"CAMISA MASC PROFIT MC G MARÍTIMO-C 1259 REF 2026","seg":"FAR","un":"UN","ult":"2026-10-08","qtd":2,"vu":86,"vt":172,"min":2,"max":10,"obs":"Estoque mínimo"},{"cod":"000018596","desc":"CN5004757 ESCOVA CIL SA4000","seg":"MEC","un":"UN","ult":"2026-12-11","qtd":1,"vu":2878.88,"vt":2878.88,"min":1,"max":10,"obs":"Estoque mínimo"},{"cod":"000018741","desc":"SABONETE LIQUIDO NET CLEAN - 5L","seg":"LIM","un":"UN","ult":"2026-12-11","qtd":132,"vu":13.55,"vt":1788.6,"min":1,"max":200,"obs":""},{"cod":"000018753","desc":"CAPUZ EM BRIM ANTI-CHAMAS COM VELCRO CA: 37348","seg":"SEG","un":"UN","ult":"2026-11-27","qtd":12,"vu":71.15,"vt":853.8,"min":1,"max":10,"obs":"Estoque excessivo"},{"cod":"000018792","desc":"FIBRA LIMPEZA PESADA VERDE PLUS 42X","seg":"LIM","un":"UN","ult":"2026-11-09","qtd":24,"vu":5.99,"vt":143.76,"min":1,"max":50,"obs":""},{"cod":"000018832","desc":"MLD FLORAL SPARTAN 5LTS SPARTAN","seg":"LIM","un":"BB","ult":"2026-12-11","qtd":19,"vu":87.89,"vt":1669.91,"min":1,"max":200,"obs":""},{"cod":"000018883","desc":"ESCOVA PARA TUBOS DOBRÁVEL NYLON CABEÇA FLEXIVEL","seg":"LIM","un":"UN","ult":"2026-12-14","qtd":6,"vu":96.5,"vt":579,"min":1,"max":10,"obs":""},{"cod":"000018891","desc":"OMBRELONE GUARDA SOL REDONDO MADEIRA LEV - 2,40 METROS AZUL- MARINHO","seg":"EQU","un":"UN","ult":"2026-12-10","qtd":3,"vu":379,"vt":1137,"min":1,"max":10,"obs":""},{"cod":"000018910","desc":"TAMPA LIXEIRA FLIP TOP BASCULANTE INOX 24 CM","seg":"LIM","un":"UN","ult":"2026-12-11","qtd":6,"vu":109.38,"vt":656.28,"min":1,"max":100,"obs":""},{"cod":"000018930","desc":"OXYLAVFRESH 5L","seg":"LIM","un":"BB","ult":"2026-12-11","qtd":2,"vu":142.89,"vt":285.78,"min":1,"max":10,"obs":""},{"cod":"000018934","desc":"CARRO FUNCIONAL GUARDAM BRALIMPIA","seg":"LIM","un":"UN","ult":"2026-12-10","qtd":2,"vu":2700,"vt":5400,"min":1,"max":2,"obs":"Estoque máximo"},{"cod":"000018948","desc":"COLETE TIPO X LJ REFLET. NOIT. BRASCAMP","seg":"SEG","un":"UN","ult":"2026-11-26","qtd":12,"vu":11.78,"vt":141.36,"min":1,"max":12,"obs":"Estoque máximo"}]}</script>
 <div class="overlay" id="ovl" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
 <div class="toast-box" id="toasts" aria-live="polite"></div>
@@ -945,7 +1009,7 @@ function sbTela(){return new Promise(async res=>{
 });}
 function save(){
   commitDay();
-  const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[],dedet:S.dedet||[],resid:S.resid||[],cartas:S.cartas||{},equipe:S.equipe||{},event:S.event||[],audit:S.audit||[]};
+  const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[],dedet:S.dedet||[],resid:S.resid||[],cartas:S.cartas||{},equipe:S.equipe||{},os:S.os||{},rs:S.rs||{},event:S.event||[],audit:S.audit||[]};
   try{localStorage.setItem(KEY,JSON.stringify({S:out,filtro:UI.filtro}));sbPush(out);}
   catch(e){if(!warned){warned=true;toast('Armazenamento do navegador indisponível ou cheio. As alterações valem só nesta sessão.','bad');}}
 }
@@ -1062,7 +1126,7 @@ async function abrirConta(){
 
 /* ===== Visual de aplicativo no celular: barra de abas e saudação ===== */
 function montaApp(){
-  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',dedet:'Preventivas',cartas:'Cartas',bi:'BI',equipe:'Equipe',event:'Eventos',audit:'Vistorias',proc:'Planta',coment:'Ocorrências'},CNT={limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
+  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',dedet:'Preventivas',cartas:'Cartas',bi:'BI',equipe:'Equipe',os:'OS',resid:'Resíduos',event:'Eventos',audit:'Vistorias',proc:'Planta',coment:'Ocorrências'},CNT={os:'navCntO',resid:'navCntR',limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
   $$('#nav button').forEach(b=>{if(getComputedStyle(b).display==='none')return;const v=b.dataset.view,t=document.createElement('button');t.type='button';t.dataset.v=v;t.setAttribute('aria-label',b.textContent.replace(/\d+$/,'').trim());t.innerHTML=b.querySelector('svg').outerHTML+'<span>'+ROT[v]+'</span><i class="tbn"></i>';t.onclick=()=>setView(v);tb.appendChild(t);});
   const cnt=()=>$$('#tabbar button').forEach(t=>{const c=CNT[t.dataset.v],n=c?(+($('#'+c).textContent)||0):0,i=t.querySelector('.tbn');i.textContent=n>99?'99+':n;i.style.display=n?'block':'none';});
   cnt();new MutationObserver(cnt).observe($('#nav'),{childList:true,characterData:true,subtree:true});
@@ -1073,7 +1137,7 @@ function montaApp(){
 }
 
 /* ===== KPIs do topo, navegação e filtro global ===== */
-const TITLES={geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],equipe:['Equipe / Funcionários','Quadro de colaboradores, folgas, férias, atestados, faltas e coberturas'],bi:['BI / Dashboard','Indicadores e gráficos configuráveis, com exportação em PDF e Excel'],cartas:['Cartas de Dedetização','Relação importada do Excel e carta individual por lojista'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
+const TITLES={os:['Preventivas & OS','Disponibilidade das máquinas, ordens de serviço, preventivas e remanejamento'],resid:['Gestão de Resíduos','Pesagem, coleta e nível das caçambas'],geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],equipe:['Equipe / Funcionários','Quadro de colaboradores, folgas, férias, atestados, faltas e coberturas'],bi:['BI / Dashboard','Indicadores e gráficos configuráveis, com exportação em PDF e Excel'],cartas:['Cartas de Dedetização','Relação importada do Excel e carta individual por lojista'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
 function counts(){
   const A=ambs(),I=itens();
   return {tot:A.length,limpo:A.filter(a=>a.status==='limpo').length,nao:A.filter(a=>a.status==='nao').length,pend:A.filter(a=>a.status==='pendente').length,
@@ -1111,9 +1175,9 @@ function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').class
 function setFiltro(id){UI.filtro=id;UI.unid=null;UI.sel=null;UI.draft=null;UI.dirty=false;if(id!=='todas')UI.etapa=2;$('#gFilter').value=id;save();render();}
 function render(){
   /* aba Processos e Planta: só fluxo + mapa, sem o banner de indicadores */
-  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='cartas'||UI.view==='bi'||UI.view==='equipe'||UI.view==='event'||UI.view==='audit'||UI.view==='estoque')?'none':'';
+  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='cartas'||UI.view==='bi'||UI.view==='equipe'||UI.view==='os'||UI.view==='resid'||UI.view==='event'||UI.view==='audit'||UI.view==='estoque')?'none':'';
   renderKpis();
-  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,cartas:renderCartas,bi:renderBI,equipe:renderEquipe,event:renderEvent,audit:renderAudit})[UI.view]();
+  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,cartas:renderCartas,bi:renderBI,equipe:renderEquipe,os:renderOS,resid:renderResid,event:renderEvent,audit:renderAudit})[UI.view]();
 }
 
 /* ===== Módulo 1: Checklist de limpeza ===== */
@@ -2588,6 +2652,332 @@ function fqMesXls(){const R=fqMesCalc(UI.fq.cm||UI.hoje.slice(0,7));if(!R.L.leng
   const cab=docCab('RELATÓRIO MENSAL DE FALTAS — SERVIÇOS GERAIS',fqMesTxt(R)),rk=[['Pos.','Funcionário','Função','Turno','Faltas','Atestados','Dias das faltas']].concat(R.rank.map((r,k)=>[(k+1)+'º',r.f.nome,r.f.cargo||'',r.f.turno||'',r.falta,r.doente,r.datas.map(d=>d.slice(8)+'/'+d.slice(5,7)).join(', ')])),td=[['Funcionário','Matrícula','Função','Turno','Faltas','Atestados','Férias','Folgas']].concat(R.L.map(r=>[r.f.nome,r.f.mat||'',r.f.cargo||'',r.f.turno||'',r.falta,r.doente,r.ferias,r.folga]));
   if(window.XLSX){try{const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(cab.concat(rk));w1['!cols']=[8,30,26,12,10,10,40].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,w1,'Mais faltosos');const w2=XLSX.utils.aoa_to_sheet(cab.concat(td));w2['!cols']=[30,12,26,12,10,10,10,10].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,w2,'Todos os funcionários');XLSX.writeFile(wb,'faltas-'+R.ym+'.xlsx');toast('Arquivo faltas-'+R.ym+'.xlsx pronto.','ok');return;}catch(e){}}
   docXls('faltas-'+R.ym,cab.concat(rk),[8,30,26,12,10,10,40]);}
+/* ===== Preventivas & OS: disponibilidade da frota, ordens de serviço e remanejamento ===== */
+const OS_ST=[['aberta','Aberta','b-warn'],['exec','Em execução','b-neutral'],['peca','Aguardando peça','b-bad'],['concl','Concluída','b-ok']];
+const OS_PRI=[['baixa','Baixa','b-neutral'],['media','Média','b-ok'],['alta','Alta','b-warn'],['critica','Crítica','b-bad']];
+const OS_TP=[['prev','Preventiva'],['corr','Corretiva / OS']];
+const osSt=k=>OS_ST.find(x=>x[0]===k)||OS_ST[0];
+const osPri=k=>OS_PRI.find(x=>x[0]===k)||OS_PRI[1];
+const osPw=k=>Math.max(0,OS_PRI.findIndex(x=>x[0]===k));
+const osD=()=>{if(!S.os||typeof S.os!=='object'||Array.isArray(S.os))S.os={};const O=S.os;if(!Array.isArray(O.l))O.l=[];if(!Array.isArray(O.rem))O.rem=[];if(!(O.n>=0))O.n=0;return O;};
+UI.os={q:'',st:'abertas',tp:'todos',pri:'todos',eq:'todos'};
+const osAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate());};
+const osAberta=o=>o.st!=='concl';
+const osAtras=o=>osAberta(o)&&!!o.prev&&o.prev<UI.hoje;
+const osNum=o=>'OS-'+String(o.n||0).padStart(4,'0');
+const osEqp=id=>eqLista().find(e=>e.id===id)||null;
+const osTpN=k=>(OS_TP.find(x=>x[0]===k)||OS_TP[1])[1];
+function osParadas(){
+  const O=osD().l,res=[];
+  eqLista().forEach(e=>{if(e.est==='inativo')return;
+    const c=O.filter(o=>o.eq===e.id&&o.tp==='corr'&&osAberta(o));
+    if(e.est==='manut'||c.length)res.push({e:e,os:c,pw:c.reduce((m,o)=>Math.max(m,osPw(o.pri)),e.est==='manut'?1:0)});});
+  return res.sort((a,b)=>b.pw-a.pw||a.e.nome.localeCompare(b.e.nome,'pt-BR'));
+}
+function osSimilares(e,paradas){
+  const ids=new Set(paradas.map(p=>p.e.id)),nk=ctNk(e.nome),fk=ctNk(e.func||'');
+  return eqLista().filter(x=>x.id!==e.id&&x.est!=='inativo'&&!ids.has(x.id)&&(ctNk(x.nome)===nk||(fk&&ctNk(x.func||'')===fk)))
+    .sort((a,b)=>((a.loc||'')===(e.loc||''))-((b.loc||'')===(e.loc||''))||a.nome.localeCompare(b.nome,'pt-BR'));
+}
+function osImpacto(e){
+  const op=e.op&&fqNome(e.op)?fqNome(e.op):'';
+  return 'Área: '+(e.loc||'sem local definido')+(e.opT?' · turno '+e.opT:'')+(op?' · operador '+op:'');
+}
+function osKpis(){
+  const base=eqLista().filter(e=>e.est!=='inativo'),P=osParadas(),disp=base.length-P.length,pct=base.length?Math.round(disp*100/base.length):0;
+  const L=osD().l,prox=L.filter(o=>o.tp==='prev'&&osAberta(o)&&o.prev&&o.prev>=UI.hoje&&o.prev<=osAdd(UI.hoje,7));
+  const ab=L.filter(osAberta),at=ab.filter(osAtras);
+  return {base:base,P:P,disp:disp,pct:pct,prox:prox,ab:ab,at:at};
+}
+function osNavCnt(){const n=document.getElementById('navCntO');if(!n)return;const c=osKpis().at.length;n.textContent=c;n.classList.toggle('zero',!c);}
+function osLista(){
+  const U=UI.os,q=norm(U.q.trim());
+  return osD().l.filter(o=>{
+    if(U.st==='abertas'?!osAberta(o):(U.st!=='todos'&&o.st!==U.st))return false;
+    if(U.tp!=='todos'&&o.tp!==U.tp)return false;if(U.pri!=='todos'&&o.pri!==U.pri)return false;if(U.eq!=='todos'&&o.eq!==U.eq)return false;
+    if(q){const e=osEqp(o.eq)||{};if(!norm([osNum(o),o.desc,o.resp,e.nome,e.tag,e.loc].join(' ')).includes(q))return false;}
+    return true;
+  }).sort((a,b)=>(osAberta(b)-osAberta(a))||(osAtras(b)-osAtras(a))||(osPw(b.pri)-osPw(a.pri))||String(a.prev||'9').localeCompare(String(b.prev||'9')));
+}
+function osForm(id,eqPre){
+  if(SB_PAPEL!=='admin')return;
+  const O=osD(),cur=id?O.l.find(o=>o.id===id):null;if(id&&!cur)return;
+  const E=eqLista().filter(e=>e.est!=='inativo'||(cur&&cur.eq===e.id));
+  if(!E.length){toast('Cadastre os equipamentos primeiro na aba Equipamentos.','bad');return;}
+  const lbl=e=>e.tag+' · '+e.nome+(e.loc?' · '+e.loc:'');
+  const e0=cur?osEqp(cur.eq):(eqPre?osEqp(eqPre):null);
+  const m=openModal({title:cur?'Editar '+osNum(cur):'Nova OS / preventiva',body:'<div class="eq-form">'+
+    '<div class="fld w"><label for="osE">Equipamento *</label><input class="inp" id="osE" list="osEdl" autocomplete="off" placeholder="Digite a TAG ou o nome" value="'+esc(e0?lbl(e0):'')+'"><datalist id="osEdl">'+E.map(e=>'<option value="'+esc(lbl(e))+'"></option>').join('')+'</datalist><div class="note" id="osEi" style="min-height:18px"></div></div>'+
+    '<div class="fld"><label for="osT">Tipo *</label><select class="sel" id="osT" style="width:100%">'+mdOpt(OS_TP,cur?cur.tp:'corr')+'</select></div>'+
+    '<div class="fld"><label for="osP">Prioridade *</label><select class="sel" id="osP" style="width:100%">'+mdOpt(OS_PRI,cur?cur.pri:'media')+'</select></div>'+
+    (cur?'<div class="fld"><label for="osS">Estado</label><select class="sel" id="osS" style="width:100%">'+mdOpt(OS_ST,cur.st)+'</select></div>':'')+
+    '<div class="fld w"><label for="osDs">Descrição da falha / serviço *</label><input class="inp" id="osDs" maxlength="300" placeholder="Ex.: motor não liga / troca de escovas" value="'+esc(cur?cur.desc:'')+'"></div>'+
+    '<div class="fld"><label for="osR">Responsável (técnico, equipe ou empresa)</label><input class="inp" id="osR" list="osRdl" maxlength="80" placeholder="Digite ou escolha da Equipe" value="'+esc(cur?cur.resp||'':'')+'"><datalist id="osRdl">'+fqAtivos().map(f=>'<option value="'+esc(f.nome)+'"></option>').join('')+'</datalist></div>'+
+    '<div class="fld"><label for="osV" id="osVl">Previsão de retorno *</label><input class="inp" id="osV" type="date" value="'+esc(cur?cur.prev||'':'')+'"></div>'+
+    '<div class="fld" id="osRcW"><label for="osRc">Repetir a cada (dias, opcional)</label><input class="inp" id="osRc" type="number" min="0" max="3650" inputmode="numeric" placeholder="Ex.: 30" value="'+esc(cur&&cur.rec?cur.rec:'')+'"></div>'+
+    '<div class="fld w" id="osMW"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="osM"'+(cur?(cur.est0!==undefined?' checked':''):' checked')+'> Marcar o equipamento como "Em manutenção" (parado) enquanto a OS estiver aberta</label></div></div><p class="err" id="osErr" style="min-height:18px"></p>',
+    foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="osOk">'+(cur?'Salvar':'Registrar')+'</button>'});
+  const ei=$('#osE',m),acha=()=>{const t=ei.value.trim();if(!t)return null;let x=E.find(e=>lbl(e)===t);if(x)return x;const k=norm(t),c=E.filter(e=>norm(e.tag+' '+e.nome).includes(k));return c.length===1?c[0]:null;};
+  const sync=()=>{const e=acha();$('#osEi',m).textContent=e?osImpacto(e)+(e.est==='manut'?' · já está em manutenção':''):'';
+    const pv=$('#osT',m).value==='prev';$('#osVl',m).textContent=pv?'Data programada *':'Previsão de retorno *';$('#osRcW',m).style.display=pv?'':'none';$('#osMW',m).style.display=pv?'none':'';};
+  ei.addEventListener('input',sync);$('#osT',m).addEventListener('change',sync);sync();
+  $('#osOk',m).onclick=()=>{
+    const er=$('#osErr',m),e=acha(),tp=$('#osT',m).value,pri=$('#osP',m).value,desc=$('#osDs',m).value.trim().replace(/\s+/g,' '),resp=$('#osR',m).value.trim(),prev=$('#osV',m).value,rec=Math.max(0,Math.min(3650,parseInt($('#osRc',m).value,10)||0));
+    if(!e){er.textContent='Escolha um equipamento da lista.';return;}
+    if(!desc){er.textContent='Descreva a falha ou o serviço.';return;}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(prev)){er.textContent='Informe a data prevista.';return;}
+    const rf=(fqAchaNome(resp)||{}).id||'';
+    if(cur){Object.assign(cur,{eq:e.id,tp:tp,pri:pri,desc:desc,resp:resp,rf:rf,prev:prev,rec:tp==='prev'?rec:0});
+      const ns=$('#osS',m).value;if(ns!==cur.st){if(ns==='concl')osConcluir(cur);else{cur.st=ns;delete cur.conc;}}
+      logEv('info','OS editada: '+osNum(cur)+' · '+e.nome+' ('+e.tag+').');}
+    else{const o={id:mdId('os'),n:++O.n,t:Date.now(),eq:e.id,tp:tp,pri:pri,st:'aberta',desc:desc,resp:resp,rf:rf,prev:prev,rec:tp==='prev'?rec:0};
+      if(tp==='corr'&&$('#osM',m).checked&&e.est!=='manut'){o.est0=e.est;e.est='manut';e.t=Date.now();}
+      O.l.push(o);logEv('info',(tp==='prev'?'Preventiva agendada: ':'OS aberta: ')+osNum(o)+' · '+e.nome+' ('+e.tag+') · prioridade '+osPri(pri)[1].toLowerCase()+'.');}
+    save();closeModal();render();toast(cur?'OS atualizada.':'Registrado como '+osNum(O.l[O.l.length-1])+'.','ok');
+  };
+}
+function osConcluir(o){
+  const O=osD(),e=osEqp(o.eq);o.st='concl';o.conc=Date.now();
+  if(o.tp==='corr'&&e&&e.est==='manut'&&o.est0!==undefined&&!O.l.some(x=>x!==o&&x.eq===o.eq&&x.tp==='corr'&&osAberta(x))){e.est=o.est0&&o.est0!=='manut'?o.est0:'bom';e.t=Date.now();}
+  let extra='';
+  if(o.tp==='prev'&&o.rec>0){const n={id:mdId('os'),n:++O.n,t:Date.now(),eq:o.eq,tp:'prev',pri:o.pri,st:'aberta',desc:o.desc,resp:o.resp,rf:o.rf||'',prev:osAdd(UI.hoje,o.rec),rec:o.rec};O.l.push(n);extra=' Próxima preventiva agendada: '+osNum(n)+' em '+fmtDia(n.prev)+'.';}
+  logEv('info','OS concluída: '+osNum(o)+' · '+(e?e.nome+' ('+e.tag+')':'')+'.'+extra);
+  return extra;
+}
+async function osExcluir(id){
+  const O=osD(),o=O.l.find(x=>x.id===id);if(!o)return;
+  if(!await askConfirm('Excluir '+osNum(o)+'? Não dá para desfazer (só pelo backup).','Excluir'))return;
+  O.l=O.l.filter(x=>x.id!==id);logEv('info','OS excluída: '+osNum(o)+'.');save();render();toast('OS excluída.','ok');
+}
+function osRem(simId,destEqId){
+  if(SB_PAPEL!=='admin')return;
+  const E=eqLista().filter(e=>e.est!=='inativo'),dst=destEqId?osEqp(destEqId):null,sim0=simId?osEqp(simId):null;
+  if(!E.length){toast('Não há equipamentos cadastrados.','bad');return;}
+  const lbl=e=>e.tag+' · '+e.nome+(e.loc?' · '+e.loc:''),locs=[...new Set(eqLista().map(e=>e.loc).filter(Boolean))];
+  const m=openModal({title:'Remanejar equipamento / equipe',body:'<div class="eq-form">'+
+    '<div class="fld w"><label for="rmE">Equipamento que vai ser remanejado *</label><input class="inp" id="rmE" list="rmEdl" autocomplete="off" placeholder="Digite a TAG ou o nome" value="'+esc(sim0?lbl(sim0):'')+'"><datalist id="rmEdl">'+E.map(e=>'<option value="'+esc(lbl(e))+'"></option>').join('')+'</datalist></div>'+
+    '<div class="fld"><label for="rmP">Para a área / setor *</label><input class="inp" id="rmP" list="rmPdl" maxlength="80" value="'+esc(dst?dst.loc||'':'')+'"><datalist id="rmPdl">'+locs.map(l=>'<option value="'+esc(l)+'"></option>').join('')+'</datalist></div>'+
+    '<div class="fld"><label for="rmF">Equipe / operador que acompanha</label><select class="sel" id="rmF" style="width:100%">'+fqOpcoes('','(só a máquina)')+'</select></div>'+
+    '<div class="fld"><label for="rmV">Devolver até (opcional)</label><input class="inp" id="rmV" type="date"></div>'+
+    '<div class="fld w"><label for="rmM">Motivo</label><input class="inp" id="rmM" maxlength="160" value="'+esc(dst?'Cobertura de '+dst.nome+' ('+dst.tag+') parado':'')+'"></div></div><p class="note" id="rmI" style="min-height:18px"></p><p class="err" id="rmErr" style="min-height:18px"></p>',
+    foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="rmOk">Registrar remanejamento</button>'});
+  const ei=$('#rmE',m),acha=()=>{const t=ei.value.trim();if(!t)return null;let x=E.find(e=>lbl(e)===t);if(x)return x;const k=norm(t),c=E.filter(e=>norm(e.tag+' '+e.nome).includes(k));return c.length===1?c[0]:null;};
+  const info=()=>{const e=acha();$('#rmI',m).textContent=e?'Hoje está em: '+(e.loc||'sem local definido')+(e.est==='manut'?' (em manutenção)':''):'';};ei.addEventListener('input',info);info();
+  $('#rmOk',m).onclick=()=>{
+    const er=$('#rmErr',m),e=acha(),para=$('#rmP',m).value.trim().replace(/\s+/g,' ');
+    if(!e){er.textContent='Escolha o equipamento na lista.';return;}
+    if(!para){er.textContent='Informe a área de destino.';return;}
+    if(norm(para)===norm(e.loc||'')){er.textContent='O equipamento já está nessa área.';return;}
+    const fid=$('#rmF',m).value,fx=fid?fqD().f.find(f=>f.id===fid):null,ate=$('#rmV',m).value;
+    const r={id:mdId('rm'),t:Date.now(),dia:UI.hoje,eq:e.id,de:e.loc||'',para:para,fn:fx?fx.id:'',fnN:fx?fx.nome:'',mot:$('#rmM',m).value.trim(),ate:/^\d{4}-\d{2}-\d{2}$/.test(ate)?ate:'',opAnt:e.op||'',opTAnt:e.opT||'',cobre:destEqId||'',ativo:1};
+    osD().rem.push(r);e.loc=para;if(fx){e.op=fx.id;e.opT=fx.turno||e.opT||'';}e.t=Date.now();
+    logEv('info','Remanejamento: '+e.nome+' ('+e.tag+') de '+(r.de||'sem local')+' para '+para+(fx?' com '+fx.nome:'')+'.');
+    save();closeModal();render();toast('Remanejado para '+para+'.','ok');
+  };
+}
+function osDevolver(id){
+  const r=osD().rem.find(x=>x.id===id),e=r&&osEqp(r.eq);if(!r||!r.ativo||SB_PAPEL!=='admin')return;
+  if(e){e.loc=r.de;if(r.fn){e.op=r.opAnt||'';e.opT=r.opTAnt||'';}e.t=Date.now();}
+  r.ativo=0;r.dev=Date.now();logEv('info','Remanejamento devolvido: '+(e?e.nome+' ('+e.tag+')':'')+' voltou para '+(r.de||'o local de origem')+'.');save();render();toast('Equipamento devolvido à área de origem.','ok');
+}
+function osBadge(c,t){return '<span class="badge '+c+'">'+esc(t)+'</span>';}
+function osFiltTxt(){const U=UI.os;return 'Posição de '+fmtDia(UI.hoje)+' · Estado: '+(U.st==='abertas'?'em andamento':U.st==='todos'?'todos':osSt(U.st)[1])+' · Tipo: '+(U.tp==='todos'?'todos':osTpN(U.tp))+' · Prioridade: '+(U.pri==='todos'?'todas':osPri(U.pri)[1]);}
+function osResumoTxt(){const K=osKpis();return 'Disponibilidade da frota: '+K.pct+'% ('+K.disp+' de '+K.base.length+') · Parados: '+K.P.length+' · Preventivas nos próximos 7 dias: '+K.prox.length+' · OS em aberto: '+K.ab.length+' (atrasadas: '+K.at.length+')';}
+const osLinhas=()=>osLista().map(o=>{const e=osEqp(o.eq)||{};return [osNum(o),e.nome||'(removido)',e.tag||'',e.loc||'',osTpN(o.tp),osPri(o.pri)[1],osSt(o.st)[1],o.desc,o.resp||'',o.prev?fmtDia(o.prev):'',osAtras(o)?'Atrasada':'',o.conc?new Date(o.conc).toLocaleDateString('pt-BR'):''];});
+const osLinhasPar=()=>osParadas().map(p=>[p.e.nome,p.e.tag,p.e.loc||'',p.os.map(o=>osNum(o)+' ('+osPri(o.pri)[1]+')').join(', ')||'Em manutenção (sem OS)',osImpacto(p.e),osSimilares(p.e,osParadas()).map(s=>s.tag+' · '+(s.loc||'sem local')).join('; ')||'Nenhum similar disponível']);
+const osLinhasRem=()=>osD().rem.slice().reverse().map(r=>{const e=osEqp(r.eq)||{};return [fmtDia(r.dia),e.nome||'(removido)',e.tag||'',r.de||'—',r.para,r.fnN||'',r.mot||'',r.ate?fmtDia(r.ate):'',r.ativo?'Ativo':'Devolvido'];});
+function osPdf(){
+  const L=osLinhas(),P=osLinhasPar(),R=osLinhasRem().filter(r=>r[8]==='Ativo');
+  if(!L.length&&!P.length){toast('Não há dados para exportar com esses filtros.','bad');return;}
+  const tb=(h,rows,f)=>'<table class="dp-t"><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr'+(f&&f(r)?' style="background:#fef2f2"':'')+'>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  docImprimir('Preventivas & OS — Serviços Gerais','<p class="dp-p"><b>'+esc(osFiltTxt())+'</b><br>'+esc(osResumoTxt())+'</p>'+
+    (P.length?'<h3>Equipamentos parados hoje</h3>'+tb(['Equipamento','TAG','Local','OS / situação','Impacto','Similares disponíveis'],P):'')+
+    '<h3>Ordens de serviço e preventivas</h3>'+(L.length?tb(['Nº','Equipamento','TAG','Local','Tipo','Prioridade','Estado','Descrição','Responsável','Previsão','Prazo','Concluída em'],L,r=>r[10]==='Atrasada'):'<p class="dp-p">Nenhuma OS com esses filtros.</p>')+
+    (R.length?'<h3>Remanejamentos ativos</h3>'+tb(['Data','Equipamento','TAG','De','Para','Equipe','Motivo','Devolver até','Situação'],R):''));
+}
+function osXls(){
+  const L=osLinhas(),P=osLinhasPar(),R=osLinhasRem();
+  if(!L.length&&!P.length){toast('Não há dados para exportar com esses filtros.','bad');return;}
+  const a=docCab('PREVENTIVAS & OS — SERVIÇOS GERAIS',osFiltTxt()+' · '+osResumoTxt());
+  if(P.length)a.push(['EQUIPAMENTOS PARADOS HOJE'],['Equipamento','TAG','Local','OS / situação','Impacto','Similares disponíveis'],...P,[]);
+  a.push(['ORDENS DE SERVIÇO E PREVENTIVAS'],['Nº','Equipamento','TAG','Local','Tipo','Prioridade','Estado','Descrição','Responsável','Previsão','Prazo','Concluída em'],...L);
+  if(R.length)a.push([],['REMANEJAMENTOS'],['Data','Equipamento','TAG','De','Para','Equipe','Motivo','Devolver até','Situação'],...R);
+  docXls('preventivas-os-'+UI.hoje,a,[12,28,14,22,18,14,16,40,24,14,12,14]);
+}
+function renderOS(){
+  const v=$('#v-os'),U=UI.os,adm=SB_PAPEL==='admin';
+  if(!v.dataset.ok){v.dataset.ok=1;
+    v.innerHTML='<div class="stack"><div class="cards4" id="osCards" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>'+
+     '<div class="card" id="osParCard"><div class="sec-title"><div><h3>Máquinas paradas e remanejamento</h3><p>Equipamentos em manutenção ou com OS corretiva aberta, com o impacto na área e os similares disponíveis.</p></div></div><div class="tbl-wrap"><table><thead><tr><th>Equipamento</th><th>OS / situação</th><th>Impacto na área / turno</th><th>Similares disponíveis</th></tr></thead><tbody id="osParBody"></tbody></table></div></div>'+
+     '<div class="card"><div class="eq-bar"><input class="inp grow" id="osQ" type="search" placeholder="Buscar OS, equipamento, TAG, responsável..." aria-label="Buscar"><select class="sel" id="osFs" aria-label="Estado"></select><select class="sel" id="osFt" aria-label="Tipo"></select><select class="sel" id="osFp" aria-label="Prioridade"></select><select class="sel" id="osFe" aria-label="Equipamento"></select></div>'+
+     '<div class="eq-bar" style="margin:12px 0"><span class="note" id="osCnt"></span><span style="flex:1"></span><button class="btn btn-p so-adm" id="osNovo" type="button">'+ic('plus')+'Nova OS / preventiva</button><button class="btn so-adm" id="osRemBtn" type="button">Remanejar equipamento</button><button class="btn" id="osPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn" id="osXls" type="button">'+ic('down')+'Exportar Excel</button></div>'+
+     '<div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Equipamento</th><th>Tipo</th><th>Prioridade</th><th>Estado</th><th>Descrição</th><th>Responsável</th><th>Previsão</th><th class="so-adm"></th></tr></thead><tbody id="osBody"></tbody></table></div></div>'+
+     '<div class="card"><div class="sec-title"><div><h3>Remanejamentos entre áreas</h3><p>Histórico de máquinas e equipes movidas para manter a cobertura do turno.</p></div></div><div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Equipamento</th><th>De → Para</th><th>Equipe</th><th>Motivo</th><th>Situação</th><th class="so-adm"></th></tr></thead><tbody id="osRemBody"></tbody></table></div></div></div>';
+    $('#osQ').oninput=e=>{U.q=e.target.value;renderOS();};
+    $('#osFs').onchange=e=>{U.st=e.target.value;renderOS();};$('#osFt').onchange=e=>{U.tp=e.target.value;renderOS();};$('#osFp').onchange=e=>{U.pri=e.target.value;renderOS();};$('#osFe').onchange=e=>{U.eq=e.target.value;renderOS();};
+    $('#osNovo').onclick=()=>osForm(null);$('#osRemBtn').onclick=()=>osRem(null,null);$('#osPdf').onclick=osPdf;$('#osXls').onclick=osXls;
+    v.addEventListener('click',e=>{const b=e.target.closest('[data-osed],[data-osdel],[data-osrem],[data-osdev],[data-osnova]');if(!b||SB_PAPEL!=='admin')return;
+      if(b.dataset.osed)osForm(b.dataset.osed);else if(b.dataset.osdel)osExcluir(b.dataset.osdel);else if(b.dataset.osdev)osDevolver(b.dataset.osdev);else if(b.dataset.osnova)osForm(null,b.dataset.osnova);
+      else if(b.dataset.osrem){const a=b.dataset.osrem.split(':');osRem(a[0],a[1]);}});
+    v.addEventListener('change',e=>{const t=e.target;if(!t.dataset.osst||SB_PAPEL!=='admin')return;const o=osD().l.find(x=>x.id===t.dataset.osst);if(!o)return;
+      let msg='Estado atualizado.';if(t.value==='concl')msg='OS concluída.'+osConcluir(o);else{o.st=t.value;delete o.conc;}save();render();toast(msg,'ok');});
+  }
+  const K=osKpis(),L=eqLista(),eqs=L.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  $('#osCards').innerHTML=statCard(K.pct>=90?'tone-green':K.pct>=75?'tone-amber':'tone-red','check',K.base.length?K.pct+'%':'—','Disponibilidade da frota',K.disp+' de '+K.base.length+' operacionais',['Operacionais',K.pct,K.pct>=90?'f-green':K.pct>=75?'f-amber':'f-red'])+
+    statCard(K.P.length?'tone-red':'tone-green','wrench',K.P.length,'Equipamentos parados hoje',K.P.slice(0,3).map(p=>esc(p.e.tag)).join(', ')||'Nenhum parado')+
+    statCard(K.prox.length?'tone-amber':'tone-blue','cal2',K.prox.length,'Preventivas nos próximos 7 dias',K.prox.length?'Até '+fmtDia(osAdd(UI.hoje,7)):'Nada vencendo')+
+    statCard(K.at.length?'tone-red':'tone-blue','alert',K.ab.length+' / '+K.at.length,'OS em aberto / atrasadas',K.at.length?K.at.length+' passaram do prazo':'Nenhuma atrasada');
+  const nPar=K.P;
+  $('#osParBody').innerHTML=nPar.length?nPar.map(p=>{const e=p.e,sims=osSimilares(e,nPar),crit=p.pw>=2;
+    return '<tr class="'+(crit?'os-r-crit':'')+'"><td style="min-width:170px"><b>'+esc(e.nome)+'</b><div class="note">'+esc(e.tag)+' · '+esc(e.loc||'sem local')+'</div>'+(crit?'<div>'+osBadge('b-bad','PARADA CRÍTICA')+'</div>':'')+'</td>'+
+     '<td>'+(p.os.length?p.os.map(o=>'<div>'+osBadge(osPri(o.pri)[2],osNum(o)+' · '+osPri(o.pri)[1])+' '+osBadge(osSt(o.st)[2],osSt(o.st)[1])+'</div>').join(''):osBadge('b-warn','Em manutenção (sem OS)')+(adm?'<div><button class="btn btn-sm" data-osnova="'+esc(e.id)+'">Abrir OS</button></div>':''))+'</td>'+
+     '<td>'+esc(osImpacto(e))+'</td><td>'+(sims.length?sims.slice(0,4).map(s=>{const igual=(s.loc||'')===(e.loc||'');return '<div style="margin-bottom:4px"><b>'+esc(s.tag)+'</b> '+esc(s.nome)+' <span class="note">· '+esc(s.loc||'sem local')+(igual?' (já na mesma área)':'')+'</span>'+(adm&&!igual?' <button class="btn btn-sm" data-osrem="'+esc(s.id)+':'+esc(e.id)+'">Remanejar para cá</button>':'')+'</div>';}).join(''):'<span class="note" style="color:var(--bad)">Nenhum equipamento similar disponível</span>')+'</td></tr>';}).join(''):'<tr><td colspan="4" class="empty">Nenhuma máquina parada hoje. Frota 100% disponível.</td></tr>';
+  const fs=$('#osFs');fs.innerHTML='<option value="abertas">Em andamento</option>'+mdOpt(OS_ST,U.st)+'<option value="todos">Todos os estados</option>';fs.value=U.st;
+  $('#osFt').innerHTML='<option value="todos">Todos os tipos</option>'+mdOpt(OS_TP,U.tp);$('#osFt').value=U.tp;
+  $('#osFp').innerHTML='<option value="todos">Todas as prioridades</option>'+mdOpt(OS_PRI,U.pri);$('#osFp').value=U.pri;
+  if(U.eq!=='todos'&&!L.some(e=>e.id===U.eq))U.eq='todos';
+  $('#osFe').innerHTML='<option value="todos">Todos os equipamentos</option>'+eqs.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.tag+' · '+e.nome)+'</option>').join('');$('#osFe').value=U.eq;
+  const F=osLista();$('#osCnt').textContent=F.length+' de '+osD().l.length+' registro'+(osD().l.length===1?'':'s');
+  $('#osBody').innerHTML=F.length?F.map(o=>{const e=osEqp(o.eq),s=osSt(o.st),at=osAtras(o),par=e&&osAberta(o)&&o.tp==='corr'&&osPw(o.pri)>=2;
+    return '<tr class="'+(par?'os-r-crit':'')+'"><td class="num"><b>'+esc(osNum(o))+'</b></td><td style="min-width:150px"><b>'+esc(e?e.nome:'(equipamento removido)')+'</b><div class="note">'+esc(e?e.tag+' · '+(e.loc||'sem local'):'')+'</div></td><td>'+esc(osTpN(o.tp))+'</td><td>'+osBadge(osPri(o.pri)[2],osPri(o.pri)[1])+'</td>'+
+     '<td>'+(adm?'<select class="sel" data-osst="'+esc(o.id)+'" aria-label="Estado">'+mdOpt(OS_ST,o.st)+'</select>':osBadge(s[2],s[1]))+(o.conc?'<div class="note">em '+new Date(o.conc).toLocaleDateString('pt-BR')+'</div>':'')+'</td>'+
+     '<td style="min-width:150px">'+esc(o.desc)+'</td><td>'+(o.resp?esc(o.resp)+(o.rf&&fqAviso(o.rf)?'<div class="note" style="color:#b45309">'+esc(fqAviso(o.rf))+'</div>':''):'<span class="note">—</span>')+'</td>'+
+     '<td>'+(o.prev?esc(fmtDia(o.prev)):'<span class="note">—</span>')+(at?'<div>'+osBadge('b-bad','Atrasada')+'</div>':'')+'</td><td class="n so-adm" style="white-space:nowrap"><button class="btn btn-sm" data-osed="'+esc(o.id)+'">Editar</button> <button class="btn btn-sm" data-osdel="'+esc(o.id)+'" style="color:#b91c1c">Excluir</button></td></tr>';}).join(''):'<tr><td colspan="9" class="empty">'+(osD().l.length?'Nenhuma OS com esses filtros.':'Nenhuma OS ou preventiva registrada ainda.'+(adm?' Use "Nova OS / preventiva".':''))+'</td></tr>';
+  const R=osD().rem.slice().reverse();
+  $('#osRemBody').innerHTML=R.length?R.map(r=>{const e=osEqp(r.eq);return '<tr><td>'+esc(fmtDia(r.dia))+'</td><td><b>'+esc(e?e.nome:'(removido)')+'</b><div class="note">'+esc(e?e.tag:'')+'</div></td><td>'+esc(r.de||'—')+' → <b>'+esc(r.para)+'</b></td><td>'+(r.fnN?esc(r.fnN):'<span class="note">só a máquina</span>')+'</td><td>'+esc(r.mot||'')+(r.ate?'<div class="note">Devolver até '+esc(fmtDia(r.ate))+(r.ativo&&r.ate<UI.hoje?' · atrasado':'')+'</div>':'')+'</td><td>'+(r.ativo?osBadge('b-warn','Remanejado'):osBadge('b-neutral','Devolvido'))+'</td><td class="n so-adm">'+(r.ativo?'<button class="btn btn-sm" data-osdev="'+esc(r.id)+'">Devolver</button>':'')+'</td></tr>';}).join(''):'<tr><td colspan="7" class="empty">Nenhum remanejamento registrado.</td></tr>';
+  osNavCnt();
+}
+
+/* ===== Gestão de Resíduos: pesagem, coleta e nível das caçambas ===== */
+const RS_TP=[['org','Orgânico','b-ok',1],['rec','Reciclável','b-neutral',1],['oleo','Óleo / Especial','b-warn',1],['rej','Rejeito','b-bad',0]];
+const RS_ST=[['uso','Em uso','b-ok',50],['crit','Nível crítico','b-warn',85],['cheia','Cheia / Aguardando retirada','b-bad',100],['colet','Coletada / Transporte externo','b-neutral',0]];
+const RS_TURNOS=['Manhã','Tarde','Noite'];
+const RS_AREAS=['Praça de Alimentação','Mall','Lojas','Doca Principal','Doca Secundária'];
+const rsTp=k=>RS_TP.find(x=>x[0]===k)||RS_TP[3];
+const rsSt=k=>RS_ST.find(x=>x[0]===k)||RS_ST[0];
+const rsD=()=>{if(!S.rs||typeof S.rs!=='object'||Array.isArray(S.rs))S.rs={};if(!Array.isArray(S.rs.l))S.rs.l=[];return S.rs;};
+UI.rs={dia:'',turno:'todos',tp:'todos',area:'todos',un:'kg'};
+const rsTurnoDe=h=>{h=parseInt(String(h).slice(0,2),10);return h<12?'Manhã':h<18?'Tarde':'Noite';};
+const rsKey=r=>(r.dia||'')+' '+(r.hora||'00:00');
+const rsNivel=r=>{const n=r.niv;return n!==''&&n!=null&&Number.isFinite(+n)?Math.max(0,Math.min(100,+n)):rsSt(r.st)[3];};
+const rsFmtKg=n=>nfm(Math.round(n*10)/10);
+const rsPeso=(kg,un)=>un==='t'?(Math.round(kg)/1000).toLocaleString('pt-BR',{maximumFractionDigits:3})+' t':rsFmtKg(kg)+' kg';
+function rsCacambas(){
+  const m={};rsD().l.forEach(r=>{const k=r.area+'|'+r.tp;if(!m[k]||rsKey(r)>=rsKey(m[k]))m[k]=r;});
+  return Object.keys(m).map(k=>m[k]).sort((a,b)=>a.area.localeCompare(b.area,'pt-BR')||a.tp.localeCompare(b.tp));
+}
+const rsCritica=r=>r.st==='crit'||r.st==='cheia';
+function rsKpis(){
+  const hoje=rsD().l.filter(r=>r.dia===UI.hoje),kg=hoje.reduce((s,r)=>s+(+r.kg||0),0);
+  const reap=hoje.filter(r=>rsTp(r.tp)[3]).reduce((s,r)=>s+(+r.kg||0),0),pr=kg?Math.round(reap*100/kg):0;
+  const C=rsCacambas(),crit=C.filter(rsCritica),tn=rsTurnoDe(new Date().getHours());
+  const pend=C.filter(r=>r.st!=='colet'&&r.dia===UI.hoje&&(r.turno||rsTurnoDe(r.hora))===tn);
+  return {hoje:hoje,kg:kg,reap:reap,pr:pr,C:C,crit:crit,pend:pend,tn:tn};
+}
+function rsNavCnt(){const n=document.getElementById('navCntR');if(!n)return;const c=rsCacambas().filter(rsCritica).length;n.textContent=c;n.classList.toggle('zero',!c);}
+function rsLista(){
+  const U=UI.rs;
+  return rsD().l.filter(r=>(!U.dia||r.dia===U.dia)&&(U.turno==='todos'||r.turno===U.turno)&&(U.tp==='todos'||r.tp===U.tp)&&(U.area==='todos'||r.area===U.area))
+    .sort((a,b)=>rsKey(b).localeCompare(rsKey(a))||(b.t||0)-(a.t||0));
+}
+function rsForm(id,pre){
+  if(SB_PAPEL!=='admin')return;
+  const D=rsD(),cur=id?D.l.find(r=>r.id===id):null;if(id&&!cur)return;
+  const now=new Date(),hh=p2(now.getHours())+':'+p2(now.getMinutes());
+  const v=(k,d)=>esc(cur?(cur[k]==null?'':cur[k]):(pre&&pre[k]!=null?pre[k]:(d==null?'':d)));
+  const areas=[...new Set(RS_AREAS.concat(D.l.map(r=>r.area).filter(Boolean)))];
+  const m=openModal({title:cur?'Editar registro':'Registrar pesagem / coleta',body:'<div class="eq-form">'+
+    '<div class="fld"><label for="rsDia">Data *</label><input class="inp" id="rsDia" type="date" max="'+UI.hoje+'" value="'+v('dia',UI.hoje)+'"></div>'+
+    '<div class="fld"><label for="rsHo">Hora *</label><input class="inp" id="rsHo" type="time" value="'+v('hora',hh)+'"></div>'+
+    '<div class="fld"><label for="rsTu">Turno *</label><select class="sel" id="rsTu" style="width:100%">'+mdOpt(RS_TURNOS,cur?cur.turno:rsTurnoDe(hh))+'</select></div>'+
+    '<div class="fld"><label for="rsAr">Área / doca *</label><input class="inp" id="rsAr" list="rsArdl" maxlength="60" placeholder="Ex.: Doca Principal" value="'+v('area')+'"><datalist id="rsArdl">'+areas.map(a=>'<option value="'+esc(a)+'"></option>').join('')+'</datalist></div>'+
+    '<div class="fld"><label for="rsTp">Tipo de resíduo *</label><select class="sel" id="rsTp" style="width:100%">'+mdOpt(RS_TP,cur?cur.tp:(pre&&pre.tp)||'org')+'</select></div>'+
+    '<div class="fld"><label for="rsKg">Peso (kg) *</label><input class="inp" id="rsKg" type="number" min="0" step="any" inputmode="decimal" placeholder="Ex.: 120,5" value="'+v('kg')+'"></div>'+
+    '<div class="fld"><label for="rsVo">Volumes / MTR (opcional)</label><input class="inp" id="rsVo" maxlength="60" placeholder="Ex.: 4 sacos · MTR 1234" value="'+v('vol')+'"></div>'+
+    '<div class="fld"><label for="rsSt">Status da caçamba / coleta *</label><select class="sel" id="rsSt" style="width:100%">'+mdOpt(RS_ST,cur?cur.st:'uso')+'</select></div>'+
+    '<div class="fld"><label for="rsNv">Nível da caçamba (%)</label><input class="inp" id="rsNv" type="number" min="0" max="100" inputmode="numeric" placeholder="Automático pelo status" value="'+v('niv')+'"></div>'+
+    '<div class="fld w"><label for="rsRe">Responsável</label><input class="inp" id="rsRe" list="rsRedl" maxlength="80" placeholder="Digite ou escolha da Equipe" value="'+v('resp')+'"><datalist id="rsRedl">'+fqAtivos().map(f=>'<option value="'+esc(f.nome)+'"></option>').join('')+'</datalist></div></div><p class="err" id="rsErr" style="min-height:18px"></p>',
+    foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="rsOk">'+(cur?'Salvar':'Registrar')+'</button>'});
+  $('#rsHo',m).addEventListener('change',()=>{if($('#rsHo',m).value)$('#rsTu',m).value=rsTurnoDe($('#rsHo',m).value);});
+  $('#rsOk',m).onclick=()=>{
+    const er=$('#rsErr',m),dia=$('#rsDia',m).value,hora=$('#rsHo',m).value,area=$('#rsAr',m).value.trim().replace(/\s+/g,' '),kg=parseFloat($('#rsKg',m).value),st=$('#rsSt',m).value,nv=$('#rsNv',m).value.trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dia)||dia>UI.hoje){er.textContent='Informe uma data válida (não pode ser futura).';return;}
+    if(!/^\d{2}:\d{2}$/.test(hora)){er.textContent='Informe a hora.';return;}
+    if(!area){er.textContent='Informe a área / doca.';return;}
+    if(!(kg>=0)||kg>1e6||(!(kg>0)&&st!=='colet')){er.textContent='Digite o peso em kg (maior que zero).';return;}
+    if(nv!==''&&!(+nv>=0&&+nv<=100)){er.textContent='O nível deve ficar entre 0 e 100.';return;}
+    const d={dia:dia,hora:hora,turno:$('#rsTu',m).value,area:area,tp:$('#rsTp',m).value,kg:Math.round(kg*100)/100,vol:$('#rsVo',m).value.trim(),st:st,niv:nv===''?'':+nv,resp:$('#rsRe',m).value.trim()};
+    if(cur){Object.assign(cur,d);logEv('info','Registro de resíduo editado: '+area+' · '+rsTp(d.tp)[1]+'.');}
+    else{D.l.push(Object.assign({id:mdId('rs'),t:Date.now()},d));logEv('info','Resíduo registrado: '+rsFmtKg(d.kg)+' kg de '+rsTp(d.tp)[1].toLowerCase()+' em '+area+' ('+rsSt(st)[1].toLowerCase()+').');}
+    save();closeModal();render();toast(cur?'Registro atualizado.':'Registro salvo.','ok');
+  };
+}
+function rsColetar(r){
+  if(SB_PAPEL!=='admin')return;
+  const now=new Date();
+  rsD().l.push({id:mdId('rs'),t:Date.now(),dia:UI.hoje,hora:p2(now.getHours())+':'+p2(now.getMinutes()),turno:rsTurnoDe(now.getHours()),area:r.area,tp:r.tp,kg:0,vol:'',st:'colet',niv:0,resp:r.resp||''});
+  logEv('info','Caçamba retirada: '+r.area+' · '+rsTp(r.tp)[1]+'.');save();render();toast('Retirada registrada. A caçamba voltou a 0%.','ok');
+}
+async function rsExcluir(id){
+  const D=rsD(),r=D.l.find(x=>x.id===id);if(!r)return;
+  if(!await askConfirm('Excluir o registro de '+r.area+' ('+rsTp(r.tp)[1]+', '+fmtDia(r.dia)+')? Não dá para desfazer (só pelo backup).','Excluir'))return;
+  D.l=D.l.filter(x=>x.id!==id);logEv('info','Registro de resíduo excluído: '+r.area+'.');save();render();toast('Registro excluído.','ok');
+}
+function rsFiltTxt(){const U=UI.rs;return 'Data: '+(U.dia?fmtDia(U.dia):'todas')+' · Turno: '+(U.turno==='todos'?'todos':U.turno)+' · Tipo: '+(U.tp==='todos'?'todos':rsTp(U.tp)[1])+' · Área: '+(U.area==='todos'?'todas':U.area);}
+function rsResumoTxt(){const K=rsKpis(),F=rsLista(),t=F.reduce((s,r)=>s+(+r.kg||0),0);return 'Hoje: '+rsPeso(K.kg,'kg')+' ('+rsPeso(K.kg,'t')+') · Reaproveitável: '+K.pr+'% · Caçambas críticas/cheias: '+K.crit.length+' · No filtro: '+rsPeso(t,'kg');}
+const rsLinhas=()=>rsLista().map(r=>[fmtDia(r.dia),r.hora||'',r.turno||'',r.area,rsTp(r.tp)[1],r.kg?rsFmtKg(r.kg):'0',r.vol||'',rsSt(r.st)[1],rsNivel(r)+'%',r.resp||'']);
+function rsPdf(){
+  const L=rsLinhas();if(!L.length){toast('Não há registros para exportar com esses filtros.','bad');return;}
+  const C=rsCacambas().filter(rsCritica);
+  docImprimir('Gestão de Resíduos — Serviços Gerais','<p class="dp-p"><b>'+esc(rsFiltTxt())+'</b><br>'+esc(rsResumoTxt())+'</p>'+
+    (C.length?'<h3>Retirada imediata</h3><table class="dp-t"><thead><tr><th>Área / doca</th><th>Tipo</th><th>Status</th><th>Nível</th></tr></thead><tbody>'+C.map(r=>'<tr style="background:#fef2f2"><td><b>'+esc(r.area)+'</b></td><td>'+esc(rsTp(r.tp)[1])+'</td><td>'+esc(rsSt(r.st)[1])+'</td><td>'+rsNivel(r)+'%</td></tr>').join('')+'</tbody></table>':'')+
+    '<h3>Histórico</h3><table class="dp-t"><thead><tr><th>Data</th><th>Hora</th><th>Turno</th><th>Área / doca</th><th>Tipo</th><th>Peso (kg)</th><th>Volumes / MTR</th><th>Status</th><th>Nível</th><th>Responsável</th></tr></thead><tbody>'+L.map(r=>'<tr'+(r[7].indexOf('crítico')>=0||r[7].indexOf('Cheia')===0?' style="background:#fef2f2"':'')+'>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>');
+}
+function rsXls(){
+  const L=rsLinhas();if(!L.length){toast('Não há registros para exportar com esses filtros.','bad');return;}
+  docXls('residuos-'+UI.hoje,docCab('GESTÃO DE RESÍDUOS — SERVIÇOS GERAIS',rsFiltTxt()+' · '+rsResumoTxt()).concat([['Data','Hora','Turno','Área / doca','Tipo','Peso (kg)','Volumes / MTR','Status','Nível','Responsável']],L),[12,8,10,24,16,12,22,28,8,24]);
+}
+function renderResid(){
+  const v=$('#v-resid'),U=UI.rs,adm=SB_PAPEL==='admin';
+  if(!v.dataset.ok){v.dataset.ok=1;
+    v.innerHTML='<div class="stack"><div class="eq-bar"><div class="seg" id="rsUn" role="group" aria-label="Unidade do total"><button data-u="kg">kg</button><button data-u="t">toneladas</button></div></div><div class="cards4" id="rsCards" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>'+
+     '<div class="card rs-alert" id="rsAlert" hidden></div>'+
+     '<div class="card"><div class="sec-title"><div><h3>Caçambas e contentores</h3><p>Situação atual de cada área / tipo, pelo último registro.</p></div></div><div class="tbl-wrap"><table><thead><tr><th>Área / doca</th><th>Tipo</th><th>Capacidade</th><th>Status</th><th>Último registro</th><th class="so-adm"></th></tr></thead><tbody id="rsCac"></tbody></table></div></div>'+
+     '<div class="card"><div class="eq-bar"><input class="inp" id="rsFd" type="date" aria-label="Data" style="max-width:170px"><select class="sel" id="rsFt" aria-label="Turno"></select><select class="sel" id="rsFp" aria-label="Tipo de resíduo"></select><select class="sel" id="rsFa" aria-label="Área"></select><button class="btn" id="rsLimpa" type="button">Limpar filtros</button></div>'+
+     '<div class="eq-chips" id="rsChips" style="margin-top:10px"></div><div class="eq-bar" style="margin:12px 0"><span class="note" id="rsCnt"></span><span style="flex:1"></span><button class="btn btn-p so-adm" id="rsNovo" type="button">'+ic('plus')+'Registrar pesagem / coleta</button><button class="btn" id="rsPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn" id="rsXls" type="button">'+ic('down')+'Exportar Excel</button></div>'+
+     '<div class="tbl-wrap"><table><thead><tr><th>Data / hora</th><th>Turno</th><th>Área / doca</th><th>Tipo</th><th class="n">Peso (kg)</th><th>Volumes / MTR</th><th>Caçamba</th><th>Responsável</th><th class="so-adm"></th></tr></thead><tbody id="rsBody"></tbody></table></div></div></div>';
+    $('#rsUn').onclick=e=>{const b=e.target.closest('button');if(b){U.un=b.dataset.u;renderResid();}};
+    $('#rsFd').onchange=e=>{U.dia=e.target.value;renderResid();};$('#rsFt').onchange=e=>{U.turno=e.target.value;renderResid();};$('#rsFp').onchange=e=>{U.tp=e.target.value;renderResid();};$('#rsFa').onchange=e=>{U.area=e.target.value;renderResid();};
+    $('#rsLimpa').onclick=()=>{U.dia='';U.turno='todos';U.tp='todos';U.area='todos';renderResid();};
+    $('#rsNovo').onclick=()=>rsForm(null);$('#rsPdf').onclick=rsPdf;$('#rsXls').onclick=rsXls;
+    v.addEventListener('click',e=>{const b=e.target.closest('[data-rsed],[data-rsdel],[data-rscol],[data-rsnew]');if(!b||SB_PAPEL!=='admin')return;
+      if(b.dataset.rsed)rsForm(b.dataset.rsed);else if(b.dataset.rsdel)rsExcluir(b.dataset.rsdel);
+      else if(b.dataset.rscol){const a=b.dataset.rscol.split('|');const r=rsCacambas().find(x=>x.area===a[0]&&x.tp===a[1]);if(r)rsColetar(r);}
+      else if(b.dataset.rsnew){const a=b.dataset.rsnew.split('|');rsForm(null,{area:a[0],tp:a[1]});}});
+  }
+  const K=rsKpis(),areas=[...new Set(RS_AREAS.concat(rsD().l.map(r=>r.area).filter(Boolean)))];
+  $$('#rsUn button').forEach(b=>b.classList.toggle('on',b.dataset.u===U.un));
+  $('#rsCards').innerHTML=statCard('tone-blue','box',rsPeso(K.kg,U.un),'Total coletado hoje',K.hoje.length+' registro'+(K.hoje.length===1?'':'s')+' · '+rsPeso(K.kg,U.un==='kg'?'t':'kg'))+
+    statCard(K.pr>=50?'tone-green':'tone-amber','rot',K.kg?K.pr+'% / '+(100-K.pr)+'%':'—','Reaproveitável / rejeito',K.kg?rsPeso(K.reap,'kg')+' reaproveitáveis':'Sem pesagem hoje',K.kg?['Reaproveitável',K.pr,K.pr>=50?'f-green':'f-amber']:null)+
+    statCard(K.crit.length?'tone-red':'tone-green','alert',K.crit.length,'Caçambas críticas / cheias',K.crit.length?K.crit.map(r=>esc(r.area)).slice(0,2).join(', '):'Nenhuma exigindo retirada')+
+    statCard(K.pend.length?'tone-amber':'tone-blue','clock',K.pend.length,'Coletas pendentes no turno','Turno da '+K.tn.toLowerCase().replace('manhã','manhã'));
+  const al=$('#rsAlert');al.hidden=!K.crit.length;
+  if(K.crit.length)al.innerHTML='<div class="sec-title"><div><h3>'+ic('alert')+' Retirada imediata: '+K.crit.length+' caçamba'+(K.crit.length===1?'':'s')+' no limite</h3></div></div><div>'+K.crit.map(r=>'<div style="margin:4px 0"><b>'+esc(r.area)+'</b> · '+esc(rsTp(r.tp)[1])+' · '+esc(rsSt(r.st)[1])+' ('+rsNivel(r)+'%)'+(adm?' <button class="btn btn-sm" data-rscol="'+esc(r.area+'|'+r.tp)+'">Marcar como retirada</button>':'')+'</div>').join('')+'</div>';
+  $('#rsCac').innerHTML=K.C.length?K.C.map(r=>{const n=rsNivel(r),cor=n>=100?'#dc2626':n>=85?'#f59e0b':'#16a34a',s=rsSt(r.st);
+    return '<tr class="'+(rsCritica(r)?'os-r-crit':'')+'"><td><b>'+esc(r.area)+'</b></td><td>'+osBadge(rsTp(r.tp)[2],rsTp(r.tp)[1])+'</td><td style="min-width:150px"><div class="rs-bar" title="'+n+'%"><i style="width:'+n+'%;background:'+cor+'"></i></div><div class="note">'+n+'% cheia</div></td><td>'+osBadge(s[2],s[1])+(rsCritica(r)?'<div style="margin-top:4px">'+osBadge('b-bad','RETIRAR AGORA')+'</div>':'')+'</td><td>'+esc(fmtDia(r.dia))+' '+esc(r.hora||'')+'</td><td class="n so-adm" style="white-space:nowrap">'+(r.st!=='colet'?'<button class="btn btn-sm" data-rscol="'+esc(r.area+'|'+r.tp)+'">Retirada feita</button> ':'')+'<button class="btn btn-sm" data-rsnew="'+esc(r.area+'|'+r.tp)+'">Novo registro</button></td></tr>';}).join(''):'<tr><td colspan="6" class="empty">Nenhuma caçamba registrada ainda.'+(adm?' Use "Registrar pesagem / coleta".':'')+'</td></tr>';
+  $('#rsFd').value=U.dia;
+  $('#rsFt').innerHTML='<option value="todos">Todos os turnos</option>'+mdOpt(RS_TURNOS,U.turno);$('#rsFt').value=U.turno;
+  $('#rsFp').innerHTML='<option value="todos">Todos os tipos</option>'+mdOpt(RS_TP,U.tp);$('#rsFp').value=U.tp;
+  if(U.area!=='todos'&&!areas.includes(U.area))U.area='todos';
+  $('#rsFa').innerHTML='<option value="todos">Todas as áreas</option>'+mdOpt(areas,U.area);$('#rsFa').value=U.area;
+  const F=rsLista(),cur=new Set(K.C.map(r=>r.id)),tot=F.reduce((s,r)=>s+(+r.kg||0),0);
+  $('#rsChips').innerHTML='<span class="badge b-neutral">Total no filtro: '+rsPeso(tot,'kg')+'</span>'+RS_TP.map(t=>{const x=F.filter(r=>r.tp===t[0]).reduce((s,r)=>s+(+r.kg||0),0);return x?'<span class="badge '+t[2]+'">'+t[1]+': '+rsFmtKg(x)+' kg</span>':'';}).join('');
+  $('#rsCnt').textContent=F.length+' de '+rsD().l.length+' registro'+(rsD().l.length===1?'':'s');
+  $('#rsBody').innerHTML=F.length?F.map(r=>{const n=rsNivel(r),s=rsSt(r.st),cor=n>=100?'#dc2626':n>=85?'#f59e0b':'#16a34a';
+    const vivo=rsCritica(r)&&cur.has(r.id);return '<tr class="'+(vivo?'os-r-crit':'')+'"><td>'+esc(fmtDia(r.dia))+'<div class="note">'+esc(r.hora||'')+'</div></td><td>'+esc(r.turno||'')+'</td><td><b>'+esc(r.area)+'</b></td><td>'+osBadge(rsTp(r.tp)[2],rsTp(r.tp)[1])+'</td><td class="n num"><b>'+(r.kg?rsFmtKg(r.kg):'—')+'</b></td><td>'+esc(r.vol||'')+'</td><td style="min-width:150px"><div class="rs-bar" title="'+n+'%"><i style="width:'+n+'%;background:'+cor+'"></i></div><div>'+osBadge(s[2],s[1])+(vivo?' '+osBadge('b-bad','RETIRAR AGORA'):'')+'</div></td><td>'+(r.resp?esc(r.resp):'<span class="note">—</span>')+'</td><td class="n so-adm" style="white-space:nowrap"><button class="btn btn-sm" data-rsed="'+esc(r.id)+'">Editar</button> <button class="btn btn-sm" data-rsdel="'+esc(r.id)+'" style="color:#b91c1c">Excluir</button></td></tr>';}).join(''):'<tr><td colspan="9" class="empty">'+(rsD().l.length?'Nenhum registro com esses filtros.':'Nenhum registro ainda.')+'</td></tr>';
+  rsNavCnt();
+}
+
 /* ===== BI / Dashboard: KPIs e gráficos configuráveis (SVG próprio, sem biblioteca externa) ===== */
 const BI_MOD=[['alx','Almoxarifado'],['est','Estoque e DMLs'],['dd','Dedetização'],['eq','Equipamentos'],['ck','Checklist e Ocorrências'],['eqp','Equipe']];
 const BI_TP=[['bar','Barras'],['line','Linhas'],['pie','Pizza / Rosca']];
@@ -3273,7 +3663,7 @@ function init(){
   window.zerarPainel=async function(){
     if(!await askConfirm('Zerar o painel? Isso apaga os registros de limpeza (fotos e motivos), os itens cadastrados nos DMLs e o histórico de todos os dias. Os checklists de todos os dias voltam para Pendente. Um backup é criado antes e pode ser restaurado em Minha conta.','Zerar painel'))return;
     if(SB_PAPEL!=='admin'||!await sbAud('zerar_painel')){toast('Não foi possível criar o backup de segurança. Nada foi apagado.','bad');return;}
-    const _keep={equip:S.equip,almox:S.almox,dedet:S.dedet,resid:S.resid,cartas:S.cartas,equipe:S.equipe,event:S.event,audit:S.audit};S=seed();S.equip=_keep.equip||[];S.dedet=_keep.dedet||[];S.resid=_keep.resid||[];S.cartas=_keep.cartas||{};S.equipe=_keep.equipe||{};S.event=_keep.event||[];S.audit=_keep.audit||[];S.almox=_keep.almox||null;clearFotos();cuSet(null);UI.lgSel=null;UI.csub='oc';UI.ocf='todas';UI.hoje=hojeStr();UI.dia=UI.hoje;applyDay(UI.dia);UI.dml='todos';UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.filtro='todas';UI.stAmb='todos';UI.stEst='todos';UI.tipo='todos';UI.enc='todos';UI.qAmb='';UI.qEst='';
+    const _keep={equip:S.equip,almox:S.almox,dedet:S.dedet,resid:S.resid,cartas:S.cartas,equipe:S.equipe,os:S.os,rs:S.rs,event:S.event,audit:S.audit};S=seed();S.equip=_keep.equip||[];S.dedet=_keep.dedet||[];S.resid=_keep.resid||[];S.cartas=_keep.cartas||{};S.equipe=_keep.equipe||{};S.os=_keep.os||{};S.rs=_keep.rs||{};S.event=_keep.event||[];S.audit=_keep.audit||[];S.almox=_keep.almox||null;clearFotos();cuSet(null);UI.lgSel=null;UI.csub='oc';UI.ocf='todas';UI.hoje=hojeStr();UI.dia=UI.hoje;applyDay(UI.dia);UI.dml='todos';UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.filtro='todas';UI.stAmb='todos';UI.stEst='todos';UI.tipo='todos';UI.enc='todos';UI.qAmb='';UI.qEst='';
     $('#gFilter').value='todas';$('#selTipo').value='todos';$('#qAmb').value='';$('#qEst').value='';setSeg('segStatus','todos');setSeg('segEst','todos');
     save();render();toast('Painel zerado.','ok');
   };
