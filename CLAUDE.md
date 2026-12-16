@@ -90,3 +90,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - LM sem fim cobre os dias até hoje/até o fim do mês (célula `LM`, classe `c-l`) e não conta como atestado nos totais. Botão "Voltou" (`fqVoltou`) fecha os afastamentos em aberto no dia anterior à volta.
 - Escala do dia tem colunas "Licença médica" e "Atestado" a partir do histórico.
 - No mesmo botão há a lista 'Já lançados' com **Remover** para apagar atestado/LM lançado por engano.
+- Botão vermelho 'Remover atestado' na linha da pessoa (fqRemAtestado) apaga todos os atestados/LM dela, com confirmação.
