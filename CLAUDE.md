@@ -92,3 +92,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - No mesmo botão há a lista 'Já lançados' com **Remover** para apagar atestado/LM lançado por engano.
 - Botão vermelho 'Remover atestado' na linha da pessoa (fqRemAtestado) apaga todos os atestados/LM dela, com confirmação.
 - Turma 12x36 (fqTurma): deduzida da escala (dias sem marca = trabalha; F = folga). >=75% dos dias em ímpares => Ímpar, em pares => Par, senão 'Outra' (sem selo). Selo ao lado do nome, filtro #feTu (U.tu) na grade e na Escala do dia.
+- **Projeção 12x36** (`fqEscGet`/`fqEscMeses`/`fqEscProj`): meses sem planilha importada (de 6 meses antes a 12 depois) são calculados, não gravados: continua a alternância de dias a partir do mês importado mais próximo, só para quem tem turma Ímpar/Par. Não projeta férias/licenças/feriados. Aviso "projetada" na grade; importar a planilha real substitui. Selo/filtro de turma só na Escala do mês (não na Escala do dia).
+- Botão "Atestado / Férias": o formulário tem tipo Atestado, Licença médica ou Férias (histórico `st:'ferias'`, célula FÉRIAS). "Remover atestado/férias" e "Voltou" também valem para férias lançadas.
