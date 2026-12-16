@@ -2809,7 +2809,7 @@ function fqEscConfirma(R,file){
     logEv('info','Equipe: escala de '+fqMesNome(R.ym)+' importada ('+R.regs.length+' funcionários).');UI.fq.em=R.ym;UI.fq.sub='esc';save();closeModal();toast('Escala de '+fqMesNome(R.ym)+' importada.','ok');render();};
 }
 let _fqPC={k:'',v:null};
-function fqEscMeses(){const E=fqD(),ks=Object.keys(E.esc).sort();if(!ks.length)return [];const add=(ym,n)=>{let y=+ym.slice(0,4),m=+ym.slice(5,7)-1+n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+p2(m+1);},out=new Set(ks);for(let i=-6;i<=12;i++){const a=add(ks[0],i);if(a<ks[0]||a>ks[ks.length-1])out.add(a);}for(let i=1;i<=12;i++)out.add(add(ks[ks.length-1],i));return [...out].sort().reverse();}
+function fqEscMeses(){const E=fqD(),ks=Object.keys(E.esc).sort();if(!ks.length)return [];const hm=UI.hoje.slice(0,7),add=(ym,n)=>{let y=+ym.slice(0,4),m=+ym.slice(5,7)-1+n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+p2(m+1);},out=new Set(ks);for(let i=-6;i<=12;i++)out.add(add(hm,i));const a=[...out].sort();/* mês atual primeiro, depois os próximos, por fim os passados */return a.filter(x=>x>=hm).concat(a.filter(x=>x<hm).reverse());}
 const fqEscProj=ym=>{const E=fqD();return !E.esc[ym]&&fqEscMeses().indexOf(ym)>=0;};
 /* projeção 12x36: continua a alternância de dias a partir do mês importado mais próximo */
 function fqEscGet(ym){const E=fqD();if(E.esc[ym])return E.esc[ym];const ks=Object.keys(E.esc);if(!ks.length)return null;

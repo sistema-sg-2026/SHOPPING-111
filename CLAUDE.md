@@ -98,3 +98,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - (Atualização) O rótulo '(projetada)' e o aviso foram removidos a pedido do usuário; meses projetados aparecem como os importados.
 - Botão único '+ Adicionar / remover funcionário' (fqNovoFunc): abas Adicionar e Remover (busca + Remover com confirmação; apaga histórico e linhas da escala). Legenda de cores da grade removida.
 - (Atualização) A aba 'Remover' virou 'Desligar': f.st='desligado' + f.dl (data); sai da grade a partir do mês do desligamento e da escala do dia depois dele; histórico mantido; lista 'Desligados' com Reativar.
+- Lista de meses da escala (fqEscMeses): mês atual primeiro, depois os próximos (12) em ordem, e por fim os 6 anteriores; acompanha a data de hoje.
