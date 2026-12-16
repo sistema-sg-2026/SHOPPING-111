@@ -96,3 +96,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Botão "Atestado / Férias": o formulário tem tipo Atestado, Licença médica ou Férias (histórico `st:'ferias'`, célula FÉRIAS). "Remover atestado/férias" e "Voltou" também valem para férias lançadas.
 - Botão '+ Adicionar funcionário' (fqNovoFunc) na Escala do mês: nome, matrícula, turma Ímpar/Par/Todos os dias, turno, cargo; gera a linha nos meses importados (alternância ancorada no 1º mês importado) e os meses projetados seguem.
 - (Atualização) O rótulo '(projetada)' e o aviso foram removidos a pedido do usuário; meses projetados aparecem como os importados.
+- Botão único '+ Adicionar / remover funcionário' (fqNovoFunc): abas Adicionar e Remover (busca + Remover com confirmação; apaga histórico e linhas da escala). Legenda de cores da grade removida.
