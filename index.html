@@ -4344,8 +4344,11 @@ sbTela().then(()=>{$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{session
     return (out.length>6?out.slice(0,6).join('\n')+'\n… e mais '+(out.length-6)+'. Refine o nome do item.':out.join('\n'));
   }
   function responder(t){
-    var q=nz(t),d=dados(q),best=null,sc=0,qs=' '+q.split(/[^a-z0-9]+/).join(' ')+' ';
+    var q=nz(t),best=null,sc=0,qs=' '+q.split(/[^a-z0-9]+/).join(' ')+' ';
     TOPICOS.forEach(function(x){var n=0;x.k.forEach(function(k){var hit=k.length<=3?qs.indexOf(' '+k+' ')>=0:q.indexOf(k)>=0;if(hit)n+=k.length;});if(n>sc){sc=n;best=x;}});
+    var nt=q.split(/[^a-z0-9]+/).filter(function(x){return x.length>=3&&STOP.indexOf(' '+x+' ')<0;}).length,it0=nt>=2?achaItens(q):null;
+    if(it0)return {t:it0,v:'almox'};
+    var d=dados(q);
     if(d)return {t:d+(best&&best.v?' Veja detalhes na aba correspondente.':''),v:best&&best.v};
     if(/(quant|tem |temos|saldo|resta|estoque|falta)/.test(q+' ')&&sc<7){var it=achaItens(q);if(it)return {t:it,v:'almox'};}
     if(best)return {t:best.r,v:best.v};
