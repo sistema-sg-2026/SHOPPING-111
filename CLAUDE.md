@@ -76,3 +76,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Grade por dia: clicar no dia de trabalho (até hoje, só admin) abre Faltou / Atestado / Presente(limpar) com motivo; grava em `S.equipe.h` (st `falta`/`doente`, de=ate=dia), alimenta o Relatório do mês. A escala também alimenta `fqSit/fqSitData` (folga/férias/licença) e as colunas Folgas/Férias do relatório. LM não entra em "atestados".
 - A aba "Quadro de funcionários" foi removida do menu da Equipe (código preservado, `#fqQuadro`); a tela inicial da Equipe é a Escala do mês.
 - Abas Chamada do dia, Relatório do mês e Áreas e responsáveis removidas do menu da Equipe (código e dados preservados; `renderEquipe` força `U.sub='esc'`). Só a Escala do mês fica visível.
+- Correção: a Equipe mantém Escala do mês, Chamada do dia e Relatório do mês (faltosos). Só "Quadro de funcionários" e "Áreas e responsáveis" ficam fora do menu.
