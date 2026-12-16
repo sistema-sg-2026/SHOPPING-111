@@ -4282,6 +4282,7 @@ sbTela().then(()=>{$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{session
 #iaForm{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line,#e2e8f0)}
 #iaIn{flex:1;border:1px solid var(--line,#cbd5e1);border-radius:999px;padding:8px 12px;font-size:14px;background:transparent;color:inherit}
 #iaForm button{border:0;border-radius:999px;background:#1f5fbf;color:#fff;padding:0 14px;font-weight:700;cursor:pointer}
+#iaMsgs .iaGo{align-self:flex-start;border:0;background:#1f5fbf;color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
 #iaNota{font-size:10.5px;opacity:.65;padding:0 12px 8px}
 @media(max-width:600px){#iaBtn{bottom:92px;right:12px}#iaBox{bottom:152px;right:12px}}
 </style>
@@ -4289,28 +4290,58 @@ sbTela().then(()=>{$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{session
 <section id="iaBox" aria-label="Assistente do painel" hidden>
   <header><span>Assistente do Painel</span><button type="button" id="iaX" aria-label="Fechar">×</button></header>
   <div id="iaMsgs" aria-live="polite"></div>
-  <div id="iaNota">Responde sobre o uso do painel e totais gerais. Não digite senhas nem dados pessoais.</div>
-  <form id="iaForm"><input id="iaIn" maxlength="1500" placeholder="Pergunte algo sobre o painel…" autocomplete="off"><button type="submit">Enviar</button></form>
+  <div id="iaNota">Assistente rápido do painel: responde dúvidas de uso e totais do dia.</div>
+  <form id="iaForm"><input id="iaIn" maxlength="1500" placeholder="Ex.: como abro uma OS?" autocomplete="off"><button type="submit">Enviar</button></form>
 </section>
 <script>
 (function(){
-  var btn=document.getElementById('iaBtn'),box=document.getElementById('iaBox'),msgs=document.getElementById('iaMsgs'),inp=document.getElementById('iaIn'),hist=[],busy=false;
+  var btn=document.getElementById('iaBtn'),box=document.getElementById('iaBox'),msgs=document.getElementById('iaMsgs'),inp=document.getElementById('iaIn');
   var SUG=['Como abro uma OS?','Quantas máquinas estão paradas?','Como registro uma pesagem de resíduos?','Como importo o relatório do almoxarifado?'];
   function add(t,c){var d=document.createElement('div');d.className='iaM '+c;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
   function sug(){var w=document.createElement('div');w.className='iaSug';SUG.forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=function(){w.remove();ask(s);};w.appendChild(b);});msgs.appendChild(w);}
   function abre(){box.hidden=false;btn.hidden=true;if(!msgs.children.length){add('Olá! Sou o assistente do painel. Posso explicar como usar cada aba e informar totais gerais do dia.','a');sug();}inp.focus();}
   btn.onclick=abre;document.getElementById('iaX').onclick=function(){box.hidden=true;btn.hidden=!SB_PAPEL;};
-  setInterval(function(){var ok=!!(typeof SB_PAPEL!=='undefined'&&SB_PAPEL&&typeof SB_PW!=='undefined'&&SB_PW);if(!ok){box.hidden=true;btn.hidden=true;}else if(box.hidden){btn.hidden=false;}},1000);
-  var ERR={sessao:'Sua sessão expirou. Entre novamente.',limite:'Você atingiu o limite de perguntas por hora. Tente mais tarde.',sem_chave:'O assistente ainda não foi ativado pelo administrador do sistema.'};
-  async function ask(t){
-    if(busy||!t.trim())return;busy=true;add(t,'u');hist.push({role:'user',content:t});var w=add('Pensando…','a');
+  setInterval(function(){var ok=!!(typeof SB_PAPEL!=='undefined'&&SB_PAPEL);if(!ok){box.hidden=true;btn.hidden=true;}else if(box.hidden){btn.hidden=false;}},1000);
+  var TOPICOS=[
+   {k:['os','ordem de servico','abrir os','corretiva','manutencao','preventiva agendar'],v:'os',r:'Para abrir uma OS: aba "Preventivas & OS" > "Nova OS / preventiva". Escolha o equipamento (TAG), o tipo (corretiva ou preventiva), prioridade, descrição, responsável e previsão. Em corretiva o equipamento fica "Em manutenção" até você concluir a OS.'},
+   {k:['remanejar','remanejamento','trocar maquina','maquina parada'],v:'os',r:'Em "Preventivas & OS", na tabela de máquinas paradas use "Remanejar para cá" no equipamento similar, ou o botão "Remanejar equipamento". Para devolver, use "Devolver".'},
+   {k:['pesagem','pesar','cacamba','residuo','lixo','coleta','retirada'],v:'resid',r:'Em "Gestão de Resíduos" clique em "Registrar pesagem / coleta": informe área/doca, tipo, peso e nível da caçamba. Caçamba crítica ou cheia gera alerta; "Retirada feita" zera o nível.'},
+   {k:['almox','almoxarifado','relatorio de estoque','posicao de estoque','importar relatorio'],v:'almox',r:'Em "Almoxarifado" (administrador): "Atualizar relatório" e escolha o Excel "Posição de estoque". Também dá para lançar entrada/requisição; o histórico fica guardado.'},
+   {k:['estoque','dml','miniestoque','baixa','requisicao'],v:'estoque',r:'Em "Estoque e DMLs" você acompanha os miniestoques e dá baixa por requisição. Itens em falta aparecem no contador do menu.'},
+   {k:['carta','dedetizacao','dedetizar','praga','loja'],v:'cartas',r:'Em "Cartas de Dedetização": importe o cronograma, na loja clique em "Gerar carta" e depois Imprimir/PDF. O "Acompanhamento por dia" marca o que foi realizado.'},
+   {k:['falta','faltou','chamada','funcionario','equipe','folga','ferias'],v:'equipe',r:'Em "Equipe / Funcionários": use "Chamada do dia" para marcar presença/falta (administrador) e "Relatório do mês" para ver quantos faltaram e o ranking de mais faltosos.'},
+   {k:['checklist','limpeza','ambiente','foto'],v:'limpeza',r:'Em "Checklist de Limpeza" cada encarregado registra por ambiente, com foto e motivo quando não estiver limpo.'},
+   {k:['equipamento','maquina','tag','cadastro de equipamento'],v:'equip',r:'Em "Equipamentos" ficam o cadastro (TAG, estado, localização) e o histórico. Só o administrador cadastra e edita.'},
+   {k:['evento','apoio'],v:'event',r:'Em "Eventos e Apoio Operacional" você registra os eventos e o apoio necessário.'},
+   {k:['ocorrencia','comentario','problema'],v:'coment',r:'Em "Comentários e Ocorrências" registre problemas do dia; o contador do menu mostra o que está pendente.'},
+   {k:['bi','dashboard','grafico','indicador'],v:'bi',r:'Em "BI / Dashboard" ficam os KPIs e gráficos. Dá para exportar em PDF/Excel.'},
+   {k:['planta','processo','mapa'],v:'proc',r:'Em "Processos e Planta" ficam os procedimentos e a planta do shopping.'},
+   {k:['senha','login','entrar','acesso','usuario'],r:'Para trocar a senha, clique no seu avatar (Minha conta). Se esqueceu, peça ao administrador para redefinir. Nunca compartilhe sua senha.'},
+   {k:['tema','escuro','noturno','claro','modo'],r:'O botão de lua/sol no topo troca entre modo claro e escuro e lembra sua escolha.'},
+   {k:['exportar','pdf','excel','planilha','imprimir'],r:'Quase toda tela tem os botões "Exportar PDF" e "Exportar Excel", que respeitam os filtros aplicados.'},
+   {k:['perfil','permissao','administrador','supervisor','visitante','editar'],r:'Administrador cadastra e edita tudo; Supervisor registra checklist, ocorrências e baixa de estoque; Visitante só consulta.'}
+  ];
+  function nz(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+  function dados(q){
     try{
-      var r=await fetch(SB_RPC.replace('/rest/v1/rpc/','/functions/v1/assistente'),{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({tk:SB_PW,mensagens:hist.slice(-10)})});
-      var j=null;try{j=await r.json();}catch(e){}
-      if(r.ok&&j&&j.resposta){w.textContent=j.resposta;hist.push({role:'assistant',content:j.resposta});}
-      else{hist.pop();w.textContent=(j&&ERR[j.erro])||(r.status===404?'O assistente ainda não foi instalado no servidor.':'Não consegui responder agora. Tente novamente.');}
-    }catch(e){hist.pop();w.textContent='Sem conexão com o assistente.';}
-    busy=false;msgs.scrollTop=msgs.scrollHeight;
+      if(/(quantas?|quantos?|tem|ha|existe|status|situacao|hoje).*(maquina|equipamento|parad)|parad/.test(q)&&typeof osKpis==='function'){var K=osKpis();return 'Equipamentos parados: '+K.P.length+' de '+K.base.length+' (disponibilidade '+K.pct+'%).';}
+      if(/os (aberta|atrasad)|ordens?.*(aberta|atrasad)|atrasad/.test(q)&&typeof osKpis==='function'){var O=osKpis();return 'OS abertas: '+O.ab.length+' · atrasadas: '+O.at.length+' · preventivas nos próximos 7 dias: '+O.prox.length+'.';}
+      if(/(cacamba|residuo|lixo|pesagem).*(hoje|critic|cheia|quant)|quanto.*(lixo|residuo)/.test(q)&&typeof rsKpis==='function'){var R=rsKpis();return 'Resíduos hoje: '+rsPeso(R.kg,'kg')+'. Caçambas críticas/cheias: '+R.crit.length+'.';}
+      if(/(estoque|dml|item|itens).*(falta|acabando|baixo)|em falta/.test(q)){var nE=document.getElementById('navCntE');return 'Itens em falta no estoque (DMLs): '+(nE?nE.textContent:'—')+'.';}
+    }catch(e){}
+    return null;
+  }
+  function responder(t){
+    var q=nz(t),d=dados(q),best=null,sc=0;
+    TOPICOS.forEach(function(x){var n=0;x.k.forEach(function(k){if(q.indexOf(k)>=0)n+=k.length;});if(n>sc){sc=n;best=x;}});
+    if(d)return {t:d+(best&&best.v?' Veja detalhes na aba correspondente.':''),v:best&&best.v};
+    if(best)return {t:best.r,v:best.v};
+    return {t:'Não entendi bem. Tente perguntar sobre: abrir OS, remanejar máquina, pesagem de resíduos, almoxarifado, estoque, cartas de dedetização, faltas da equipe, checklist, exportar PDF/Excel ou senha.'};
+  }
+  function ask(t){
+    if(!t.trim())return;add(t,'u');var r=responder(t),d=add(r.t,'a');
+    if(r.v&&typeof setView==='function'&&document.getElementById('v-'+r.v)){var b=document.createElement('button');b.type='button';b.className='iaGo';b.textContent='Abrir esta aba →';b.onclick=function(){setView(r.v);box.hidden=true;btn.hidden=false;};msgs.appendChild(b);}
+    msgs.scrollTop=msgs.scrollHeight;
   }
   document.getElementById('iaForm').onsubmit=function(e){e.preventDefault();var t=inp.value;inp.value='';ask(t);};
 })();

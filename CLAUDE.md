@@ -66,7 +66,7 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Refinamento de cores/ícones (15/12/2026): paleta navy (#0d2a52/#1f5fbf), ícones traço 1.75 com chip no menu, tons semânticos suaves; bloco 'Refinamento de cores e ícones' no fim do primeiro <style>.
 - Tema escuro (legibilidade): --ink #f8fafc, --muted #c0cce0; cinzas fixos viram cinza-claro; cabeçalhos de tabela e placeholders claros. Auditoria de contraste feita por script (texto x fundo efetivo).
 
-## Assistente de IA (chat flutuante)
-- Front-end: botão `#iaBtn`/`#iaBox` no fim do index.html; chama `<SB_RPC host>/functions/v1/assistente` com `{tk:SB_PW, mensagens}`. Sem chave de API no front.
-- Servidor: migration `20261215000005_sg_ia.sql` (`sg_ia_contexto`, só service_role, resumo agregado + limite 30/h) e `supabase/functions/assistente/index.ts`. Guia de ativação em `docs/ASSISTENTE_IA.md`. Depende de o dono do projeto Supabase aplicar a migration, definir `ANTHROPIC_API_KEY` e publicar a função.
-- Ao criar abas novas, atualizar o guia (`GUIA`) na função e, se couber, o resumo em `sg_ia_contexto`.
+## Assistente rápido (chat flutuante, sem IA)
+- Botão `#iaBtn`/`#iaBox` no fim do index.html. Funciona 100% no navegador: `TOPICOS` (palavras-chave -> resposta + aba) e `dados()` (totais via `osKpis()`/`rsKpis()`). Não usa servidor, API nem chave. Perfil não muda o que ele mostra além do que o usuário já vê.
+- Ao criar abas novas, adicionar um item em `TOPICOS`.
+- Uma versão com IA (Edge Function + chave de API) foi descartada por decisão do usuário.
