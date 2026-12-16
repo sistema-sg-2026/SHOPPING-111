@@ -84,3 +84,8 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Só administrador escreve (config, novo chamado, avançar). Supervisor não acessa a aba Processos. Migration `20261215000005_sg_gravar_preserva_fx.sql` inclui `fx` na lista de módulos preservados (aplicar no Supabase novo; sem ela o app funciona, só perde a proteção contra cliente desatualizado).
 - Importação da escala lê a cor da fonte do .xlsx (parser próprio de zip/XML em `fqXlsxVermelhos`): F vermelho = férias, F preto/azul = folga. Sem cor legível (CSV) vale a heurística de 7+ dias seguidos.
 - Equipe agora tem 4 abas: Escala do mês (grade), Escala do dia (mês + botões 1..31 e setas; mostra Trabalhando/De folga/De férias/Licença), Chamada do dia e Relatório do mês. Na grade: botão "Atestado" ao lado do nome (início e fim -> grava `h` st `doente` com de/ate via `fqSetSit`), clique na célula = Faltou/Atestado/limpar, e "Apagar escala do mês" (mantém faltas/atestados e o quadro). A importação detecta o mês em qualquer célula acima do cabeçalho (ou pede o mês).
+
+### Atestado / Licença médica (Equipe → Escala do mês)
+- Botão "Atestado / LM" por pessoa (`fqAtestadoForm`): tipo Atestado ou Licença médica, início, fim ou "sem data de retorno". Grava em `S.equipe.h` com `st:'doente'`; LM leva `tp:'lm'`.
+- LM sem fim cobre os dias até hoje/até o fim do mês (célula `LM`, classe `c-l`) e não conta como atestado nos totais. Botão "Voltou" (`fqVoltou`) fecha os afastamentos em aberto no dia anterior à volta.
+- Escala do dia tem colunas "Licença médica" e "Atestado" a partir do histórico.
