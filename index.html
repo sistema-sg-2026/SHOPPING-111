@@ -4324,19 +4324,33 @@ sbTela().then(()=>{$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{session
   function nz(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
   function dados(q){
     try{
-      if(/(quantas?|quantos?|tem|ha|existe|status|situacao|hoje).*(maquina|equipamento|parad)|parad/.test(q)&&typeof osKpis==='function'){var K=osKpis();return 'Equipamentos parados: '+K.P.length+' de '+K.base.length+' (disponibilidade '+K.pct+'%).';}
+      if(/(quantas?|quantos?|tem|ha|existe|status|situacao|hoje).*(maquina|equipamento|parad)|parad/.test(q)&&typeof osKpis==='function'){var K=osKpis();return K.base.length?'Equipamentos parados: '+K.P.length+' de '+K.base.length+' (disponibilidade '+K.pct+'%).':'Nenhum equipamento cadastrado ainda. Cadastre na aba Equipamentos (administrador).';}
       if(/os (aberta|atrasad)|ordens?.*(aberta|atrasad)|atrasad/.test(q)&&typeof osKpis==='function'){var O=osKpis();return 'OS abertas: '+O.ab.length+' · atrasadas: '+O.at.length+' · preventivas nos próximos 7 dias: '+O.prox.length+'.';}
       if(/(cacamba|residuo|lixo|pesagem).*(hoje|critic|cheia|quant)|quanto.*(lixo|residuo)/.test(q)&&typeof rsKpis==='function'){var R=rsKpis();return 'Resíduos hoje: '+rsPeso(R.kg,'kg')+'. Caçambas críticas/cheias: '+R.crit.length+'.';}
       if(/(estoque|dml|item|itens).*(falta|acabando|baixo)|em falta/.test(q)){var nE=document.getElementById('navCntE');return 'Itens em falta no estoque (DMLs): '+(nE?nE.textContent:'—')+'.';}
     }catch(e){}
     return null;
   }
+  var STOP=' a o as os de da do das dos em no na nos nas um uma uns umas e ou que qual quais quanto quantos quantas quanta tem temos tenho ha existe existem ainda ver mostrar mostre me para por com sem hoje agora estoque saldo resta restam quantidade item itens '; 
+  function achaItens(q){
+    var w=q.split(/[^a-z0-9]+/).filter(function(x){return x.length>=3&&STOP.indexOf(' '+x+' ')<0;}).map(function(x){return x.replace(/s$/,'');});
+    if(!w.length)return null;var out=[];
+    function ok(n){n=nz(n);return w.every(function(x){return n.indexOf(x)>=0;});}
+    try{
+      ((typeof S!=='undefined'&&S.almox&&S.almox.itens)||[]).forEach(function(i){if(ok(i.desc))out.push('• '+i.desc+' (Almoxarifado): '+i.qtd+' '+(i.un||'un')+(i.min!=null?' · mínimo '+i.min:'')+(i.obs?' · '+i.obs:''));});
+      ((typeof S!=='undefined'&&S.itens)||[]).forEach(function(i){if(ok(i.nome))out.push('• '+i.nome+' ('+(typeof dmlNome==='function'?dmlNome(i.dmlId):'DML')+'): '+i.atual+(i.ideal!=null?' de '+i.ideal:''));});
+    }catch(e){}
+    if(!out.length)return null;
+    return (out.length>6?out.slice(0,6).join('\n')+'\n… e mais '+(out.length-6)+'. Refine o nome do item.':out.join('\n'));
+  }
   function responder(t){
-    var q=nz(t),d=dados(q),best=null,sc=0;
-    TOPICOS.forEach(function(x){var n=0;x.k.forEach(function(k){if(q.indexOf(k)>=0)n+=k.length;});if(n>sc){sc=n;best=x;}});
+    var q=nz(t),d=dados(q),best=null,sc=0,qs=' '+q.split(/[^a-z0-9]+/).join(' ')+' ';
+    TOPICOS.forEach(function(x){var n=0;x.k.forEach(function(k){var hit=k.length<=3?qs.indexOf(' '+k+' ')>=0:q.indexOf(k)>=0;if(hit)n+=k.length;});if(n>sc){sc=n;best=x;}});
     if(d)return {t:d+(best&&best.v?' Veja detalhes na aba correspondente.':''),v:best&&best.v};
+    if(/(quant|tem |temos|saldo|resta|estoque|falta)/.test(q+' ')&&sc<7){var it=achaItens(q);if(it)return {t:it,v:'almox'};}
     if(best)return {t:best.r,v:best.v};
-    return {t:'Não entendi bem. Tente perguntar sobre: abrir OS, remanejar máquina, pesagem de resíduos, almoxarifado, estoque, cartas de dedetização, faltas da equipe, checklist, exportar PDF/Excel ou senha.'};
+    var it2=achaItens(q);if(it2)return {t:it2,v:'almox'};
+    return {t:'Não entendi bem. Tente perguntar sobre: abrir OS, remanejar máquina, pesagem de resíduos, almoxarifado, estoque, cartas de dedetização, faltas da equipe, checklist, exportar PDF/Excel ou senha. Ou pergunte a quantidade de um item, ex.: "quantas luvas temos?".'};
   }
   function ask(t){
     if(!t.trim())return;add(t,'u');var r=responder(t),d=add(r.t,'a');
