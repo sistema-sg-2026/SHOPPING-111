@@ -2732,6 +2732,36 @@ function fqMarca(id,tipo,d){
 /* ---- escala do mês (importada do Excel) + botão de falta / atestado por dia ---- */
 const FQ_DOW=['D','S','T','Q','Q','S','S'];
 function fqEsc(f,d){const E=fqD(),m=E.esc[d.slice(0,7)];if(!m||!m[f.id])return '';const c=m[f.id].charAt(+d.slice(8)-1);return c==='F'?'folga':c==='V'?'ferias':c==='L'?'doente':'';}
+/* leitura do .xlsx com a COR da fonte: letra F em vermelho = férias; F preta/azul = folga */
+async function fqZipLer(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break;}
+  if(e<0)throw new Error('zip');const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true);const F={};
+  for(let k=0;k<n;k++){if(dv.getUint32(o,true)!==0x02014b50)break;const met=dv.getUint16(o+10,true),cs=dv.getUint32(o+20,true),nl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true),nome=new TextDecoder().decode(u8.subarray(o+46,o+46+nl));
+    F[nome]={met:met,cs:cs,lo:lo};o+=46+nl+xl+cl;}
+  return async nome=>{const f=F[nome];if(!f)return null;const lo=f.lo,nl=dv.getUint16(lo+26,true),xl=dv.getUint16(lo+28,true),d=u8.subarray(lo+30+nl+xl,lo+30+nl+xl+f.cs);
+    if(f.met===0)return new TextDecoder().decode(d);
+    const r=await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();return new TextDecoder().decode(r);};
+}
+async function fqXlsxVermelhos(buf){
+  const rd=await fqZipLer(buf),P=t=>new DOMParser().parseFromString(t,'application/xml');
+  const st=P(await rd('xl/styles.xml')),fontes=[...st.getElementsByTagName('fonts')[0].getElementsByTagName('font')].map(f=>{const c=f.getElementsByTagName('color')[0],v=c&&c.getAttribute('rgb');return !!v&&/^[0-9A-Fa-f]{6,8}$/.test(v)&&(()=>{const h=v.slice(-6),r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return r>=200&&g<=90&&b<=90;})();});
+  const xfs=[...st.getElementsByTagName('cellXfs')[0].getElementsByTagName('xf')].map(x=>fontes[+x.getAttribute('fontId')]||false);
+  const wb=P(await rd('xl/workbook.xml')),rels=P(await rd('xl/_rels/workbook.xml.rels')),alvo={};
+  [...rels.getElementsByTagName('Relationship')].forEach(r=>alvo[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const out={};
+  for(const sh of [...wb.getElementsByTagName('sheet')]){
+    const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let t=alvo[rid];if(!t)continue;t=t.replace(/^\//,'');const xml=await rd(t.startsWith('xl/')?t:'xl/'+t);if(!xml)continue;
+    const set=new Set();[...P(xml).getElementsByTagName('c')].forEach(c=>{if(xfs[+c.getAttribute('s')])set.add(c.getAttribute('r'));});out[sh.getAttribute('name')]=set;}
+  return out;
+}
+async function fqEscLerArquivo(f){
+  if(/\.(csv|txt)$/i.test(f.name)||!window.XLSX)return ctLerArquivo(f);
+  if(f.size>25*1024*1024)throw new Error('arquivo grande demais (máximo 25 MB)');
+  const buf=await f.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:false});let vm=null;try{vm=await fqXlsxVermelhos(buf);}catch(e){vm=null;}
+  return wb.SheetNames.map(n=>{const ws=wb.Sheets[n],rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:true,range:0}),sc=vm&&vm[n];let ox=0;try{ox=XLSX.utils.decode_range(ws['!ref']).s.c;}catch(e){}
+    const red=sc?new Set([...sc].map(a=>{const c=XLSX.utils.decode_cell(a);return (c.r)+':'+(c.c-ox);})):null;return {nome:n,rows:rows,red:red};});
+}
 function fqEscExtrair(sheets){
   const MES=CT_MESES.map(m=>norm(m)),out={};let ym='';const fer=new Set(),regs=[];
   sheets.forEach(sh=>{
@@ -2744,8 +2774,8 @@ function fqEscExtrair(sheets){
       const r=rows[i]||[],nome=String(r[1]||'').replace(/\s+/g,' ').trim();
       if(!nome||/^(folga|f[eé]rias|lic|feriado|cor do)/i.test(nome)){for(let k=i;k<rows.length;k++)(rows[k]||[]).forEach(v=>{const mm=typeof v==='string'&&v.trim().match(/^(\d{1,2})\s*-\s*[A-Za-zÀ-ÿ]/);if(mm&&+mm[1]>=1&&+mm[1]<=31)fer.add(+mm[1]);});break;}
       const arr=new Array(31).fill('.');
-      Object.keys(col).forEach(j=>{const v=r[j],d=col[j];if(v==null||v==='')return;const t=String(v).trim().toUpperCase();if(t==='F')arr[d-1]='F';else if(t==='LM'||/^LIC/.test(t))arr[d-1]='L';else if(t.length>3)fer.add(d);});
-      for(let d=0;d<31;){if(arr[d]!=='F'){d++;continue;}let e=d;while(e<31&&arr[e]==='F')e++;if(e-d>=7)for(let k=d;k<e;k++)arr[k]='V';d=e;}
+      Object.keys(col).forEach(j=>{const v=r[j],d=col[j];if(v==null||v==='')return;const t=String(v).trim().toUpperCase();if(t==='F')arr[d-1]=sh.red&&sh.red.has(i+':'+j)?'V':'F';else if(t==='LM'||/^LIC/.test(t))arr[d-1]='L';else if(t.length>3)fer.add(d);});
+      if(!sh.red)for(let d=0;d<31;){if(arr[d]!=='F'){d++;continue;}let e=d;while(e<31&&arr[e]==='F')e++;if(e-d>=7)for(let k=d;k<e;k++)arr[k]='V';d=e;}
       regs.push({nome:nome,mat:String(r[0]||'').trim(),hor:r[2]!=null?String(r[2]).trim():'',s:arr.join('')});
     }
   });
@@ -2755,11 +2785,11 @@ function fqEscExtrair(sheets){
 }
 async function fqEscImportar(file){
   if(SB_PAPEL!=='admin')return;
-  let sheets;try{sheets=await ctLerArquivo(file);}catch(e){toast('Não consegui ler o arquivo: '+(e&&e.message||e),'bad');return;}
+  let sheets;try{sheets=await fqEscLerArquivo(file);}catch(e){toast('Não consegui ler o arquivo: '+(e&&e.message||e),'bad');return;}
   const R=fqEscExtrair(sheets);if(!R){toast('Não encontrei a escala: preciso do título do mês (ex.: Janeiro/2027) e das colunas Reg. / Funcionário / dias.','bad');return;}
   const E=fqD(),key=r=>r.mat?'m:'+fqNz(r.mat):'n:'+ctNk(r.nome),mp=new Map();E.f.forEach(f=>{if(f.mat)mp.set('m:'+fqNz(f.mat),f);mp.set('n:'+ctNk(f.nome),f);});
   const novos=R.regs.filter(r=>!mp.get(key(r))&&!mp.get('n:'+ctNk(r.nome))).length,n=c=>R.regs.reduce((s,r)=>s+r.s.split(c).length-1,0);
-  const m=openModal({title:'Importar escala — '+fqMesNome(R.ym),body:'<p><b>'+R.regs.length+'</b> funcionários na escala de <b>'+esc(fqMesNome(R.ym))+'</b> ('+novos+' ainda não estão no quadro e serão cadastrados).</p><p class="note">Dias de folga: '+n('F')+' · Dias de férias: '+n('V')+' · Dias de licença médica: '+n('L')+(R.fer.length?' · Feriado(s): dia '+R.fer.join(', '):'')+'.</p><p class="note">Sequências de 7 ou mais dias marcados com "F" são tratadas como férias. Faltas e atestados já lançados são mantidos.</p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="feOk" type="button">Importar escala</button>'});
+  const m=openModal({title:'Importar escala — '+fqMesNome(R.ym),body:'<p><b>'+R.regs.length+'</b> funcionários na escala de <b>'+esc(fqMesNome(R.ym))+'</b> ('+novos+' ainda não estão no quadro e serão cadastrados).</p><p class="note">Dias de folga: '+n('F')+' · Dias de férias: '+n('V')+' · Dias de licença médica: '+n('L')+(R.fer.length?' · Feriado(s): dia '+R.fer.join(', '):'')+'.</p><p class="note">"F" em vermelho na planilha = férias; "F" preto ou azul = folga (se a cor não puder ser lida, sequências de 7 ou mais dias viram férias). Faltas e atestados já lançados são mantidos.</p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="feOk" type="button">Importar escala</button>'});
   $('#feOk',m).onclick=()=>{
     const ex=E.esc[R.ym]||{};E.esc[R.ym]=ex;
     R.regs.forEach(r=>{let f=mp.get(key(r))||mp.get('n:'+ctNk(r.nome));
