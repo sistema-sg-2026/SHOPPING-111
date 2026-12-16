@@ -70,3 +70,7 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Botão `#iaBtn`/`#iaBox` no fim do index.html. Funciona 100% no navegador: `TOPICOS` (palavras-chave -> resposta + aba) e `dados()` (totais via `osKpis()`/`rsKpis()`). Não usa servidor, API nem chave. Perfil não muda o que ele mostra além do que o usuário já vê.
 - Ao criar abas novas, adicionar um item em `TOPICOS`.
 - Uma versão com IA (Edge Function + chave de API) foi descartada por decisão do usuário.
+
+## Equipe > Escala do mês
+- Aba "Escala do mês": importa a planilha mensal (cabeçalho "Mês/Ano", colunas Reg./Funcionário/H/dias 1..31; códigos F=folga, LM=licença médica; sequência de 7+ "F" seguidos vira férias; dia "NN - Feriado" na legenda marca feriado). Guarda em `S.equipe.esc[YYYY-MM][idFunc]` (string com 1 caractere por dia: `.` trabalho, `F` folga, `V` férias, `L` licença) e `S.equipe.fer[YYYY-MM]` (dias de feriado). Cria no quadro quem ainda não existe (casa por matrícula/nome).
+- Grade por dia: clicar no dia de trabalho (até hoje, só admin) abre Faltou / Atestado / Presente(limpar) com motivo; grava em `S.equipe.h` (st `falta`/`doente`, de=ate=dia), alimenta o Relatório do mês. A escala também alimenta `fqSit/fqSitData` (folga/férias/licença) e as colunas Folgas/Férias do relatório. LM não entra em "atestados".
