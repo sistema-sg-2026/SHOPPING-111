@@ -91,3 +91,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Escala do dia tem colunas "Licença médica" e "Atestado" a partir do histórico.
 - No mesmo botão há a lista 'Já lançados' com **Remover** para apagar atestado/LM lançado por engano.
 - Botão vermelho 'Remover atestado' na linha da pessoa (fqRemAtestado) apaga todos os atestados/LM dela, com confirmação.
+- Turma 12x36 (fqTurma): deduzida da escala (dias sem marca = trabalha; F = folga). >=75% dos dias em ímpares => Ímpar, em pares => Par, senão 'Outra' (sem selo). Selo ao lado do nome, filtro #feTu (U.tu) na grade e na Escala do dia.
