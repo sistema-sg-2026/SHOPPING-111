@@ -97,3 +97,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Botão '+ Adicionar funcionário' (fqNovoFunc) na Escala do mês: nome, matrícula, turma Ímpar/Par/Todos os dias, turno, cargo; gera a linha nos meses importados (alternância ancorada no 1º mês importado) e os meses projetados seguem.
 - (Atualização) O rótulo '(projetada)' e o aviso foram removidos a pedido do usuário; meses projetados aparecem como os importados.
 - Botão único '+ Adicionar / remover funcionário' (fqNovoFunc): abas Adicionar e Remover (busca + Remover com confirmação; apaga histórico e linhas da escala). Legenda de cores da grade removida.
+- (Atualização) A aba 'Remover' virou 'Desligar': f.st='desligado' + f.dl (data); sai da grade a partir do mês do desligamento e da escala do dia depois dele; histórico mantido; lista 'Desligados' com Reativar.
