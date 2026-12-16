@@ -2837,7 +2837,7 @@ function fqEscala(){
   const U=UI.fq,box=$('#fqEsc'),E=fqD(),ms=fqEscMeses(),adm=SB_PAPEL==='admin';
   const imp=adm?'<button class="btn btn-p" id="feAdd" type="button">+ Adicionar / remover funcionário</button><button class="btn btn-p" id="feImp" type="button">'+ic('up')+'Importar escala (.xlsx)</button><input type="file" id="feFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden>':'';
   if(!ms.length){box.innerHTML='<div class="sec-title"><div><h3>Escala do mês</h3><p>Importe a escala mensal e marque, dia a dia, quem faltou ou trouxe atestado.</p></div></div><div class="eq-bar">'+imp+'</div><p class="note" style="margin-top:12px">Nenhuma escala importada ainda.'+(adm?' Clique em "Importar escala" e escolha a planilha do mês.':'')+'</p>';return;}
-  if(!U.em||ms.indexOf(U.em)<0)U.em=ms[0];
+  if(!U.em||ms.indexOf(U.em)<0)U.em=ms.indexOf(UI.hoje.slice(0,7))>=0?UI.hoje.slice(0,7):ms[0];
   const R=fqEscDados(U.em),ym=U.em,y=+ym.slice(0,4),mo=+ym.slice(5,7);
   const days=Array.from({length:R.nd},(_,i)=>i+1),dw=d=>new Date(y,mo-1,d).getDay();
   box.innerHTML='<div class="sec-title"><div><h3>'+(U.ev==='dia'?'Escala do dia':'Escala do mês')+'</h3><p>'+(U.ev==='dia'?'Escolha o mês e o dia para ver quem trabalha, quem está de folga, férias ou licença.':'Clique no dia de trabalho de quem faltou e escolha Faltou ou Atestado. Use o botão Atestado ao lado do nome para informar início e fim. Os lançamentos entram no Relatório do mês.')+'</p></div></div>'+
