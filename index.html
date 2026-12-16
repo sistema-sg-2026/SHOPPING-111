@@ -807,12 +807,19 @@ td.n,th.n{text-align:right}
 
     <section class="view" id="v-proc" aria-label="Processos e planta do shopping">
       <div class="card">
-        <div class="sec-title"><div><h3>Fluxogramas BPMN</h3><p>Clique em qualquer etapa para ver o POP, o SLA e o responsável.</p></div>
-          <div class="seg" id="segProc" role="group" aria-label="Escolher processo"></div></div>
+        <div class="sec-title"><div><h3>Fluxos Operacionais (BPMN)</h3><p>Escolha a categoria e o fluxo. Clique em qualquer etapa para ver o POP, os responsáveis, o SLA e as evidências.</p></div>
+          <div class="eq-chips"><button class="btn btn-sm" id="fxPdf" type="button">Exportar POP (PDF)</button><button class="btn btn-sm" id="fxXls" type="button">Exportar Excel</button></div></div>
+        <div class="eq-bar"><div class="seg" id="fxCat" role="group" aria-label="Categoria"></div><select class="sel" id="fxSel" aria-label="Fluxo" style="min-width:260px"></select></div>
+        <div class="cards4" id="fxKpi" style="margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"></div>
         <div class="proc-wrap">
           <div class="bpmn-scroll" id="bpmn"></div>
           <aside class="card drawer" id="drawer" aria-live="polite"></aside>
         </div>
+      </div>
+      <div class="card" id="fxRunsCard">
+        <div class="sec-title"><div><h3 id="fxRunsT">Chamados</h3><p>Cada chamado percorre as etapas do fluxo, com responsável, evidências, prazo e histórico.</p></div>
+          <div class="eq-chips"><select class="sel" id="fxSt" aria-label="Situação"><option value="todos">Todos</option><option value="abertos">Em andamento</option><option value="concl">Concluídos</option></select><button class="btn btn-p so-adm" id="fxNovo" type="button">Novo chamado</button></div></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Chamado</th><th>Prioridade</th><th>Etapa atual</th><th>Abertura</th><th>SLA</th></tr></thead><tbody id="fxRunsBody"></tbody></table></div>
       </div>
       <!-- ===== MAPA DO SHOPPING: um card só, com botões para alternar entre Planta (CAD) e Maquete 3D ===== -->
       <div class="card" id="mapaCard">
@@ -989,7 +996,7 @@ function seed(){return {v:5,base:1,ambientes:blankAmb(),itens:baseItens(DML_DEF)
 
 /* ===== Estado e persistência ===== */
 let S=null;
-const UI={view:'geral',filtro:'todas',stAmb:'todos',tipo:'todos',qAmb:'',stEst:'todos',qEst:'',proc:'limpeza',step:null,etapa:1,sel:null,dml:'todos',dia:'',hoje:'',enc:'todos',user:null,cu:null,csub:'oc',ocf:'todas',lgSel:null,unid:null,draft:null,dirty:false,editPlano:false,planoDraft:null};
+const UI={view:'geral',filtro:'todas',stAmb:'todos',tipo:'todos',qAmb:'',stEst:'todos',qEst:'',proc:'manut',step:null,etapa:1,sel:null,dml:'todos',dia:'',hoje:'',enc:'todos',user:null,cu:null,csub:'oc',ocf:'todas',lgSel:null,unid:null,draft:null,dirty:false,editPlano:false,planoDraft:null};
 let warned=false;
 /* Fotos ficam no IndexedDB (cabem muitos dias); o localStorage guarda só os registros */
 const FOTO={};
@@ -1123,7 +1130,7 @@ function sbTela(){return new Promise(async res=>{
 });}
 function save(){
   commitDay();
-  const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[],dedet:S.dedet||[],resid:S.resid||[],cartas:S.cartas||{},equipe:S.equipe||{},os:S.os||{},rs:S.rs||{},event:S.event||[],audit:S.audit||[]};
+  const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[],dedet:S.dedet||[],resid:S.resid||[],cartas:S.cartas||{},equipe:S.equipe||{},os:S.os||{},rs:S.rs||{},fx:S.fx||{},event:S.event||[],audit:S.audit||[]};
   try{localStorage.setItem(KEY,JSON.stringify({S:out,filtro:UI.filtro}));sbPush(out);}
   catch(e){if(!warned){warned=true;toast('Armazenamento do navegador indisponível ou cheio. As alterações valem só nesta sessão.','bad');}}
 }
@@ -3672,14 +3679,15 @@ nc:{nome:'Tratamento de Não Conformidade',steps:[
 const LW=100,CW=130,LH=140,TW=114,TH=62,GH=32;
 function wrap(s,max){const w=String(s).split(' '),out=[];let cur='';w.forEach(x=>{if((cur+' '+x).trim().length>max&&cur){out.push(cur);cur=x;}else cur=(cur+' '+x).trim();});if(cur)out.push(cur);return out;}
 function bpmnSvg(key){
-  const P=PROCS[key],maxC=Math.max.apply(null,P.steps.map(s=>s.c)),W=LW+(maxC+1)*CW+10,H=LANES.length*LH;
+  const P=PROCS[key],LN=P.lanes||LANES,maxC=Math.max.apply(null,P.steps.map(s=>s.c)),W=LW+(maxC+1)*CW+10,H=LN.length*LH;
   const pos={};P.steps.forEach(s=>{pos[s.id]=Object.assign({cx:LW+s.c*CW+CW/2,cy:s.l*LH+LH/2},s);});
   const hw=n=>n.t==='task'?TW/2:(n.t==='gw'?GH:18);
   let o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Fluxograma BPMN: '+esc(P.nome)+'"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker></defs>';
-  LANES.forEach((ln,i)=>{o+='<rect x="0" y="'+i*LH+'" width="'+W+'" height="'+LH+'" fill="'+(i%2?'#ffffff':'#f8fafc')+'" stroke="#cbd5e1"/><rect x="0" y="'+i*LH+'" width="'+LW+'" height="'+LH+'" fill="#0b5cab" stroke="#0a4a85"/><text x="'+LW/2+'" y="'+(i*LH+LH/2+4)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">'+ln+'</text>';});
+  LN.forEach((ln,i)=>{const ws=wrap(ln,13);o+='<rect x="0" y="'+i*LH+'" width="'+W+'" height="'+LH+'" fill="'+(i%2?'#ffffff':'#f8fafc')+'" stroke="#cbd5e1"/><rect x="0" y="'+i*LH+'" width="'+LW+'" height="'+LH+'" fill="#0b5cab" stroke="#0a4a85"/>'+ws.map((t,j)=>'<text x="'+LW/2+'" y="'+(i*LH+LH/2+4-(ws.length-1)*8+j*16)+'" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">'+esc(t)+'</text>').join('');});
   P.flows.forEach(f=>{
     const A=pos[f[0]],B=pos[f[1]],ax=A.cx+hw(A),bx=B.cx-hw(B);let d,lx,ly;
-    if(A.l===B.l){d='M'+ax+' '+A.cy+' H'+bx;lx=ax+10;ly=A.cy-7;}
+    if(B.c<=A.c&&A.id!==B.id){const dir=B.cy>A.cy?1:-1,y0=A.t==='gw'?A.cy+dir*GH:A.cy+dir*TH/2,ye=B.cy-dir*TH/2;d='M'+A.cx+' '+y0+' V'+(ye-dir*18)+' H'+B.cx+' V'+ye;lx=A.cx+8;ly=y0+dir*14;}
+    else if(A.l===B.l){d='M'+ax+' '+A.cy+' H'+bx;lx=ax+10;ly=A.cy-7;}
     else if(A.t==='gw'){const dir=B.cy>A.cy?1:-1,y0=A.cy+dir*GH;d='M'+A.cx+' '+y0+' V'+B.cy+' H'+bx;lx=A.cx+8;ly=y0+dir*14;}
     else{const m=(ax+bx)/2;d='M'+ax+' '+A.cy+' H'+m+' V'+B.cy+' H'+bx;lx=ax+8;ly=A.cy-7;}
     o+='<path d="'+d+'" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>';
@@ -3699,16 +3707,156 @@ function bpmnSvg(key){
   return o+'</svg>';
 }
 const TIPO_LB={start:'Início',task:'Tarefa',gw:'Decisão',end:'Fim'};
+/* ===== Fluxos Operacionais: catálogo, configuração por etapa, chamados (execuções) e indicadores ===== */
+const FX_CATS=[['ope','Operacionais e Estoque/Resíduos'],['man','Manutenção e Infraestrutura'],['loj','Relacionamento com Lojistas'],['seg','Segurança e Ocorrências']];
+const FX_LANES={ope:['Solicitante / Auxiliar','Encarregado (triagem)','Execução / Almoxarifado','Validação / Gestão'],man:['Solicitante / Lojista','Operações / Triagem','Execução Técnica','Validação / Gestão'],loj:['Lojista','Operações / Triagem','Execução / Equipe','Validação / Gestão'],seg:['Reportante / Ocorrência','Segurança / Triagem','Atendimento em campo','Validação / Gestão']};
+const FX_PRI=[['critica','Crítica',4],['alta','Alta',24],['media','Média',72],['baixa','Baixa',168]];
+const FX_NOMES={
+ ope:['Controle de estoque do DML','Controle de dedetização','Inspeção de banheiros','Coleta e descarte de resíduos'],
+ man:['Manutenção preventiva','Manutenção corretiva','Falha de elevador','Falha de escada rolante','Vazamento hidráulico','Falha elétrica','Inspeção de equipamentos'],
+ loj:['Solicitação de serviços pelo lojista','Autorização de serviços','Comunicação de ocorrências','Entrega de documentos','Obras e reformas'],
+ seg:['Acidentes com clientes','Situações de risco','Objetos perdidos e achados','Brigada de incêndio','Ocorrências com lojistas','Isolamento de áreas interditadas','Controle de acesso de prestadores']};
+function fxTpl(id,cat,nome,main,ov){
+  const L=FX_LANES[cat],g=(i,l,c,t,n,h,sla,p,ev,x)=>Object.assign({id:id+'_'+i,l:l,c:c,t:t,n:n,h:h,sla:sla,p:p,ev:ev},x||{});
+  const st=[
+   g(0,0,0,'start','Necessidade identificada',0,'Imediato',['Alguém identifica a necessidade: '+nome.toLowerCase()+'.'],'Origem do chamado registrada.'),
+   g(1,0,1,'task','Abertura do chamado',1,'Até 1 h após identificar',['Registrar o local e a descrição do problema.','Anexar a evidência inicial (foto, documento ou protocolo).','Informar quem está solicitando (lojista ou colaborador).'],'Chamado com local, descrição e evidência inicial.',{evid:['Evidência inicial (foto, documento ou protocolo)']}),
+   g(2,1,2,'task','Triagem',2,'Até 2 h',['Conferir se o escopo e o local estão corretos.','Pedir complemento ao solicitante se faltar informação.','Confirmar que o assunto é de Serviços Gerais.'],'Escopo e local confirmados.',{evid:['Escopo e local conferidos']}),
+   g(3,1,3,'task','Classificação da prioridade',1,'Até 1 h após a triagem',['Avaliar risco, impacto e urgência.','Escolher Crítica (4 h), Alta (24 h), Média (72 h) ou Baixa (7 dias).','A prioridade define o SLA de conclusão do chamado.'],'Prioridade e SLA definidos.',{pri:true}),
+   g(4,1,4,'task','Encaminhamento à equipe',4,'Até 4 h',['Atribuir ao setor ou técnico responsável.','Abrir ou vincular a OS na aba Preventivas & OS, quando houver.','Informar responsável e prazo ao solicitante.'],'Responsável e OS/protocolo registrados.',{evid:['OS ou protocolo vinculado']}),
+   g(5,2,5,'task','Execução',0,'Conforme a prioridade',['Atender no local.','Registrar andamento, peças usadas e fotos.','Avisar a validação ao concluir.'],'Registro de andamento, peças e foto do serviço.',{evid:['Registro do serviço executado','Foto depois do serviço']}),
+   g(6,3,6,'gw','Conforme / aprovado?',8,'Até 8 h',['Sim (conforme / aprovado): segue para o encerramento.','Não (não conforme / reprovado): volta para a execução como retrabalho.'],'Decisão de validação registrada.',{kpi:'conf',evid:['Conferência no local']}),
+   g(7,3,7,'task','Encerramento',2,'Até 2 h após a aprovação',['Registrar a conclusão e o horário.','Conferir o cumprimento do SLA.','Comunicar o solicitante.'],'Horário de conclusão e SLA calculado.'),
+   g(8,3,8,'end','Chamado encerrado',0,'-',['Chamado concluído e arquivado.'],'Histórico mantido no sistema.')];
+  if(ov)Object.keys(ov).forEach(i=>Object.assign(st[+i],ov[i]));
+  const ix=a=>id+'_'+a;
+  return {nome:nome,cat:cat,lanes:L,run:true,tpl:!main,steps:st,flows:[[ix(0),ix(1)],[ix(1),ix(2)],[ix(2),ix(3)],[ix(3),ix(4)],[ix(4),ix(5)],[ix(5),ix(6)],[ix(6),ix(7),'Sim'],[ix(6),ix(5),'Não'],[ix(7),ix(8)]]};
+}
+(function(){
+  Object.keys(PROCS).forEach(k=>{PROCS[k].cat='ope';PROCS[k].lanes=LANES;});
+  PROCS.manut=fxTpl('manut','man','Solicitação de Manutenção',true,{
+   0:{n:'Necessidade de manutenção',p:['Lojista ou colaborador percebe algo que precisa de conserto ou manutenção.']},
+   1:{p:['Registrar o local exato (piso, loja, área) e a descrição do problema.','Anexar a evidência inicial: foto, vídeo curto ou protocolo do lojista.','Informar quem solicita (lojista ou colaborador) e um contato.']},
+   2:{p:['Conferir se o local e o escopo descritos conferem com a evidência.','Pedir complemento ao solicitante se faltar informação.','Verificar se não é duplicado de outro chamado aberto.']},
+   3:{p:['Avaliar risco a pessoas, impacto na operação da loja e urgência.','Crítica (4 h): risco a pessoas ou parada total. Alta (24 h). Média (72 h). Baixa (7 dias).','A prioridade escolhida define o prazo máximo (SLA) de conclusão.']},
+   4:{p:['Atribuir ao setor ou técnico responsável pelo tipo de serviço.','Abrir ou vincular a OS na aba Preventivas & OS (corretiva) e informar o número no chamado.','Avisar o solicitante do responsável e da previsão.']},
+   5:{p:['Atender no local conforme a prioridade.','Registrar andamento, peças utilizadas e fotos antes e depois.','Se faltar peça, pôr a OS em "Aguardando peça" e avisar a triagem.']},
+   6:{n:'Validação: conforme / aprovado?',p:['Conferir o serviço no local e a foto de depois.','Sim (Conforme / Aprovado): segue para o encerramento.','Não (Não conforme / Reprovado): retorna para correção e conta como retrabalho.']},
+   7:{p:['Registrar a conclusão e o horário final.','O sistema compara a conclusão com o prazo da prioridade e informa se o SLA foi cumprido.','Comunicar o solicitante e concluir a OS vinculada.']}});
+  FX_CATS.forEach(c=>FX_NOMES[c[0]].forEach(n=>{PROCS['f_'+norm(n).replace(/[^a-z0-9]+/g,'_')]=fxTpl('f_'+norm(n).replace(/[^a-z0-9]+/g,'_'),c[0],n,false);}));
+  PROCS.manut.cat='man';
+})();
+const fxOrd=()=>{const k=Object.keys(PROCS);return k.sort((a,b)=>FX_CATS.findIndex(c=>c[0]===PROCS[a].cat)-FX_CATS.findIndex(c=>c[0]===PROCS[b].cat)||(a==='manut'?-1:b==='manut'?1:0)||k.indexOf(a)-k.indexOf(b));};
+const fxD=()=>{if(!S.fx||typeof S.fx!=='object'||Array.isArray(S.fx))S.fx={};const F=S.fx;if(!F.cfg||typeof F.cfg!=='object'||Array.isArray(F.cfg))F.cfg={};if(!Array.isArray(F.runs))F.runs=[];if(!(F.n>=0))F.n=0;return F;};
+const fxCfg=(k,sid)=>(fxD().cfg[k]||{})[sid]||{};
+const fxPrimeiro=k=>(PROCS[k].steps.find(s=>s.t!=='start')||PROCS[k].steps[0]).id;
+const fxResp=(P,s,k)=>fxCfg(k,s.id).resp||(P.lanes===LANES?RESP[LANES[s.l]]:P.lanes[s.l]);
+const fxApr=(P,s,k)=>fxCfg(k,s.id).apr||(P.lanes===LANES?RESP.Encarregado:P.lanes[P.lanes.length-1]);
+const fxH=(s,k)=>{const c=fxCfg(k,s.id);return c.h!=null&&c.h!==''&&c.h>=0?+c.h:(s.h||0);};
+const fxEvid=(s,k)=>{const c=fxCfg(k,s.id);return Array.isArray(c.evid)?c.evid:(s.evid||[]);};
+const fxDH=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const fxHrs=h=>h==null||!isFinite(h)?'—':h<1?Math.max(1,Math.round(h*60))+' min':h<48?(Math.round(h*10)/10).toLocaleString('pt-BR')+' h':(Math.round(h/24*10)/10).toLocaleString('pt-BR')+' dias';
+const fxNum=n=>'CH-'+String(n).padStart(4,'0');
+const fxPriNome=k=>(FX_PRI.find(x=>x[0]===k)||[0,'—'])[1];
+function fxInd(k){
+  const R=fxD().runs.filter(r=>r.f===k),now=Date.now(),C=R.filter(r=>r.st==='concl'),A=R.filter(r=>r.st!=='concl');
+  const tm=C.length?C.reduce((s,r)=>s+(r.fim-r.t0),0)/C.length/36e5:null,est=R.filter(r=>r.due&&((r.st==='concl'?r.fim:now)>r.due)).length;
+  const ret=R.reduce((s,r)=>s+(r.retr||0),0),v=R.reduce((s,r)=>s+(r.v||0),0),va=R.reduce((s,r)=>s+(r.va||0),0);
+  return {R:R,n:R.length,ab:A.length,c:C.length,tm:tm,est:est,ret:ret,conf:v?Math.round(va*100/v):null,v:v};
+}
+function fxAvanca(r,dec,d){
+  const P=PROCS[r.f],s=P.steps.find(x=>x.id===r.cur),now=Date.now(),dur=(now-(r.tin||r.t0))/36e5,hh=fxH(s,r.f);let dd='';
+  if(s.pri){const p=FX_PRI.find(x=>x[0]===d.pri);if(!p)return 'Escolha a prioridade.';r.pri=p[0];r.due=r.t0+p[2]*36e5;dd='Prioridade '+p[1]+' (SLA '+p[2]+' h)';}
+  if(s.t==='gw')dd=dec==='Sim'?'Conforme / aprovado':dec==='Não'?'Não conforme / reprovado (retrabalho)':dec;
+  r.h.push({s:s.id,n:s.n,q:d.q||'',t:now,d:dd,obs:d.obs||'',ref:d.ref||'',ev:d.ev||[],dur:dur,late:hh>0&&dur>hh});
+  if(s.t==='gw'&&s.kpi==='conf'){r.v=(r.v||0)+1;if(dec==='Sim')r.va=(r.va||0)+1;else r.retr=(r.retr||0)+1;}
+  const fl=P.flows.filter(f=>f[0]===s.id),f=s.t==='gw'?fl.find(x=>x[2]===dec):fl[0];if(!f)return 'Decisão inválida.';
+  const nx=P.steps.find(x=>x.id===f[1]);r.tin=now;r.cur=nx.id;
+  if(nx.t==='end'){r.st='concl';r.fim=now;const ok=!r.due||now<=r.due;r.h.push({s:nx.id,n:nx.n,q:d.q||'',t:now,d:r.due?(ok?'SLA cumprido':'SLA estourado'):'Encerrado',obs:'Tempo total: '+fxHrs((now-r.t0)/36e5),ref:'',ev:[],dur:0,late:!ok});}
+  return '';
+}
+function fxChamadoForm(){
+  const k=UI.proc,P=PROCS[k];if(SB_PAPEL!=='admin'||!P.run)return;
+  const m=openModal({title:'Novo chamado — '+P.nome,body:'<div class="eq-form"><div class="fld w"><label for="fnT">Título</label><input class="inp" id="fnT" maxlength="80" placeholder="Ex.: Lâmpada queimada no corredor"></div><div class="fld"><label for="fnL">Local *</label><input class="inp" id="fnL" maxlength="80" placeholder="Loja, piso ou área"></div><div class="fld"><label for="fnS">Solicitante (lojista / colaborador)</label><input class="inp" id="fnS" maxlength="80"></div><div class="fld w"><label for="fnD">Descrição *</label><textarea class="inp" id="fnD" rows="3" maxlength="500" style="width:100%"></textarea></div><div class="fld w"><label for="fnR">Referência da evidência inicial (foto, protocolo, nº do ofício)</label><input class="inp" id="fnR" maxlength="80"></div><div class="fld w"><label><input type="checkbox" id="fnE"> Evidência inicial anexada / conferida *</label></div></div><p class="err" id="fnErr" style="min-height:18px"></p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="fnOk" type="button">Abrir chamado</button>'});
+  $('#fnOk',m).onclick=()=>{const loc=$('#fnL',m).value.trim(),desc=$('#fnD',m).value.trim(),er=$('#fnErr',m);
+    if(!loc||!desc){er.textContent='Informe o local e a descrição.';return;}if(!$('#fnE',m).checked){er.textContent='Confirme a evidência inicial.';return;}
+    const F=fxD(),now=Date.now(),ab=P.steps.find(s=>s.id===fxPrimeiro(k)),f=P.flows.find(x=>x[0]===ab.id),sol=$('#fnS',m).value.trim();F.n++;
+    const r={id:mdId('fx'),f:k,num:fxNum(F.n),tit:$('#fnT',m).value.trim()||desc.slice(0,60),loc:loc,sol:sol,desc:desc,t0:now,tin:now,cur:f[1],st:'aberto',retr:0,v:0,va:0,h:[{s:ab.id,n:ab.n,q:sol||SB_US||'',t:now,d:'',obs:desc,ref:$('#fnR',m).value.trim(),ev:fxEvid(ab,k),dur:0,late:false}]};
+    F.runs.push(r);logEv('info','Fluxos: chamado '+r.num+' aberto ('+P.nome+').');save();closeModal();toast('Chamado '+r.num+' aberto.','ok');render();fxChamado(r.id);};
+}
+function fxChamado(id){
+  const r=fxD().runs.find(x=>x.id===id);if(!r)return;const P=PROCS[r.f],adm=SB_PAPEL==='admin',cur=P.steps.find(s=>s.id===r.cur),now=Date.now();
+  const sla=r.due?(r.st==='concl'?(r.fim<=r.due?'<span class="badge b-ok">SLA cumprido</span>':'<span class="badge b-bad">SLA estourado</span>'):(now>r.due?'<span class="badge b-bad">Estourado há '+esc(fxHrs((now-r.due)/36e5))+'</span>':'<span class="badge b-ok">Restam '+esc(fxHrs((r.due-now)/36e5))+'</span>')):'<span class="badge b-neutral">SLA definido na classificação</span>';
+  const hist=r.h.map(h=>'<tr><td><b>'+esc(h.n)+'</b></td><td>'+esc(h.q||'')+'</td><td>'+esc(fxDH(h.t))+'</td><td>'+esc(h.d||'')+'</td><td>'+esc(h.obs||'')+(h.ref?'<div class="note">Ref.: '+esc(h.ref)+'</div>':'')+(h.ev&&h.ev.length?'<div class="note">Evidências: '+esc(h.ev.join('; '))+'</div>':'')+'</td><td>'+(h.late?'<span class="badge b-bad">estourou</span>':'<span class="badge b-ok">ok</span>')+'</td></tr>').join('');
+  let acao='';
+  if(r.st!=='concl'&&adm&&cur){
+    const ev=fxEvid(cur,r.f),gw=cur.t==='gw',fl=P.flows.filter(f=>f[0]===cur.id);
+    acao='<h4 style="margin:14px 0 6px">Etapa atual: '+esc(cur.n)+'</h4><p class="note">Responsável: <b>'+esc(fxResp(P,cur,r.f))+'</b> · Aprovação: <b>'+esc(fxApr(P,cur,r.f))+'</b>'+(fxH(cur,r.f)?' · Prazo da etapa: <b>'+esc(fxHrs(fxH(cur,r.f)))+'</b>':'')+'</p><div class="eq-form">'+
+     (cur.pri?'<div class="fld"><label for="fcP">Prioridade (define o SLA) *</label><select class="sel" id="fcP" style="width:100%"><option value="">Escolha...</option>'+FX_PRI.map(p=>'<option value="'+p[0]+'">'+p[1]+' — '+(p[2]>=48?(p[2]/24)+' dias':p[2]+' h')+'</option>').join('')+'</select></div>':'')+
+     '<div class="fld"><label for="fcQ">Executado / aprovado por *</label><input class="inp" id="fcQ" maxlength="80" value="'+esc(fxResp(P,cur,r.f))+'"></div><div class="fld"><label for="fcR">OS / protocolo / referência</label><input class="inp" id="fcR" maxlength="80"></div><div class="fld w"><label for="fcO">Observações</label><input class="inp" id="fcO" maxlength="200"></div>'+
+     (ev.length?'<div class="fld w"><label>Evidências obrigatórias</label>'+ev.map((e,i)=>'<label style="display:block;margin:3px 0"><input type="checkbox" data-fce="'+i+'"> '+esc(e)+'</label>').join('')+'</div>':'')+'</div><p class="err" id="fcErr" style="min-height:18px"></p><div class="eq-bar" style="flex-wrap:wrap">'+
+     (gw?fl.map(f=>'<button class="btn '+(f[2]==='Sim'?'btn-p':'')+'" data-fcd="'+esc(f[2]||'')+'" type="button">'+(f[2]==='Sim'?'Conforme / Aprovado':f[2]==='Não'?'Não conforme / Reprovado (retrabalho)':esc(f[2]||''))+'</button>').join(''):'<button class="btn btn-p" data-fcd="" type="button">Concluir etapa e avançar</button>')+'</div>';
+  }
+  const trilha=P.steps.filter(s=>s.t!=='start'&&s.t!=='end').map(s=>{const feito=r.h.some(h=>h.s===s.id),atual=r.cur===s.id&&r.st!=='concl';return '<span class="badge '+(atual?'b-warn':feito?'b-ok':'b-neutral')+'" style="margin:2px">'+esc(s.n)+'</span>';}).join('');
+  const m=openModal({title:r.num+' — '+r.tit,wide:true,body:'<p><span class="badge '+(r.st==='concl'?'b-ok':'b-warn')+'">'+(r.st==='concl'?'Concluído':'Em andamento')+'</span> '+(r.pri?'<span class="badge b-neutral">Prioridade '+esc(fxPriNome(r.pri))+'</span> ':'')+sla+'</p><p class="note">'+esc(P.nome)+' · Local: <b>'+esc(r.loc)+'</b>'+(r.sol?' · Solicitante: <b>'+esc(r.sol)+'</b>':'')+' · Aberto em '+esc(fxDH(r.t0))+(r.retr?' · Retrabalhos: <b>'+r.retr+'</b>':'')+'</p><p>'+esc(r.desc)+'</p><div style="margin:8px 0">'+trilha+'</div>'+acao+'<h4 style="margin:14px 0 6px">Histórico de execução</h4><div class="tbl-wrap"><table><thead><tr><th>Etapa</th><th>Quem</th><th>Data/hora</th><th>Decisão</th><th>Observações</th><th>Prazo</th></tr></thead><tbody>'+hist+'</tbody></table></div>',foot:'<button class="btn" data-close>Fechar</button>'});
+  m.querySelectorAll('[data-fcd]').forEach(b=>b.onclick=()=>{
+    const er=$('#fcErr',m),q=$('#fcQ',m).value.trim(),ev=fxEvid(cur,r.f),marc=[...m.querySelectorAll('[data-fce]')].filter(x=>x.checked).map(x=>ev[+x.dataset.fce]);
+    if(!q){er.textContent='Informe quem executou/aprovou.';return;}if(marc.length<ev.length){er.textContent='Confirme todas as evidências obrigatórias.';return;}
+    const e=fxAvanca(r,b.dataset.fcd||null,{q:q,obs:$('#fcO',m).value.trim(),ref:$('#fcR',m).value.trim(),ev:marc,pri:$('#fcP',m)?$('#fcP',m).value:''});
+    if(e){er.textContent=e;return;}logEv('info','Fluxos: '+r.num+' → '+(r.st==='concl'?'encerrado':PROCS[r.f].steps.find(s=>s.id===r.cur).n)+'.');save();closeModal();render();fxChamado(id);});
+}
+function fxEtapaForm(k,sid){
+  const P=PROCS[k],s=P.steps.find(x=>x.id===sid);if(!s||SB_PAPEL!=='admin')return;const c=fxCfg(k,sid);
+  const m=openModal({title:'Configurar etapa — '+s.n,body:'<div class="eq-form"><div class="fld"><label for="feR">Responsável pela execução</label><input class="inp" id="feR" maxlength="80" value="'+esc(fxResp(P,s,k))+'"></div><div class="fld"><label for="feA">Responsável pela aprovação / validação</label><input class="inp" id="feA" maxlength="80" value="'+esc(fxApr(P,s,k))+'"></div><div class="fld"><label for="feH">Prazo máximo da etapa (horas; 0 = sem prazo)</label><input class="inp" id="feH" type="number" min="0" max="999" step="0.5" value="'+fxH(s,k)+'"></div><div class="fld w"><label for="feE">Evidências obrigatórias (uma por linha)</label><textarea class="inp" id="feE" rows="4" style="width:100%">'+esc(fxEvid(s,k).join('\n'))+'</textarea></div></div>',foot:'<button class="btn" id="feRs" type="button">Restaurar padrão</button><button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="feOk" type="button">Salvar</button>'});
+  $('#feOk',m).onclick=()=>{const F=fxD();F.cfg[k]=F.cfg[k]||{};F.cfg[k][sid]={resp:$('#feR',m).value.trim(),apr:$('#feA',m).value.trim(),h:+$('#feH',m).value||0,evid:$('#feE',m).value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12)};logEv('info','Fluxos: etapa "'+s.n+'" de '+P.nome+' configurada.');save();closeModal();toast('Etapa configurada.','ok');render();};
+  $('#feRs',m).onclick=()=>{const F=fxD();if(F.cfg[k])delete F.cfg[k][sid];save();closeModal();toast('Padrão restaurado.','ok');render();};
+}
 function renderDrawer(){
-  const P=PROCS[UI.proc],s=P.steps.find(x=>x.id===UI.step),d=$('#drawer');
-  if(!s){d.innerHTML='<h4>POP da etapa</h4><p class="note">Clique em qualquer etapa do fluxograma para ver o procedimento, o SLA e o responsável.</p>';return;}
-  d.innerHTML='<div class="pop"><div><span class="badge b-neutral">'+TIPO_LB[s.t]+' · '+esc(P.nome)+'</span><h4 style="margin-top:8px">'+esc(s.n)+'</h4><div class="kv"><div>Responsável<b>'+esc(RESP[LANES[s.l]])+'</b></div><div>SLA / tempo<b>'+esc(s.sla)+'</b></div></div></div><div><b style="font-size:13px">'+(s.t==='gw'?'Critério de decisão':'Procedimento Operacional Padrão')+'</b><ol>'+s.p.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><div class="ev"><b>Registro / evidência:</b> '+esc(s.ev)+'</div></div></div>';
+  const k=UI.proc,P=PROCS[k],s=P.steps.find(x=>x.id===UI.step),d=$('#drawer');
+  if(!s){d.innerHTML='<h4>POP da etapa</h4><p class="note">Clique em qualquer etapa do fluxograma para ver o procedimento, o SLA, os responsáveis e as evidências.</p>';return;}
+  const ev=fxEvid(s,k),H=[];fxD().runs.filter(r=>r.f===k).forEach(r=>r.h.filter(h=>h.s===s.id).forEach(h=>H.push([r,h])));H.sort((a,b)=>b[1].t-a[1].t);
+  const hh=fxH(s,k);
+  d.innerHTML='<div class="pop"><div><span class="badge b-neutral">'+TIPO_LB[s.t]+' · '+esc(P.nome)+'</span><h4 style="margin-top:8px">'+esc(s.n)+'</h4><div class="kv"><div>Execução<b>'+esc(fxResp(P,s,k))+'</b></div><div>Aprovação / validação<b>'+esc(fxApr(P,s,k))+'</b></div><div>SLA / tempo<b>'+esc(hh?fxHrs(hh)+' (máx.)':s.sla)+'</b></div></div>'+(SB_PAPEL==='admin'&&s.t!=='start'&&s.t!=='end'?'<button class="btn btn-sm" id="fxCfgEt" type="button">Configurar etapa</button>':'')+'</div><div><b style="font-size:13px">'+(s.t==='gw'?'Critério de decisão (gateway)':'Procedimento Operacional Padrão')+'</b><ol>'+s.p.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
+   (ev.length?'<div class="ev"><b>Evidências obrigatórias:</b><ul style="margin:4px 0 0 18px">'+ev.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul></div>':'')+'<div class="ev"><b>Registro / evidência:</b> '+esc(s.ev)+'</div>'+
+   (H.length?'<div class="ev" style="background:transparent;border:1px solid var(--line,#e2e8f0)"><b>Últimas execuções:</b>'+H.slice(0,4).map(x=>'<div>'+esc(x[0].num)+' · '+esc(x[1].q||'—')+' · '+esc(fxDH(x[1].t))+(x[1].late?' · <b>estourou prazo</b>':'')+(x[1].obs?' · '+esc(String(x[1].obs).slice(0,60)):'')+'</div>').join('')+'</div>':'')+'</div></div>';
 }
+function fxKpis(){
+  const k=UI.proc,I=fxInd(k);
+  $('#fxKpi').innerHTML=statCard('tone-blue','clock',I.n,'Chamados',I.ab+' em aberto · '+I.c+' concluídos')+statCard('tone-green','clock',fxHrs(I.tm),'Tempo médio de execução',I.c?'Base: '+I.c+' concluído(s)':'Sem chamados concluídos')+statCard('tone-red','alert',I.est,'Estouro de SLA',I.n?Math.round(I.est*100/I.n)+'% dos chamados':'—')+statCard('tone-amber','x',I.ret,'Retrabalho','Validações reprovadas')+statCard('tone-green','check',I.conf==null?'—':I.conf+'%','Taxa de conformidade',I.v+' validação(ões)');
+}
+function fxRuns(){
+  const k=UI.proc,P=PROCS[k],U=UI.fxSt||'todos',F=fxD().runs.filter(r=>r.f===k&&(U==='todos'||(U==='abertos'?r.st!=='concl':r.st==='concl'))).sort((a,b)=>(a.st==='concl')-(b.st==='concl')||b.t0-a.t0),now=Date.now();
+  $('#fxRunsT').textContent='Chamados — '+P.nome;
+  $('#fxNovo').style.display=P.run?'':'none';
+  $('#fxRunsBody').innerHTML=F.length?F.map(r=>{const s=P.steps.find(x=>x.id===r.cur),est=r.due&&((r.st==='concl'?r.fim:now)>r.due);
+    return '<tr data-fxr="'+esc(r.id)+'" style="cursor:pointer"><td><b>'+esc(r.num)+'</b></td><td><b>'+esc(r.tit)+'</b><div class="note">'+esc(r.loc)+(r.sol?' · '+esc(r.sol):'')+'</div></td><td>'+(r.pri?'<span class="badge '+(r.pri==='critica'?'b-bad':r.pri==='alta'?'b-warn':'b-neutral')+'">'+esc(fxPriNome(r.pri))+'</span>':'—')+'</td><td>'+esc(r.st==='concl'?'Encerrado':s?s.n:'')+'</td><td>'+esc(fxDH(r.t0))+'</td><td>'+(r.due?'<span class="badge '+(est?'b-bad':'b-ok')+'">'+(r.st==='concl'?(est?'Estourado':'Cumprido'):est?'Estourado':'Restam '+esc(fxHrs((r.due-now)/36e5)))+'</span>':'—')+'</td></tr>';}).join(''):'<tr><td colspan="6" class="note">Nenhum chamado'+(P.run?' neste fluxo ainda. Use "Novo chamado" para registrar o primeiro.':' — este fluxo é só de consulta.')+'</td></tr>';
+}
+function fxResumoTxt(k){const P=PROCS[k],I=fxInd(k);return P.nome+' · '+(FX_CATS.find(c=>c[0]===P.cat)||['',''])[1]+' · Chamados: '+I.n+' ('+I.ab+' abertos) · Tempo médio: '+fxHrs(I.tm)+' · Estouro de SLA: '+I.est+' · Retrabalho: '+I.ret+' · Conformidade: '+(I.conf==null?'—':I.conf+'%');}
+function fxLinhas(k){const P=PROCS[k];return P.steps.map((s,i)=>[i+1,P.lanes[s.l],TIPO_LB[s.t],s.n,fxResp(P,s,k),s.t==='start'||s.t==='end'?'—':fxApr(P,s,k),fxH(s,k)?fxHrs(fxH(s,k)):s.sla,fxEvid(s,k).join('; ')||'—',s.p.join(' ')]);}
+function fxPdf(){
+  const k=UI.proc,P=PROCS[k],svg=bpmnSvg(k).replace(/ width="\d+" height="\d+"/,' style="width:100%;height:auto"'),L=fxLinhas(k);
+  docImprimir('Fluxo operacional — '+P.nome,'<p class="dp-p"><b>'+esc(fxResumoTxt(k))+'</b></p><div style="margin:8px 0">'+svg+'</div><h3 class="dp-h3" style="break-before:page">POP e responsáveis por etapa</h3><table class="dp-t"><thead><tr><th style="width:4%">Nº</th><th>Raia</th><th>Tipo</th><th>Etapa</th><th>Execução</th><th>Aprovação</th><th>SLA</th><th>Evidências obrigatórias</th><th>Procedimento</th></tr></thead><tbody>'+L.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>');
+}
+function fxXls(){
+  const k=UI.proc,P=PROCS[k],I=fxInd(k),L=fxLinhas(k);
+  const ch=[['Chamados deste fluxo'],['Nº','Título','Local','Solicitante','Prioridade','Situação','Abertura','Prazo (SLA)','Conclusão']].concat(I.R.map(r=>[r.num,r.tit,r.loc,r.sol||'',r.pri?fxPriNome(r.pri):'',r.st==='concl'?'Encerrado':(P.steps.find(s=>s.id===r.cur)||{n:''}).n,fxDH(r.t0),r.due?fxDH(r.due):'',r.fim?fxDH(r.fim):'']));
+  docXls('fluxo-'+k,docCab('FLUXO OPERACIONAL — '+P.nome.toUpperCase(),fxResumoTxt(k)).concat([['Nº','Raia','Tipo','Etapa','Execução','Aprovação','SLA','Evidências obrigatórias','Procedimento']]).concat(L).concat([[]]).concat(ch),[6,26,10,32,28,28,18,40,70]);
+}
+function fxSelect(k){UI.proc=k;UI.step=null;renderProc();}
 function renderProc(){
-  $('#segProc').innerHTML=Object.keys(PROCS).map(k=>'<button data-v="'+k+'" aria-pressed="'+(k===UI.proc)+'">'+esc(PROCS[k].nome)+'</button>').join('');
-  $('#bpmn').innerHTML=bpmnSvg(UI.proc);renderDrawer();renderMap();renderPlanta();
+  const cat=UI.fxCat||'todas',ord=fxOrd().filter(k=>cat==='todas'||PROCS[k].cat===cat);
+  if(!PROCS[UI.proc]||(ord.length&&ord.indexOf(UI.proc)<0)){UI.proc=ord[0]||'manut';UI.step=null;}
+  $('#fxCat').innerHTML='<button data-v="todas" aria-pressed="'+(cat==='todas')+'">Todos</button>'+FX_CATS.map(c=>'<button data-v="'+c[0]+'" aria-pressed="'+(cat===c[0])+'">'+esc(c[1])+'</button>').join('');
+  $('#fxSel').innerHTML=(cat==='todas'?FX_CATS.map(c=>'<optgroup label="'+esc(c[1])+'">'+ord.filter(k=>PROCS[k].cat===c[0]).map(k=>'<option value="'+k+'"'+(k===UI.proc?' selected':'')+'>'+esc(PROCS[k].nome)+(PROCS[k].tpl?' (modelo)':'')+'</option>').join('')+'</optgroup>').join(''):ord.map(k=>'<option value="'+k+'"'+(k===UI.proc?' selected':'')+'>'+esc(PROCS[k].nome)+(PROCS[k].tpl?' (modelo)':'')+'</option>').join(''));
+  $('#fxSt').value=UI.fxSt||'todos';
+  $('#bpmn').innerHTML=bpmnSvg(UI.proc);renderDrawer();fxKpis();fxRuns();renderMap();renderPlanta();
 }
-$('#segProc').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.proc=b.dataset.v;UI.step=PROCS[UI.proc].steps[1].id;renderProc();};
+$('#fxCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.fxCat=b.dataset.v;renderProc();};
+$('#fxSel').onchange=e=>fxSelect(e.target.value);
+$('#fxSt').onchange=e=>{UI.fxSt=e.target.value;fxRuns();};
+$('#fxPdf').onclick=fxPdf;$('#fxXls').onclick=fxXls;$('#fxNovo').onclick=fxChamadoForm;
+$('#fxRunsBody').onclick=e=>{const t=e.target.closest('[data-fxr]');if(t)fxChamado(t.dataset.fxr);};
+$('#drawer').addEventListener('click',e=>{if(e.target.closest('#fxCfgEt'))fxEtapaForm(UI.proc,UI.step);});
 function pickStep(n){const g=n.closest('.node');if(!g)return;UI.step=g.dataset.step;$('#bpmn').innerHTML=bpmnSvg(UI.proc);renderDrawer();}
 $('#bpmn').addEventListener('click',e=>pickStep(e.target));
 $('#bpmn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickStep(e.target);}});
@@ -3868,7 +4016,7 @@ function init(){
   window.zerarPainel=async function(){
     if(!await askConfirm('Zerar o painel? Isso apaga os registros de limpeza (fotos e motivos), os itens cadastrados nos DMLs e o histórico de todos os dias. Os checklists de todos os dias voltam para Pendente. Um backup é criado antes e pode ser restaurado em Minha conta.','Zerar painel'))return;
     if(SB_PAPEL!=='admin'||!await sbAud('zerar_painel')){toast('Não foi possível criar o backup de segurança. Nada foi apagado.','bad');return;}
-    const _keep={equip:S.equip,almox:S.almox,dedet:S.dedet,resid:S.resid,cartas:S.cartas,equipe:S.equipe,os:S.os,rs:S.rs,event:S.event,audit:S.audit};S=seed();S.equip=_keep.equip||[];S.dedet=_keep.dedet||[];S.resid=_keep.resid||[];S.cartas=_keep.cartas||{};S.equipe=_keep.equipe||{};S.os=_keep.os||{};S.rs=_keep.rs||{};S.event=_keep.event||[];S.audit=_keep.audit||[];S.almox=_keep.almox||null;clearFotos();cuSet(null);UI.lgSel=null;UI.csub='oc';UI.ocf='todas';UI.hoje=hojeStr();UI.dia=UI.hoje;applyDay(UI.dia);UI.dml='todos';UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.filtro='todas';UI.stAmb='todos';UI.stEst='todos';UI.tipo='todos';UI.enc='todos';UI.qAmb='';UI.qEst='';
+    const _keep={equip:S.equip,almox:S.almox,dedet:S.dedet,resid:S.resid,cartas:S.cartas,equipe:S.equipe,os:S.os,rs:S.rs,fx:S.fx,event:S.event,audit:S.audit};S=seed();S.equip=_keep.equip||[];S.dedet=_keep.dedet||[];S.resid=_keep.resid||[];S.cartas=_keep.cartas||{};S.equipe=_keep.equipe||{};S.os=_keep.os||{};S.rs=_keep.rs||{};S.fx=_keep.fx||{};S.event=_keep.event||[];S.audit=_keep.audit||[];S.almox=_keep.almox||null;clearFotos();cuSet(null);UI.lgSel=null;UI.csub='oc';UI.ocf='todas';UI.hoje=hojeStr();UI.dia=UI.hoje;applyDay(UI.dia);UI.dml='todos';UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.filtro='todas';UI.stAmb='todos';UI.stEst='todos';UI.tipo='todos';UI.enc='todos';UI.qAmb='';UI.qEst='';
     $('#gFilter').value='todas';$('#selTipo').value='todos';$('#qAmb').value='';$('#qEst').value='';setSeg('segStatus','todos');setSeg('segEst','todos');
     save();render();toast('Painel zerado.','ok');
   };
@@ -4427,6 +4575,7 @@ sbTela().then(()=>{$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{session
    {k:['evento','apoio'],v:'event',r:'Em "Eventos e Apoio Operacional" você registra os eventos e o apoio necessário.'},
    {k:['ocorrencia','comentario','problema'],v:'coment',r:'Em "Comentários e Ocorrências" registre problemas do dia; o contador do menu mostra o que está pendente.'},
    {k:['bi','dashboard','grafico','indicador'],v:'bi',r:'Em "BI / Dashboard" ficam os KPIs e gráficos. Dá para exportar em PDF/Excel.'},
+   {k:['fluxo','bpmn','solicitacao de manutencao','chamado','sla','raia'],v:'proc',r:'Em "Processos e Planta" > Fluxos Operacionais (BPMN): escolha a categoria e o fluxo, clique numa etapa para ver POP, responsáveis, SLA e evidências. O administrador abre chamados ("Novo chamado"), avança etapa por etapa e vê os indicadores. Dá para exportar o POP em PDF e Excel.'},
    {k:['planta','processo','mapa'],v:'proc',r:'Em "Processos e Planta" ficam os procedimentos e a planta do shopping.'},
    {k:['senha','login','entrar','acesso','usuario'],r:'Para trocar a senha, clique no seu avatar (Minha conta). Se esqueceu, peça ao administrador para redefinir. Nunca compartilhe sua senha.'},
    {k:['tema','escuro','noturno','claro','modo'],r:'O botão de lua/sol no topo troca entre modo claro e escuro e lembra sua escolha.'},
