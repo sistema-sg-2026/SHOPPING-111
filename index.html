@@ -34,6 +34,11 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Papéis: só o administrador gerencia tudo; supervisor faz checklist e estoque dos DMLs; visitante só vê */
+.mt-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin:8px 0}.mt-leg i,.mt-t i{display:inline-block;height:10px;border-radius:5px}.mt-leg i{width:18px}
+.mt-p{background:#1f5fbf}.mt-r{background:#f59e0b}.mt-r.over{background:#dc2626}
+.mt-bars{display:grid;gap:6px;margin:6px 0 14px}.mt-b{display:grid;grid-template-columns:minmax(120px,220px) 1fr 70px 1fr 70px;gap:8px;align-items:center;font-size:12px}.mt-t{background:#eef2f8;border-radius:5px;height:10px}.mt-t i{display:block}
+.mt-passos{margin:8px 0 0 20px}.mt-passos li{margin:8px 0}
+@media(max-width:700px){.mt-b{grid-template-columns:1fr 1fr 60px}.mt-b .mt-n{grid-column:1/-1}}
 body:not(.r-admin) #btnReset,body:not(.r-admin) #btnImp,body:not(.r-admin) #btnCfgDml,body:not(.r-admin) .so-adm,body:not(.r-admin) [data-edit],body:not(.r-admin) [data-del],body:not(.r-admin) [data-alxent],body:not(.r-admin) [data-alxreq],body:not(.r-admin) [data-alximp],body:not(.r-admin) [data-alxund],body:not(.r-admin) #pltAdd{display:none!important}
 body.r-visitante #nav [data-view="limpeza"],body.r-visitante #nav [data-view="coment"],body.r-visitante .qty,body.r-visitante #btnReq,body.r-visitante .q1,body.r-visitante .q2,body.r-visitante .q3,body.r-visitante #btnRodada{display:none!important}
 body.r-admin [data-logout],body.r-supervisor [data-logout]{display:none!important}
@@ -816,7 +821,9 @@ td.n,th.n{text-align:right}
           <aside class="card drawer" id="drawer" aria-live="polite"></aside>
         </div>
       </div>
+      <div class="card" id="fxMet"></div>
       <div class="card" id="fxRunsCard">
+        <div class="eq-chips" id="fxCh"></div>
         <div class="sec-title"><div><h3 id="fxRunsT">Chamados</h3><p>Cada chamado percorre as etapas do fluxo, com responsável, evidências, prazo e histórico.</p></div>
           <div class="eq-chips"><select class="sel" id="fxSt" aria-label="Situação"><option value="todos">Todos</option><option value="abertos">Em andamento</option><option value="concl">Concluídos</option></select><button class="btn btn-p so-adm" id="fxNovo" type="button">Novo chamado</button></div></div>
         <div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Chamado</th><th>Prioridade</th><th>Etapa atual</th><th>Abertura</th><th>SLA</th></tr></thead><tbody id="fxRunsBody"></tbody></table></div>
@@ -3961,7 +3968,7 @@ function fxChamado(id){
 function fxEtapaForm(k,sid){
   const P=PROCS[k],s=P.steps.find(x=>x.id===sid);if(!s||SB_PAPEL!=='admin')return;const c=fxCfg(k,sid);
   const m=openModal({title:'Configurar etapa — '+s.n,body:'<div class="eq-form"><div class="fld"><label for="feR">Responsável pela execução</label><input class="inp" id="feR" maxlength="80" value="'+esc(fxResp(P,s,k))+'"></div><div class="fld"><label for="feA">Responsável pela aprovação / validação</label><input class="inp" id="feA" maxlength="80" value="'+esc(fxApr(P,s,k))+'"></div><div class="fld"><label for="feH">Prazo máximo da etapa (horas; 0 = sem prazo)</label><input class="inp" id="feH" type="number" min="0" max="999" step="0.5" value="'+fxH(s,k)+'"></div><div class="fld"><label for="feD">Tempo estimado da atividade (minutos)</label><input class="inp" id="feD" type="number" min="0" max="9999" step="1" value="'+fxDur(s,k)+'"></div><div class="fld w"><label for="feE">Evidências obrigatórias (uma por linha)</label><textarea class="inp" id="feE" rows="4" style="width:100%">'+esc(fxEvid(s,k).join('\n'))+'</textarea></div></div>',foot:'<button class="btn" id="feRs" type="button">Restaurar padrão</button><button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="feOk" type="button">Salvar</button>'});
-  $('#feOk',m).onclick=()=>{const F=fxD();F.cfg[k]=F.cfg[k]||{};F.cfg[k][sid]={resp:$('#feR',m).value.trim(),apr:$('#feA',m).value.trim(),h:+$('#feH',m).value||0,dur:Math.max(0,Math.min(9999,+$('#feD',m).value||0)),evid:$('#feE',m).value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12)};logEv('info','Fluxos: etapa "'+s.n+'" de '+P.nome+' configurada.');save();closeModal();toast('Etapa configurada.','ok');render();};
+  $('#feOk',m).onclick=()=>{const F=fxD();F.cfg[k]=F.cfg[k]||{};F.cfg[k][sid]=Object.assign({},F.cfg[k][sid]||{},{resp:$('#feR',m).value.trim(),apr:$('#feA',m).value.trim(),h:+$('#feH',m).value||0,dur:Math.max(0,Math.min(9999,+$('#feD',m).value||0)),evid:$('#feE',m).value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12)});logEv('info','Fluxos: etapa "'+s.n+'" de '+P.nome+' configurada.');save();closeModal();toast('Etapa configurada.','ok');render();};
   $('#feRs',m).onclick=()=>{const F=fxD();if(F.cfg[k])delete F.cfg[k][sid];save();closeModal();toast('Padrão restaurado.','ok');render();};
 }
 function renderDrawer(){
@@ -3973,9 +3980,79 @@ function renderDrawer(){
    (ev.length?'<div class="ev"><b>Evidências obrigatórias:</b><ul style="margin:4px 0 0 18px">'+ev.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul></div>':'')+'<div class="ev"><b>Registro / evidência:</b> '+esc(s.ev)+'</div>'+
    (H.length?'<div class="ev" style="background:transparent;border:1px solid var(--line,#e2e8f0)"><b>Últimas execuções:</b>'+H.slice(0,4).map(x=>'<div>'+esc(x[0].num)+' · '+esc(x[1].q||'—')+' · '+esc(fxDH(x[1].t))+(x[1].late?' · <b>estourou prazo</b>':'')+(x[1].obs?' · '+esc(String(x[1].obs).slice(0,60)):'')+'</div>').join('')+'</div>':'')+'</div></div>';
 }
+/* ===== Estudo de tempos e métodos (engenharia de métodos) — painel de consulta para treinamento =====
+   TC = tempo cronometrado médio (min, sem esperas) · R = ritmo (%) · TN = TC × R
+   T = tolerâncias (pessoais, fadiga, esperas inevitáveis) · TP = tempo padrão = TN × (1 + T)
+   Sem medição informada, TC usa a estimativa de referência da etapa (marcada como "estimado"). */
+const FX_TOL_PAD=15,FX_TURNO_MIN=480;
+const fxMet=k=>Object.assign({tol:FX_TOL_PAD,turno:FX_TURNO_MIN},((fxD().cfg[k]||{})._m)||{});
+function fxCaminho(k){
+  const P=PROCS[k],by={};P.steps.forEach(s=>by[s.id]=s);let cur=P.steps.find(s=>s.t==='start')||P.steps[0];const seen={},L=[];
+  while(cur&&!seen[cur.id]){seen[cur.id]=1;L.push(cur);const fs=P.flows.filter(f=>f[0]===cur.id&&!seen[f[1]]);if(!fs.length)break;const f=fs.find(x=>x[2]==='Sim')||fs[0];cur=by[f[1]];}
+  return L;
+}
+/* cálculo por etapa; real = média do tempo decorrido nos chamados (inclui esperas) */
+function fxMetEtapa(k,s){
+  const c=fxCfg(k,s.id),M=fxMet(k),med=c.to!=null&&c.to!==''&&+c.to>0,tc=med?+c.to:fxDur(s,k),rit=c.rit!=null&&c.rit!==''&&+c.rit>0?+c.rit:100,
+    tol=c.tol!=null&&c.tol!==''&&+c.tol>=0?+c.tol:M.tol,tn=tc*rit/100,tp=tn*(1+tol/100),H=[];
+  fxD().runs.filter(r=>r.f===k).forEach(r=>r.h.filter(h=>h.s===s.id&&h.dur>0).forEach(h=>H.push(h.dur*60)));
+  const real=H.length?H.reduce((a,b)=>a+b,0)/H.length:null;
+  return {s:s,tc:tc,med:med,rit:rit,tn:tn,tol:tol,tp:tp,real:real,n:H.length};
+}
+function fxMetDados(k){
+  const E=fxCaminho(k).filter(s=>(s.t==='task'||s.t==='gw')&&fxDur(s,k)>0).map(s=>fxMetEtapa(k,s)),M=fxMet(k),I=fxInd(k);
+  const sum=f=>E.reduce((a,e)=>a+e[f],0),tp=sum('tp'),tm=I.tm==null?null:I.tm*60;
+  return {E:E,tc:sum('tc'),tn:sum('tn'),tp:tp,tm:tm,desv:tm!=null&&tp>0?Math.round((tm-tp)*100/tp):null,porTurno:tp>0?Math.floor(M.turno/tp):0,porHora:tp>0?Math.round(6000/tp)/100:0,M:M,I:I,nMed:E.filter(e=>e.med).length};
+}
+const fxMinD=m=>m==null||!isFinite(m)?'—':m<10?(Math.round(m*10)/10).toLocaleString('pt-BR')+' min':m<60?Math.round(m)+' min':Math.floor(Math.round(m)/60)+'h'+(Math.round(m)%60?String(Math.round(m)%60).padStart(2,'0'):'');
+function fxMetSit(e){
+  if(e.real==null)return ['<span class="badge b-neutral">Sem chamados</span>',0];
+  const r=e.real/e.tp;return r<=1?['<span class="badge b-ok">Dentro do padrão</span>',r]:r<=1.5?['<span class="badge b-warn">Atenção</span>',r]:['<span class="badge b-bad">Acima do padrão</span>',r];
+}
 function fxKpis(){
-  const k=UI.proc,I=fxInd(k);
-  $('#fxKpi').innerHTML=statCard('tone-blue','clock',I.n,'Chamados',I.ab+' em aberto · '+I.c+' concluídos')+statCard('tone-green','clock',fxHrs(I.tm),'Tempo médio de execução',I.c?'Base: '+I.c+' concluído(s)':'Sem chamados concluídos')+statCard('tone-red','alert',I.est,'Estouro de SLA',I.n?Math.round(I.est*100/I.n)+'% dos chamados':'—')+statCard('tone-amber','x',I.ret,'Retrabalho','Validações reprovadas')+statCard('tone-green','check',I.conf==null?'—':I.conf+'%','Taxa de conformidade',I.v+' validação(ões)')+statCard('tone-blue','clock','≈ '+fxMin(fxCiclo(k)),'Tempo estimado do ciclo','Soma das atividades, sem esperas');
+  const k=UI.proc,D=fxMetDados(k),I=D.I;
+  $('#fxKpi').innerHTML=statCard('tone-blue','clock',fxMinD(D.tc),'Tempo cronometrado do ciclo','Soma dos tempos médios medidos (TC)')+
+    statCard('tone-blue','clock',fxMinD(D.tn),'Tempo normal','TC × ritmo do operador (TN)')+
+    statCard('tone-green','check',fxMinD(D.tp),'Tempo padrão (correto)','TN + '+D.M.tol+'% de tolerâncias (TP)')+
+    statCard('tone-amber','clock',D.tm==null?'—':fxMinD(D.tm),'Tempo real médio dos chamados',I.c?'Base: '+I.c+' concluído(s), inclui esperas':'Sem chamados concluídos')+
+    statCard(D.desv!=null&&D.desv>0?'tone-red':'tone-green','alert',D.desv==null?'—':(D.desv>0?'+':'')+D.desv+'%','Real × padrão',D.desv==null?'Aparece com chamados concluídos':D.desv>0?'Acima do tempo padrão':'Dentro do tempo padrão')+
+    statCard('tone-blue','list',D.porTurno,'Ciclos por turno','≈ '+D.porHora.toLocaleString('pt-BR')+' por hora · turno de '+fxMin(D.M.turno));
+  const ch=$('#fxCh');if(ch)ch.innerHTML='<span class="badge b-neutral">'+I.n+' chamado'+(I.n===1?'':'s')+' ('+I.ab+' em aberto)</span><span class="badge '+(I.est?'b-bad':'b-neutral')+'">Estouro de SLA: '+I.est+'</span><span class="badge b-neutral">Retrabalho: '+I.ret+'</span><span class="badge b-neutral">Conformidade: '+(I.conf==null?'—':I.conf+'%')+'</span>';
+  fxMetPainel(k,D);
+}
+function fxMetPainel(k,D){
+  const box=$('#fxMet');if(!box)return;const adm=SB_PAPEL==='admin',P=PROCS[k],mx=Math.max.apply(null,D.E.map(e=>Math.max(e.tp,e.real||0)).concat([1]));
+  const barras=D.E.map(e=>'<div class="mt-b"><span class="mt-n">'+esc(e.s.n)+'</span><div class="mt-t"><i class="mt-p" style="width:'+Math.max(2,Math.round(e.tp*100/mx))+'%" title="Tempo padrão"></i></div><b class="num">'+fxMinD(e.tp)+'</b>'+(e.real!=null?'<div class="mt-t"><i class="mt-r'+(e.real>e.tp?' over':'')+'" style="width:'+Math.max(2,Math.round(e.real*100/mx))+'%" title="Real médio"></i></div><b class="num">'+fxMinD(e.real)+'</b>':'<span class="note"></span><span></span>')+'</div>').join('');
+  const lin=D.E.map((e,i)=>{const sit=fxMetSit(e)[0];return '<tr><td class="num">'+(i+1)+'</td><td><b>'+esc(e.s.n)+'</b><div class="note">'+esc(fxResp(P,e.s,k))+'</div></td><td class="num">'+fxMinD(e.tc)+(e.med?'':' <span class="note" title="Estimativa de referência: ainda sem cronometragem registrada">(estimado)</span>')+'</td><td class="num">'+e.rit+'%</td><td class="num">'+fxMinD(e.tn)+'</td><td class="num">'+e.tol+'%</td><td class="num"><b>'+fxMinD(e.tp)+'</b></td><td class="num">'+(e.real==null?'—':fxMinD(e.real))+(e.n?'<div class="note">'+e.n+' registro'+(e.n>1?'s':'')+'</div>':'')+'</td><td>'+sit+'</td>'+(adm?'<td><button class="btn btn-sm" data-mt="'+esc(e.s.id)+'" type="button">Ajustar</button></td>':'')+'</tr>';}).join('');
+  const passos=fxCaminho(k).filter(s=>s.t==='task'||s.t==='gw').map((s,i)=>{const e=fxMetEtapa(k,s),ev=fxEvid(s,k);return '<li><b>'+esc(s.n)+'</b> <span class="badge b-neutral">'+(e.tp>0?'padrão '+fxMinD(e.tp):'sem tempo definido')+'</span><div class="note">Quem executa: '+esc(fxResp(P,s,k))+(s.p&&s.p.length?'<br>Como fazer: '+esc(s.p.join(' '))+'':'')+(ev.length?'<br>Registrar: '+esc(ev.join('; ')):'')+'</div></li>';}).join('');
+  box.innerHTML='<div class="sec-title"><div><h3>Estudo de tempos e métodos</h3><p>Painel de consulta para treinamento de funcionários novos e atuais: quanto tempo a atividade leva em média e quanto deveria levar (tempo padrão). <b>TP = TC × ritmo × (1 + tolerâncias)</b>.</p></div><div class="eq-chips"><button class="btn btn-sm" id="mtPrint" type="button">Imprimir quadro de métodos</button>'+(adm?'<button class="btn btn-sm" id="mtCfg" type="button">Tolerância e turno</button>':'')+'</div></div>'+
+   (D.nMed<D.E.length?'<p class="note">'+(D.nMed?D.nMed+' de '+D.E.length+' etapas já têm tempo cronometrado.':'Nenhuma etapa tem tempo cronometrado ainda.')+' As demais usam a estimativa de referência (marcada como "estimado"); o administrador informa a medição em "Ajustar".</p>':'')+
+   '<div class="mt-leg"><span><i class="mt-p"></i> Tempo padrão</span><span><i class="mt-r"></i> Real médio dos chamados (inclui esperas)</span></div><div class="mt-bars">'+(barras||'<p class="note">Este fluxo não tem etapas com tempo definido.</p>')+'</div>'+
+   '<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Etapa / quem executa</th><th>Cronometrado (TC)</th><th>Ritmo</th><th>Normal (TN)</th><th>Tolerância</th><th>Padrão (TP)</th><th>Real médio</th><th>Situação</th>'+(adm?'<th></th>':'')+'</tr></thead><tbody>'+lin+'<tr><td></td><td><b>Ciclo completo</b></td><td class="num"><b>'+fxMinD(D.tc)+'</b></td><td></td><td class="num"><b>'+fxMinD(D.tn)+'</b></td><td></td><td class="num"><b>'+fxMinD(D.tp)+'</b></td><td class="num"><b>'+fxMinD(D.tm)+'</b></td><td></td>'+(adm?'<td></td>':'')+'</tr></tbody></table></div>'+
+   '<details style="margin-top:10px"><summary><b>Passo a passo para quem está aprendendo a atividade</b></summary><ol class="mt-passos">'+passos+'</ol></details>'+
+   '<p class="note">Leitura: o tempo padrão é o tempo correto de trabalho para um operador em ritmo normal, já com as pausas inevitáveis. O "real médio" vem do tempo decorrido entre as etapas dos chamados, então inclui filas e esperas e serve como sinal, não como medição de método. O ritmo é a avaliação do cronoanalista (100% = normal). Valores "estimados" são de referência, não medidos.</p>';
+  $('#mtPrint').onclick=()=>fxMetImprimir(k);
+  const c=$('#mtCfg');if(c)c.onclick=()=>fxMetCfg(k);
+  box.onclick=e=>{const b=e.target.closest('[data-mt]');if(b)fxMetAjusta(k,b.dataset.mt);};
+}
+function fxMetImprimir(k){
+  const P=PROCS[k],D=fxMetDados(k);
+  docImprimir('Quadro de tempos e métodos — '+P.nome,'<p class="dp-p"><b>Tempo cronometrado do ciclo: '+fxMinD(D.tc)+' · Tempo normal: '+fxMinD(D.tn)+' · Tempo padrão: '+fxMinD(D.tp)+' · Tempo real médio dos chamados: '+fxMinD(D.tm)+' · Ciclos por turno: '+D.porTurno+'</b></p><table class="dp-t"><thead><tr><th>Nº</th><th>Etapa</th><th>Quem executa</th><th>Cronometrado</th><th>Ritmo</th><th>Normal</th><th>Tolerância</th><th>Padrão</th><th>Real médio</th></tr></thead><tbody>'+D.E.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(e.s.n)+'</td><td>'+esc(fxResp(P,e.s,k))+'</td><td>'+fxMinD(e.tc)+(e.med?'':' (estimado)')+'</td><td>'+e.rit+'%</td><td>'+fxMinD(e.tn)+'</td><td>'+e.tol+'%</td><td>'+fxMinD(e.tp)+'</td><td>'+fxMinD(e.real)+'</td></tr>').join('')+'</tbody></table><p class="dp-p">TP = TC × ritmo × (1 + tolerâncias). Tempos marcados como estimados são de referência e ainda não foram cronometrados.</p>');
+}
+function fxMetAjusta(k,sid){
+  const P=PROCS[k],s=P.steps.find(x=>x.id===sid);if(!s||SB_PAPEL!=='admin')return;const e=fxMetEtapa(k,s),c=fxCfg(k,sid);
+  const m=openModal({title:'Medição de tempo — '+s.n,body:'<div class="eq-form"><div class="fld"><label for="mtTc">Tempo cronometrado médio (min)</label><input class="inp" id="mtTc" type="number" min="0" step="0.5" value="'+(c.to!=null&&c.to!==''?esc(c.to):'')+'" placeholder="estimado: '+esc(Math.round(e.tc*10)/10)+'"></div><div class="fld"><label for="mtRi">Ritmo avaliado (%) — 100 = normal</label><input class="inp" id="mtRi" type="number" min="50" max="150" value="'+(c.rit!=null&&c.rit!==''?esc(c.rit):'')+'" placeholder="100"></div><div class="fld"><label for="mtTo">Tolerância desta etapa (%)</label><input class="inp" id="mtTo" type="number" min="0" max="100" value="'+(c.tol!=null&&c.tol!==''?esc(c.tol):'')+'" placeholder="padrão do fluxo: '+fxMet(k).tol+'"></div></div><p class="note">Use a média de várias cronometragens da atividade feita por operadores diferentes. Deixe em branco para voltar à estimativa/padrão.</p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="mtOk">Salvar</button>'});
+  $('#mtOk',m).onclick=()=>{const F=fxD();F.cfg[k]=F.cfg[k]||{};const o=F.cfg[k][sid]=F.cfg[k][sid]||{},n=id=>{const v=$(id,m).value.trim();return v===''?null:+v;};
+    const tc=n('#mtTc'),ri=n('#mtRi'),to=n('#mtTo');
+    if((tc!=null&&!(tc>=0&&tc<=9999))||(ri!=null&&!(ri>=50&&ri<=150))||(to!=null&&!(to>=0&&to<=100))){toast('Confira os valores (ritmo 50 a 150, tolerância 0 a 100).','bad');return;}
+    ['to','rit','tol'].forEach(f=>delete o[f]);if(tc!=null&&tc>0)o.to=tc;if(ri!=null)o.rit=ri;if(to!=null)o.tol=to;
+    logEv('info','Fluxos: medição de tempo da etapa "'+s.n+'" ('+P.nome+') atualizada.');save();closeModal();toast('Medição salva.','ok');render();};
+}
+function fxMetCfg(k){
+  const M=fxMet(k),P=PROCS[k];if(SB_PAPEL!=='admin')return;
+  const m=openModal({title:'Tolerância e turno — '+P.nome,body:'<div class="eq-form"><div class="fld"><label for="mcT">Tolerância padrão do fluxo (%)</label><input class="inp" id="mcT" type="number" min="0" max="100" value="'+M.tol+'"></div><div class="fld"><label for="mcN">Turno (minutos de trabalho)</label><input class="inp" id="mcN" type="number" min="60" max="1440" value="'+M.turno+'"></div></div><p class="note">Tolerâncias cobrem necessidades pessoais, fadiga e esperas inevitáveis (referência comum: 10% a 20%). O turno é usado só para estimar quantos ciclos cabem nele.</p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="mcOk">Salvar</button>'});
+  $('#mcOk',m).onclick=()=>{const t=+$('#mcT',m).value,n=+$('#mcN',m).value;if(!(t>=0&&t<=100)||!(n>=60&&n<=1440)){toast('Confira os valores.','bad');return;}
+    const F=fxD();F.cfg[k]=F.cfg[k]||{};F.cfg[k]._m={tol:t,turno:n};save();closeModal();toast('Parâmetros salvos.','ok');render();};
 }
 function fxRuns(){
   const k=UI.proc,P=PROCS[k],U=UI.fxSt||'todos',F=fxD().runs.filter(r=>r.f===k&&(U==='todos'||(U==='abertos'?r.st!=='concl':r.st==='concl'))).sort((a,b)=>(a.st==='concl')-(b.st==='concl')||b.t0-a.t0),now=Date.now();
