@@ -6,7 +6,7 @@ begin;
 do $$
 declare
   senha text := 'Senha-Teste-123';
-  tk_adm text; tk_sup text; tk_ope text; tk_vis text; tk_new text; r jsonb; d jsonb; i int; n int;
+  tk_adm text; tk_aud text; tk_sup text; tk_ope text; tk_vis text; tk_new text; r jsonb; d jsonb; i int; n int;
   est jsonb;
 begin
   insert into painel_sg_config(chave,hash,usuario,papel,trocar,ativo) values
@@ -14,6 +14,7 @@ begin
     ('sup_et1',  extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_sup',    'supervisor',  false, true),
     ('t_oper',   extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_oper',   'operacional', false, true),
     ('vis_t1',   extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_vis',    'visitante',   false, true),
+    ('aud_t1',   extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_aud',    'auditor',     false, true),
     ('entrada',  extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_entrada','entrada',     false, true);
 
   delete from painel_sg_estado where id = 'principal';
@@ -28,6 +29,7 @@ begin
   r := sg_login('t_sup',   senha); tk_sup := r->>'token'; if r->>'papel' <> 'supervisor' then raise exception 'papel sup: %', r; end if;
   r := sg_login('t_oper',  senha); tk_ope := r->>'token'; if r->>'papel' <> 'operacional' then raise exception 'papel operacional: %', r; end if;
   r := sg_login('t_vis',   senha); tk_vis := r->>'token'; if r->>'papel' <> 'visitante' then raise exception 'papel visitante: %', r; end if;
+  r := sg_login('t_aud',   senha); tk_aud := r->>'token'; if r->>'papel' <> 'auditor' then raise exception 'papel auditor: %', r; end if;
   r := sg_login('t_entrada',senha); if (r->>'cadastro') is distinct from 'true' then raise exception 'entrada: %', r; end if;
   if (sg_login('t_admin','senha-errada')->>'ok') <> 'false' then raise exception 'senha errada aceita'; end if;
 
@@ -46,6 +48,16 @@ begin
   if d->'equipe'->'f'->0->>'nome' <> 'Funcionário 1' or d->'equipe'->'f'->0->>'mat' <> '' or d::text like '%segredo%' or d::text like '%Fulano%' then raise exception 'visitante viu dados pessoais da equipe: %', d->'equipe'; end if;
   if not (d ? 'almox' and d ? 'dias') then raise exception 'visitante precisa dos dados do BI'; end if;
   if (sg_ler('tk_' || repeat('0',48))->>'ok') <> 'false' then raise exception 'token inválido aceito'; end if;
+
+  -- ===== auditor: só a trilha =====
+  r := sg_ler(tk_aud); d := r->'dados'->'S';
+  if d ?| array['dias','equipe','almox','itens','ocorr','coment','fx','os','equip','cartas'] then raise exception 'auditor recebeu dados do painel: %', (select array_agg(k) from jsonb_object_keys(d) k); end if;
+  if exists (select 1 from jsonb_each_text(r->'niveis') n where n.value <> 'nenhum') then raise exception 'auditor com nível de módulo'; end if;
+  if sg_gravar(tk_aud, jsonb_build_object('t',2,'S',jsonb_build_object('coment','[{"id":"c9","t":1}]'::jsonb))) then raise exception 'auditor gravou'; end if;
+  if (sg_adm_auditoria(tk_aud)->>'ok') <> 'true' then raise exception 'auditor não leu a trilha'; end if;
+  if (sg_adm_usuarios(tk_aud)->>'ok') <> 'false' or (sg_adm_usuario_salvar(tk_aud,null,'hack','admin')->>'ok') <> 'false' or (sg_adm_desbloquear(tk_aud,'t_oper')->>'ok') <> 'false' or (sg_adm_encerrar(tk_aud,'t_oper')->>'ok') <> 'false' or (sg_adm_permissoes(tk_aud,'t_oper','{"coment":"nenhum"}'::jsonb)->>'ok') <> 'false' then raise exception 'auditor usou RPC de gestão'; end if;
+  if sg_auditoria_ler(tk_aud,10) is not null then null; end if;
+  if sg_foto_ler(tk_aud,'2026-12-01','a1',0) is not null then raise exception 'auditor leu foto'; end if;
 
   -- ===== escrita =====
   if sg_gravar(tk_vis, jsonb_build_object('t',2,'S',jsonb_build_object('coment','[{"id":"c1","t":1}]'::jsonb))) then raise exception 'visitante gravou'; end if;
@@ -155,7 +167,7 @@ begin
   -- retenção de 365 dias continua podendo apagar o que é antigo
   insert into painel_sg_auditoria(t,acao) values (now() - interval '400 days','teste_antigo');
   delete from painel_sg_auditoria where acao = 'teste_antigo';
-  select count(*) into n from painel_sg_permissoes; if n <> 4*14 then raise exception 'matriz incompleta: %', n; end if;
+  select count(*) into n from painel_sg_permissoes; if n <> 5*14 then raise exception 'matriz incompleta: %', n; end if;
   if sg_papel_de('entrada') is not null then raise exception 'entrada não é perfil'; end if;
 
   raise notice 'fase2_acesso OK';

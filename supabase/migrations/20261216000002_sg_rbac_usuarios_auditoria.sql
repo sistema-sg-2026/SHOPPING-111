@@ -17,7 +17,8 @@
 --      usuario_desbloqueado, senha_resetada, sessao_encerrada, permissao_alterada, usuario_criado,
 --      usuario_desativado, edicao_dados, acesso_negado) e tabela IMUTÁVEL (sem UPDATE; só a retenção de
 --      365 dias apaga).
---   7. RPCs do admin: sg_adm_usuarios, sg_adm_usuario_salvar, sg_adm_permissoes, sg_adm_desbloquear,
+--   7. Perfil `auditor`: só consulta a trilha (sg_adm_auditoria); não recebe dados do painel nem grava.
+--   8. RPCs do admin: sg_adm_usuarios, sg_adm_usuario_salvar, sg_adm_permissoes, sg_adm_desbloquear,
 --      sg_adm_encerrar, sg_adm_auditoria.
 --
 -- Idempotente. Aplicar com backup antes. Testes: supabase/tests/fase2_acesso.sql e supabase/tests/permissoes.sql.
@@ -67,7 +68,7 @@ create or replace function public.sg_nivel_u(p_chave text, p_modulo text) return
         (select m.nivel from public.painel_sg_permissoes m where m.papel = c.papel and m.modulo = p_modulo),
         'nenhum') end
     from public.painel_sg_config c
-    where c.chave = p_chave and c.ativo and c.papel in ('admin','supervisor','operacional','visitante')), 'nenhum') $$;
+    where c.chave = p_chave and c.ativo and c.papel in ('admin','supervisor','operacional','visitante','auditor')), 'nenhum') $$;
 
 create or replace function public.sg_vazio(j jsonb) returns boolean
  language sql immutable set search_path to 'public' as $$
@@ -317,7 +318,7 @@ begin
   end if;
   if not achou or not c.ativo or c.hash <> crypt(lower(btrim(p_senha)), c.hash) then
     perform public.sg_falha(); perform public.sg_aud(case when achou then c.chave end,'login_falha','usuario '||left(regexp_replace(u,'[^a-z0-9._-]','?','g'),40));
-    if achou and c.papel in ('supervisor','operacional','visitante') then
+    if achou and c.papel in ('supervisor','operacional','visitante','auditor') then
       nf := case when c.ult_falha is not null and c.ult_falha > now() - interval '30 minutes' then c.falhas + 1 else 1 end;
       update public.painel_sg_config set falhas = nf, ult_falha = now(), bloq_ate = case when nf >= 5 then now() + interval '30 minutes' else bloq_ate end where chave = c.chave;
       if nf = 5 then perform public.sg_aud(c.chave,'usuario_bloqueado','5 senhas erradas (30 min)','usuarios'); end if;
@@ -407,13 +408,14 @@ create or replace function public.sg_adm_usuario_salvar(p_tk text, p_chave text,
 declare k text := public.sg_chave(p_tk); u text := lower(btrim(coalesce(p_usuario,''))); t text; nk text; antes text;
 begin
   if public.sg_papel_de(k) is distinct from 'admin' then return jsonb_build_object('ok',false,'erro','permissao'); end if;
-  if p_papel is null or p_papel not in ('admin','supervisor','operacional','visitante') then return jsonb_build_object('ok',false,'erro','perfil'); end if;
+  if p_papel is null or p_papel not in ('admin','supervisor','operacional','visitante','auditor') then return jsonb_build_object('ok',false,'erro','perfil'); end if;
   if coalesce(p_chave,'') = '' then
     if u !~ '^[a-z0-9._-]{3,20}$' or u in ('entrada','root') then return jsonb_build_object('ok',false,'erro','nome'); end if;
     if exists (select 1 from public.painel_sg_config where lower(usuario) = u) then return jsonb_build_object('ok',false,'erro','existe'); end if;
     if (select count(*) from public.painel_sg_config) >= 80 then return jsonb_build_object('ok',false,'erro','limite'); end if;
     if p_papel = 'supervisor' and coalesce(p_quem,'') ~ '^e[0-9]{1,3}$' then nk := 'sup_' || p_quem;
     elsif p_papel = 'visitante' then nk := 'vis_' || u;
+    elsif p_papel = 'auditor' then nk := 'aud_' || u;
     else nk := 'u_' || u; end if;
     if exists (select 1 from public.painel_sg_config where chave = nk) then return jsonb_build_object('ok',false,'erro','existe'); end if;
     t := encode(gen_random_bytes(5),'hex') || 'x' || floor(random()*90+10)::int;
@@ -479,13 +481,13 @@ begin
   return jsonb_build_object('ok',true,'n',n);
 end $$;
 
--- trilha de auditoria com filtros (usuário, ação, módulo, período AAAA-MM-DD) e resumo
+-- trilha de auditoria com filtros (usuário, ação, módulo, período AAAA-MM-DD) e resumo; admin e auditor (somente leitura)
 create or replace function public.sg_adm_auditoria(p_tk text, p_usuario text default null, p_acao text default null, p_modulo text default null,
                                                    p_de text default null, p_ate text default null, p_n integer default 500) returns jsonb
  language plpgsql stable security definer set search_path to 'public', 'extensions' as $$
 declare d0 timestamptz; d1 timestamptz; u text := lower(btrim(coalesce(p_usuario,'')));
 begin
-  if public.sg_papel(p_tk) is distinct from 'admin' then return jsonb_build_object('ok',false,'erro','permissao'); end if;
+  if public.sg_papel(p_tk) not in ('admin','auditor') or public.sg_papel(p_tk) is null then return jsonb_build_object('ok',false,'erro','permissao'); end if;
   if coalesce(p_de,'') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then d0 := (p_de || ' 00:00:00-03')::timestamptz; end if;
   if coalesce(p_ate,'') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then d1 := (p_ate || ' 23:59:59.999-03')::timestamptz; end if;
   return (with f as (

@@ -2,7 +2,7 @@
 --
 -- O que muda:
 --   1. O perfil passa a ser uma COLUNA da conta (`painel_sg_config.papel`), não mais deduzido do
---      texto da chave. Perfis: admin, supervisor, operacional, visitante (+ 'entrada', que não é
+--      texto da chave. Perfis: admin, supervisor, operacional, visitante, auditor (somente trilha de auditoria) (+ 'entrada', que não é
 --      perfil: só leva ao cadastro). Contas novas sem perfil recebem um por gatilho (visitante).
 --   2. Matriz de permissão por módulo (`painel_sg_permissoes`): nenhum | ver | editar.
 --   3. Funções auxiliares sg_papel_de / sg_nivel. (A leitura e a gravação por perfil estão na migration 7.)
@@ -26,7 +26,7 @@ where papel is null;
 alter table public.painel_sg_config
   drop constraint if exists painel_sg_config_papel_chk,
   add  constraint painel_sg_config_papel_chk
-       check (papel is null or papel in ('admin','supervisor','operacional','visitante','entrada'));
+       check (papel is null or papel in ('admin','supervisor','operacional','visitante','auditor','entrada'));
 
 -- 2) módulos e matriz de permissão ---------------------------------------------------------
 -- `chaves` = chaves do estado (S) que pertencem ao módulo e que o servidor pode retirar da leitura.
@@ -37,7 +37,7 @@ create table if not exists public.painel_sg_modulos (
 );
 
 create table if not exists public.painel_sg_permissoes (
-  papel  text not null check (papel in ('admin','supervisor','operacional','visitante')),
+  papel  text not null check (papel in ('admin','supervisor','operacional','visitante','auditor')),
   modulo text not null references public.painel_sg_modulos(modulo) on delete cascade,
   nivel  text not null check (nivel in ('nenhum','ver','editar')),
   primary key (papel, modulo)
@@ -66,7 +66,7 @@ on conflict (modulo) do nothing;
 
 -- matriz padrão (pode ser ajustada por perfil e, na migration 7, por usuário)
 with m(modulo) as (select modulo from public.painel_sg_modulos),
-     p(papel)  as (values ('admin'),('supervisor'),('operacional'),('visitante'))
+     p(papel)  as (values ('admin'),('supervisor'),('operacional'),('visitante'),('auditor'))
 insert into public.painel_sg_permissoes(papel, modulo, nivel)
 select p.papel, m.modulo,
   case
@@ -74,6 +74,7 @@ select p.papel, m.modulo,
     when m.modulo = 'usuarios' then 'nenhum'
     when p.papel = 'supervisor' then case when m.modulo in ('visao','bi','cartas','proc') then 'ver' else 'editar' end
     when p.papel = 'operacional' then case m.modulo when 'coment' then 'editar' when 'estoque' then 'ver' else 'nenhum' end
+    when p.papel = 'auditor' then 'nenhum'   -- auditor só consulta a trilha de auditoria (RPC própria), sem dados do painel
     else case when m.modulo in ('visao','bi') then 'ver' else 'nenhum' end   -- visitante
   end
 from p cross join m
