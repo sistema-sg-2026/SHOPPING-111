@@ -34,10 +34,11 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Papéis: só o administrador gerencia tudo; supervisor faz checklist e estoque dos DMLs; visitante só vê */
+#nav [hidden]{display:none!important}
 body:not(.r-admin) #btnReset,body:not(.r-admin) #btnImp,body:not(.r-admin) #btnCfgDml,body:not(.r-admin) .so-adm,body:not(.r-admin) [data-edit],body:not(.r-admin) [data-del],body:not(.r-admin) [data-alxent],body:not(.r-admin) [data-alxreq],body:not(.r-admin) [data-alximp],body:not(.r-admin) [data-alxund],body:not(.r-admin) #pltAdd{display:none!important}
-body.r-visitante #nav [data-view="limpeza"],body.r-visitante #nav [data-view="coment"],body.r-visitante .qty,body.r-visitante #btnReq,body.r-visitante .q1,body.r-visitante .q2,body.r-visitante .q3,body.r-visitante #btnRodada{display:none!important}
+body.r-visitante .qty,body.r-visitante #btnReq,body.r-visitante .q1,body.r-visitante .q2,body.r-visitante .q3,body.r-visitante #btnRodada{display:none!important}
 body.r-admin [data-logout],body.r-supervisor [data-logout]{display:none!important}
-body.r-supervisor #nav [data-view="almox"],body.r-supervisor #nav [data-view="proc"],body.r-supervisor .q4{display:none!important}
+body.r-supervisor .q4{display:none!important}
 /* Celular: tudo mais compacto (cartões em 2 colunas, fontes e espaços menores) */
 @media (max-width:600px){
 body{font-size:13px}
@@ -693,6 +694,8 @@ td.n,th.n{text-align:right}
     <div class="nav-grp" role="presentation">CONTROLE TÉCNICO</div>
     <button data-view="cartas"><svg class="ic" data-i="mail"></svg>Cartas de Dedetização</button>
     <button data-view="proc"><svg class="ic" data-i="flow"></svg>Processos e Planta</button>
+    <div class="nav-grp" role="presentation">ADMINISTRAÇÃO</div>
+    <button data-view="adm"><svg class="ic" data-i="users"></svg>Auditoria &amp; Usuários</button>
   </nav>
   <div class="sb-foot">
     <button class="btn-reset" id="btnTroca" type="button"><svg class="ic" data-i="user"></svg>Trocar de conta</button>
@@ -754,6 +757,7 @@ td.n,th.n{text-align:right}
 
     <section class="view" id="v-dedet" aria-label="Dedetização e preventivas"></section>
 
+    <section class="view" id="v-adm" aria-label="Auditoria e controle de usuários"></section>
     <section class="view" id="v-equipe" aria-label="Equipe e funcionários"></section>
     <section class="view" id="v-os" aria-label="Preventivas e ordens de serviço"></section>
     <section class="view" id="v-resid" aria-label="Gestão de resíduos"></section>
@@ -1062,13 +1066,22 @@ function checkRollover(){
 function pruneMov(){const lim=Date.now()-180*864e5;S.mov=(S.mov||[]).filter(m=>m.t>=lim).slice(-4000);return S.mov;}
 /* Nuvem (Supabase): acesso por senha; só o administrador grava. A conferência das senhas é feita no servidor. */
 const SB_RPC='https://tliremjcjpxifhtpzkxm.supabase.co/rest/v1/rpc/',SB_KEY='sb_publishable_2bmzxBbmfL8-DZUu0AABIQ_8ww2Ozn8',SB_H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
-let sbT=null,SB_PW=null,SB_PAPEL=null,SB_QUEM=null,SB_LAST=0;
+let sbT=null,SB_PW=null,SB_PAPEL=null,SB_QUEM=null,SB_LAST=0,SB_NIV={};
+/* Permissão por módulo (mapa `niveis` vem do servidor em sg_ler). A tela só esconde; quem barra de verdade é o servidor. */
+const nivelMod=m=>SB_PAPEL==='admin'?'editar':(SB_NIV&&SB_NIV[m])||'nenhum';
+const podeVer=m=>nivelMod(m)!=='nenhum',podeEd=m=>nivelMod(m)==='editar';
+const VIEW_MOD={geral:'visao',bi:'bi',limpeza:'checklist',audit:'checklist',resid:'resid',event:'event',coment:'coment',estoque:'estoque',almox:'almox',equip:'equip',os:'os',equipe:'equipe',cartas:'cartas',dedet:'cartas',proc:'proc',adm:'usuarios'};
+const viewOk=v=>!VIEW_MOD[v]||podeVer(VIEW_MOD[v]);
+function navPerfil(){
+  $$('#nav button[data-view]').forEach(b=>{b.hidden=!viewOk(b.dataset.view);});
+  let g=null,n=0;$$('#nav > *').forEach(el=>{if(el.classList.contains('nav-grp')){if(g)g.hidden=!n;g=el;n=0;}else if(!el.hidden)n++;});if(g)g.hidden=!n;
+}
 const sbCall=async(fn,args)=>{const r=await fetch(SB_RPC+fn,{method:'POST',headers:SB_H,body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json();};
 function sbPush(out){if(!SB_PAPEL||SB_PAPEL==='visitante')return;clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:out,filtro:UI.filtro,t:t}})){SB_LAST=t;localStorage.setItem('pgsg_sync_t',String(t));}}catch(e){}},2000);}
 let SB_US=null,SB_CH=null,SB_TROCA=false,SB_MFAP=false,SB_MFA=false;
 const sbAplica=L=>{SB_US=L.usuario;SB_PW=L.token;SB_PAPEL=L.papel;SB_QUEM=L.quem||null;SB_CH=L.chave;SB_TROCA=!!L.trocar;SB_MFAP=!!L.mfa_pendente;SB_MFA=!!L.mfa_ok;return L;};
 async function sbEntrar(us,pw,cod){const L=await sbCall('sg_login',{p_usuario:us,p_senha:pw,p_codigo:cod||null});if(!L||!L.ok||L.cadastro)return L||{ok:false};SB_US=L.usuario;SB_PW=L.token;SB_PAPEL=L.papel;SB_QUEM=L.quem||null;SB_CH=L.chave;SB_TROCA=!!L.trocar;SB_MFAP=!!L.mfa_pendente;SB_MFA=!!L.mfa_ok;return L;}
-async function sbCarrega(){const r=await sbCall('sg_ler',{p_senha:SB_PW});if(!r||!r.ok)return false;const d=r.dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;SB_LAST=Math.max(lt,(d&&d.t)||0);
+async function sbCarrega(){const r=await sbCall('sg_ler',{p_senha:SB_PW});if(!r||!r.ok)return false;SB_NIV=r.niveis||{};const d=r.dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;SB_LAST=Math.max(lt,(d&&d.t)||0);
   if(d&&d.S&&(SB_PAPEL!=='admin'||d.t>lt)){localStorage.setItem(KEY,JSON.stringify({S:d.S,filtro:d.filtro}));localStorage.setItem('pgsg_sync_t',String(d.t));}return true;}
 const sbAud=async(acao,det)=>{try{return await sbCall('sg_auditar',{p_tk:SB_PW,p_acao:acao,p_det:det||null})===true;}catch(e){return false;}};
 async function sbFotoSobe(dia,id,arr,antes){
@@ -1115,7 +1128,7 @@ function sbTela(){return new Promise(async res=>{
     if(L.ok&&L.cadastro){passo('cad',TT('Crie o seu acesso')+'<p class="note" style="text-align:left;margin:0 0 10px">Escolha o seu usuário e a sua senha pessoais e salve. Depois, entre sempre com eles.</p>'+campo('sbC0','text','Escolha um usuário (3 a 20: letras, números, ponto)','username')+campo('sbC1','password','Crie uma senha','new-password')+campo('sbC2','password','Repita a senha','new-password')+RG,'Salvar e entrar');regrasOn('#sbC1','#sbC2');return;}
     if(L.ok){await seguir();return;}
     if(L.mfa){passo('codigo',campo('sbCod','text','Código de 6 dígitos','one-time-code'),'Confirmar',mode==='codigo'?'Código inválido ou expirado.':'Digite o código do aplicativo autenticador.');return;}
-    e.textContent=L.erro==='bloqueado'?MSG.bloqueado:'Usuário ou senha incorretos. Após 8 erros seguidos o acesso é bloqueado por 15 minutos.';};
+    e.textContent=L.erro==='bloqueado'?MSG.bloqueado:L.erro==='conta_bloqueada'?'Conta bloqueada por 5 senhas erradas. Aguarde 30 minutos ou peça ao administrador para desbloquear.':'Usuário ou senha incorretos. Após 8 erros seguidos o acesso é bloqueado por 15 minutos.';};
   f.onsubmit=async ev=>{ev.preventDefault();e.textContent='';go.disabled=true;
     try{
       if(mode==='login'){usOk=w.querySelector('#sbUs').value;pwOk=i.value;i.value='';await resp(await sbEntrar(usOk,pwOk));}
@@ -1247,7 +1260,8 @@ async function abrirConta(){
 
 /* ===== Visual de aplicativo no celular: barra de abas e saudação ===== */
 function montaApp(){
-  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',dedet:'Preventivas',cartas:'Cartas',bi:'BI',equipe:'Equipe',os:'OS',resid:'Resíduos',event:'Eventos',audit:'Vistorias',proc:'Planta',coment:'Ocorrências'},CNT={os:'navCntO',resid:'navCntR',limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
+  navPerfil();
+  const ROT={geral:'Início',limpeza:'Checklist',estoque:'Estoque',almox:'Almox.',equip:'Equip.',dedet:'Preventivas',cartas:'Cartas',bi:'BI',equipe:'Equipe',os:'OS',resid:'Resíduos',event:'Eventos',audit:'Vistorias',proc:'Planta',coment:'Ocorrências',adm:'Acessos'},CNT={os:'navCntO',resid:'navCntR',limpeza:'navCntL',estoque:'navCntE',almox:'navCntA',coment:'navCntC'},tb=$('#tabbar');if(!tb)return;tb.innerHTML='';
   $$('#nav button').forEach(b=>{if(getComputedStyle(b).display==='none')return;const v=b.dataset.view,t=document.createElement('button');t.type='button';t.dataset.v=v;t.setAttribute('aria-label',b.textContent.replace(/\d+$/,'').trim());t.innerHTML=b.querySelector('svg').outerHTML+'<span>'+ROT[v]+'</span><i class="tbn"></i>';t.onclick=()=>setView(v);tb.appendChild(t);});
   const cnt=()=>$$('#tabbar button').forEach(t=>{const c=CNT[t.dataset.v],n=c?(+($('#'+c).textContent)||0):0,i=t.querySelector('.tbn');i.textContent=n>99?'99+':n;i.style.display=n?'block':'none';});
   cnt();new MutationObserver(cnt).observe($('#nav'),{childList:true,characterData:true,subtree:true});
@@ -1258,7 +1272,7 @@ function montaApp(){
 }
 
 /* ===== KPIs do topo, navegação e filtro global ===== */
-const TITLES={os:['Preventivas & OS','Disponibilidade das máquinas, ordens de serviço, preventivas e remanejamento'],resid:['Gestão de Resíduos','Pesagem, coleta e nível das caçambas'],geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],equipe:['Equipe / Funcionários','Quadro de colaboradores, folgas, férias, atestados, faltas e coberturas'],bi:['BI / Dashboard','Indicadores e gráficos configuráveis, com exportação em PDF e Excel'],cartas:['Cartas de Dedetização','Relação importada do Excel e carta individual por lojista'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
+const TITLES={adm:['Auditoria & Controle de Usuários','Quem acessa, o que pode fazer e o que foi feito (somente administrador)'],os:['Preventivas & OS','Disponibilidade das máquinas, ordens de serviço, preventivas e remanejamento'],resid:['Gestão de Resíduos','Pesagem, coleta e nível das caçambas'],geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],equipe:['Equipe / Funcionários','Quadro de colaboradores, folgas, férias, atestados, faltas e coberturas'],bi:['BI / Dashboard','Indicadores e gráficos configuráveis, com exportação em PDF e Excel'],cartas:['Cartas de Dedetização','Relação importada do Excel e carta individual por lojista'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
 function counts(){
   const A=ambs(),I=itens();
   return {tot:A.length,limpo:A.filter(a=>a.status==='limpo').length,nao:A.filter(a=>a.status==='nao').length,pend:A.filter(a=>a.status==='pendente').length,
@@ -1282,8 +1296,7 @@ function renderKpis(){
 }
 function setSeg(id,v){$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
 function setView(v){
-  if(SB_PAPEL==='visitante'&&(v==='limpeza'||v==='coment'))v='geral';
-  if(SB_PAPEL==='supervisor'&&(v==='almox'||v==='proc'))v='estoque';
+  if(!viewOk(v))v=Object.keys(VIEW_MOD).find(viewOk)||'geral';
   UI.view=v;
   $$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));
   $$('.view').forEach(s=>s.classList.toggle('active',s.id==='v-'+v));
@@ -1296,9 +1309,88 @@ function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').class
 function setFiltro(id){UI.filtro=id;UI.unid=null;UI.sel=null;UI.draft=null;UI.dirty=false;if(id!=='todas')UI.etapa=2;$('#gFilter').value=id;save();render();}
 function render(){
   /* aba Processos e Planta: só fluxo + mapa, sem o banner de indicadores */
-  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='cartas'||UI.view==='bi'||UI.view==='equipe'||UI.view==='os'||UI.view==='resid'||UI.view==='event'||UI.view==='audit'||UI.view==='estoque')?'none':'';
+  $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='cartas'||UI.view==='bi'||UI.view==='equipe'||UI.view==='os'||UI.view==='resid'||UI.view==='event'||UI.view==='audit'||UI.view==='adm'||UI.view==='estoque')?'none':'';
   renderKpis();
-  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,cartas:renderCartas,bi:renderBI,equipe:renderEquipe,os:renderOS,resid:renderResid,event:renderEvent,audit:renderAudit})[UI.view]();
+  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,cartas:renderCartas,bi:renderBI,equipe:renderEquipe,os:renderOS,resid:renderResid,event:renderEvent,audit:renderAudit,adm:renderAdm})[UI.view]();
+}
+
+/* ===== Administração: Auditoria & Controle de Usuários (só admin; tudo passa pelas RPCs sg_adm_*) ===== */
+const ADM_PERFIL={admin:'Administrador',supervisor:'Supervisor',operacional:'Operacional',visitante:'Visitante'};
+const ADM_NIVEL={nenhum:'Sem acesso',ver:'Só ver',editar:'Ver e editar'};
+const ADM_ACAO={login_ok:'Login',login_falha:'Login com falha',usuario_bloqueado:'Conta bloqueada',usuario_desbloqueado:'Conta desbloqueada',senha_resetada:'Senha redefinida',sessao_encerrada:'Sessão encerrada',permissao_alterada:'Permissão alterada',usuario_criado:'Usuário criado',usuario_ativado:'Usuário ativado',usuario_desativado:'Usuário desativado',edicao_dados:'Edição de dados',acesso_negado:'Acesso negado',troca_senha:'Troca de senha',cadastro:'Autocadastro',gravar:'Gravação (admin)',exportar:'Exportação',importar:'Importação',zerar_painel:'Painel zerado',excluir_item:'Exclusão de item',privacidade:'Privacidade'};
+UI.adm={sub:'usr',aud:{u:'',a:'',m:'',de:'',ate:''},L:null,A:null};
+const admErro=r=>({permissao:'Sem permissão.',existe:'Já existe um usuário com esse nome.',nome:'Use 3 a 20 letras, números, ponto, hífen ou _.',perfil:'Perfil inválido.',limite:'Limite de contas atingido.',alvo:'Usuário não encontrado ou não pode ser alterado.',ultimo_admin:'É preciso manter ao menos um administrador ativo.',modulo:'Módulo inválido.',nivel:'Nível inválido.'}[r&&r.erro]||'Não foi possível concluir (sem resposta do servidor).');
+const admQuando=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+function renderAdm(){
+  const v=$('#v-adm'),U=UI.adm;if(!v)return;
+  if(SB_PAPEL!=='admin'){v.innerHTML='<div class="card"><p class="note">Somente o administrador acessa esta área.</p></div>';return;}
+  if(!$('#admSub',v)){
+    v.innerHTML='<div class="stack"><div class="eq-bar"><div class="seg" id="admSub" role="group" aria-label="Seção"><button data-v="usr">Usuários e permissões</button><button data-v="aud">Trilha de auditoria</button></div></div><div id="admBody"></div></div>';
+    $('#admSub',v).onclick=e=>{const b=e.target.closest('button');if(!b)return;U.sub=b.dataset.v;renderAdm();};
+  }
+  setSeg('admSub',U.sub);
+  if(U.sub==='usr')admUsuarios();else admAuditoria();
+}
+async function admUsuarios(){
+  const box=$('#admBody');box.innerHTML='<div class="card"><p class="note">Carregando usuários…</p></div>';
+  let r;try{r=await sbCall('sg_adm_usuarios',{p_tk:SB_PW});}catch(e){r=null;}
+  if(!r||!r.ok){box.innerHTML='<div class="card"><p class="note">Não foi possível carregar os usuários. Confira se a migration 7 foi aplicada no banco.</p></div>';return;}
+  UI.adm.L=r;
+  const sit=u=>!u.ativo?'<span class="badge b-neutral">Desativado</span>':u.bloqueado?'<span class="badge b-bad">Bloqueado até '+esc(admQuando(u.bloq_ate))+'</span>':u.trocar?'<span class="badge b-neutral">Senha temporária</span>':'<span class="badge b-ok">Ativo</span>';
+  const linhas=r.usuarios.map(u=>{const ex=Object.keys(u.perm||{}).length,eu=u.chave===SB_CH;
+    return '<tr><td><b>'+esc(u.usuario||u.chave)+'</b>'+(eu?' <span class="note">(você)</span>':'')+'</td><td>'+esc(ADM_PERFIL[u.papel]||u.papel||'—')+(ex?' <span class="badge b-neutral" title="Este usuário tem permissões diferentes do padrão do perfil">+'+ex+' ajuste'+(ex>1?'s':'')+'</span>':'')+'</td><td>'+sit(u)+'</td><td>'+esc(admQuando(u.ultimo))+'</td><td class="num">'+u.sessoes+'</td><td class="n" style="white-space:nowrap">'+(eu?'<span class="note">—</span>':
+      '<button class="btn btn-sm" data-adm="perm" data-k="'+esc(u.chave)+'">Perfil e módulos</button> <button class="btn btn-sm" data-adm="reset" data-k="'+esc(u.chave)+'">Redefinir senha</button> '+(u.bloqueado?'<button class="btn btn-sm btn-p" data-adm="unlock" data-k="'+esc(u.chave)+'">Desbloquear</button> ':'')+(u.sessoes?'<button class="btn btn-sm" data-adm="kill" data-k="'+esc(u.chave)+'">Encerrar sessões</button> ':'')+'<button class="btn btn-sm" data-adm="ativo" data-k="'+esc(u.chave)+'" style="color:'+(u.ativo?'#b91c1c':'#15803d')+'">'+(u.ativo?'Desativar':'Ativar')+'</button>')+'</td></tr>';}).join('');
+  box.innerHTML='<div class="card"><div class="eq-bar"><b>Usuários ('+r.usuarios.length+')</b><span class="grow"></span><button class="btn btn-p" id="admNovo" type="button">'+ic('plus')+'Novo usuário</button></div><div class="tbl-wrap"><table><thead><tr><th>Usuário</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th>Sessões</th><th></th></tr></thead><tbody>'+linhas+'</tbody></table></div><p class="note">Bloqueio automático: 5 senhas erradas seguidas bloqueiam a conta por 30 minutos (o administrador desbloqueia na hora). Mudar perfil ou módulos encerra as sessões do usuário, e a regra vale no próximo acesso. O servidor confere o perfil em toda gravação e leitura: esconder uma aba na tela não é a proteção.</p></div>';
+  $('#admNovo').onclick=admNovoUsuario;
+  box.onclick=async e=>{const b=e.target.closest('[data-adm]');if(!b)return;const k=b.dataset.k,u=UI.adm.L.usuarios.find(x=>x.chave===k);if(!u)return;
+    if(b.dataset.adm==='perm')return admPermissoes(u);
+    if(b.dataset.adm==='reset'){if(!await askConfirm('Gerar uma senha temporária para "'+(u.usuario||k)+'"? A senha atual deixa de valer e as sessões dele são encerradas.','Redefinir'))return;
+      let x;try{x=await sbCall('sg_redefinir',{p_tk:SB_PW,p_chave:k,p_nova:null});}catch(er){x=null;}
+      if(!x||!x.ok){toast(admErro(x),'bad');return;}
+      openModal({title:'Senha temporária',body:'<p>Usuário <b>'+esc(u.usuario||k)+'</b>. Entregue a senha abaixo só a ele; ela vale uma vez e será trocada no primeiro acesso.</p><p style="font-size:20px"><b><code>'+esc(x.temp)+'</code></b></p><p class="note">Ela não será mostrada de novo.</p>',foot:'<button class="btn btn-p" data-close>Fechar</button>'});renderAdm();return;}
+    let fn,args,msg;
+    if(b.dataset.adm==='unlock'){fn='sg_adm_desbloquear';args={p_tk:SB_PW,p_chave:k};msg='Conta desbloqueada.';}
+    else if(b.dataset.adm==='kill'){if(!await askConfirm('Encerrar todas as sessões abertas de "'+(u.usuario||k)+'"? Ele terá de entrar de novo.','Encerrar'))return;fn='sg_adm_encerrar';args={p_tk:SB_PW,p_chave:k};msg='Sessões encerradas.';}
+    else{if(u.ativo&&!await askConfirm('Desativar "'+(u.usuario||k)+'"? Ele perde o acesso na hora (os registros dele continuam).','Desativar'))return;
+      let ok=false;try{ok=await sbCall('sg_usuario_status',{p_tk:SB_PW,p_chave:k,p_ativo:!u.ativo});}catch(er){}
+      if(ok===true){toast(u.ativo?'Usuário desativado.':'Usuário ativado.','ok');renderAdm();}else toast('Não foi possível alterar (mantenha ao menos um administrador ativo).','bad');return;}
+    let x;try{x=await sbCall(fn,args);}catch(er){x=null;}
+    if(x&&x.ok){toast(msg,'ok');renderAdm();}else toast(admErro(x),'bad');};
+}
+function admNovoUsuario(){
+  const m=openModal({title:'Novo usuário',body:'<div class="fld"><label>Usuário (3 a 20: letras, números, . - _)</label><input class="inp" id="anU" autocomplete="off"></div><div class="fld"><label>Perfil</label><select class="sel" id="anP"><option value="operacional">Operacional (equipe de limpeza)</option><option value="supervisor">Supervisor</option><option value="visitante">Visitante (só leitura)</option><option value="admin">Administrador</option></select></div><div class="fld" id="anQw" hidden><label>Encarregado deste supervisor</label><select class="sel" id="anQ">'+ENC_DEF.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.nome)+'</option>').join('')+'</select></div><p class="note" id="anM" role="status"></p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="anOk">Criar</button>'});
+  $('#anP',m).onchange=()=>{$('#anQw',m).hidden=$('#anP',m).value!=='supervisor';};
+  $('#anOk',m).onclick=async()=>{const u=$('#anU',m).value.trim(),p=$('#anP',m).value,q=p==='supervisor'?$('#anQ',m).value:null;
+    let x;try{x=await sbCall('sg_adm_usuario_salvar',{p_tk:SB_PW,p_chave:null,p_usuario:u,p_papel:p,p_quem:q});}catch(e){x=null;}
+    if(!x||!x.ok){$('#anM',m).textContent=admErro(x);$('#anM',m).style.color='#b91c1c';return;}
+    openModal({title:'Usuário criado',body:'<p>Usuário <b>'+esc(x.usuario)+'</b> ('+esc(ADM_PERFIL[p])+'). Senha temporária, de uso único (troca obrigatória no primeiro acesso):</p><p style="font-size:20px"><b><code>'+esc(x.temp)+'</code></b></p><p class="note">Ela não será mostrada de novo.</p>',foot:'<button class="btn btn-p" data-close>Fechar</button>'});renderAdm();};
+}
+function admPermissoes(u){
+  const R=UI.adm.L,padrao=R.matriz[u.papel]||{};
+  const lin=R.modulos.map(md=>{const ov=(u.perm||{})[md.modulo]||'',pd=padrao[md.modulo]||'nenhum';
+    return '<tr><td>'+esc(md.nome)+'</td><td class="note">'+esc(ADM_NIVEL[pd])+'</td><td><select class="sel" data-pm="'+esc(md.modulo)+'" '+(u.papel==='admin'?'disabled':'')+'><option value="">Padrão do perfil</option>'+Object.keys(ADM_NIVEL).map(n=>'<option value="'+n+'"'+(ov===n?' selected':'')+'>'+ADM_NIVEL[n]+'</option>').join('')+'</select></td></tr>';}).join('');
+  const m=openModal({title:'Perfil e módulos de '+(u.usuario||u.chave),wide:true,body:'<div class="fld"><label>Perfil</label><select class="sel" id="apP">'+Object.keys(ADM_PERFIL).map(p=>'<option value="'+p+'"'+(u.papel===p?' selected':'')+'>'+ADM_PERFIL[p]+'</option>').join('')+'</select></div>'+(u.papel==='admin'?'<p class="note">Administrador tem acesso total; não há ajuste por módulo.</p>':'')+'<div class="tbl-wrap"><table><thead><tr><th>Módulo</th><th>Padrão do perfil</th><th>Ajuste deste usuário</th></tr></thead><tbody>'+lin+'</tbody></table></div><p class="note" id="apM" role="status">Ao salvar, as sessões deste usuário são encerradas e as regras valem no próximo acesso. Quem tem BI vê os dados que alimentam os gráficos; a Equipe chega sem nomes nem matrículas.</p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="apOk">Salvar</button>'});
+  $('#apOk',m).onclick=async()=>{
+    const papel=$('#apP',m).value,perm={};m.querySelectorAll('[data-pm]').forEach(s=>{const v=s.value||null;if((u.perm||{})[s.dataset.pm]!==(v||undefined))perm[s.dataset.pm]=v;});
+    let x;
+    if(papel!==u.papel){try{x=await sbCall('sg_adm_usuario_salvar',{p_tk:SB_PW,p_chave:u.chave,p_usuario:null,p_papel:papel,p_quem:null});}catch(e){x=null;}if(!x||!x.ok){$('#apM',m).textContent=admErro(x);$('#apM',m).style.color='#b91c1c';return;}}
+    if(papel!=='admin'&&Object.keys(perm).length){try{x=await sbCall('sg_adm_permissoes',{p_tk:SB_PW,p_chave:u.chave,p_perm:perm});}catch(e){x=null;}if(!x||!x.ok){$('#apM',m).textContent=admErro(x);$('#apM',m).style.color='#b91c1c';return;}}
+    closeModal();toast('Permissões salvas.','ok');renderAdm();};
+}
+function admAuditoria(){
+  const box=$('#admBody'),F=UI.adm.aud,mods=(UI.adm.L&&UI.adm.L.modulos)||[];
+  box.innerHTML='<div class="card"><div class="eq-bar"><input class="inp" id="auU" placeholder="Usuário" value="'+esc(F.u)+'" aria-label="Usuário"><select class="sel" id="auA" aria-label="Ação"><option value="">Todas as ações</option>'+Object.keys(ADM_ACAO).map(a=>'<option value="'+a+'"'+(F.a===a?' selected':'')+'>'+esc(ADM_ACAO[a])+'</option>').join('')+'</select><select class="sel" id="auM" aria-label="Módulo"><option value="">Todos os módulos</option>'+[['usuarios','Usuários']].concat(mods.map(x=>[x.modulo,x.nome])).map(x=>'<option value="'+x[0]+'"'+(F.m===x[0]?' selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select><label class="note">De <input class="inp" type="date" id="auDe" value="'+esc(F.de)+'"></label><label class="note">Até <input class="inp" type="date" id="auAte" value="'+esc(F.ate)+'"></label><button class="btn btn-p" id="auGo" type="button">Buscar</button><button class="btn" id="auCsv" type="button">Exportar CSV</button></div><div id="auRes"><p class="note">Carregando…</p></div></div>';
+  const busca=async()=>{F.u=$('#auU').value.trim();F.a=$('#auA').value;F.m=$('#auM').value;F.de=$('#auDe').value;F.ate=$('#auAte').value;
+    $('#auRes').innerHTML='<p class="note">Carregando…</p>';let r;
+    try{r=await sbCall('sg_adm_auditoria',{p_tk:SB_PW,p_usuario:F.u||null,p_acao:F.a||null,p_modulo:F.m||null,p_de:F.de||null,p_ate:F.ate||null,p_n:1000});}catch(e){r=null;}
+    if(!r||!r.ok){$('#auRes').innerHTML='<p class="note">Não foi possível carregar a auditoria (confira a migration 7).</p>';return;}
+    UI.adm.A=r;const pa=r.resumo.por_acao||{},pu=r.resumo.por_usuario||{};
+    $('#auRes').innerHTML='<div class="eq-chips"><span class="badge b-neutral">'+r.total+' registro'+(r.total===1?'':'s')+(r.total>r.linhas.length?' (mostrando os '+r.linhas.length+' mais recentes)':'')+'</span>'+Object.keys(pa).sort((x,y)=>pa[y]-pa[x]).map(a=>'<span class="badge '+(/falha|bloque|negado/.test(a)?'b-bad':'b-neutral')+'">'+esc(ADM_ACAO[a]||a)+': '+pa[a]+'</span>').join('')+'</div>'+(Object.keys(pu).length?'<p class="note">Mais ativos: '+Object.keys(pu).map(k=>esc(k)+' ('+pu[k]+')').join(' · ')+'</p>':'')+'<div class="tbl-wrap"><table><thead><tr><th>Quando</th><th>Usuário</th><th>Perfil</th><th>Ação</th><th>Módulo</th><th>Detalhe</th><th>Rede</th></tr></thead><tbody>'+(r.linhas.length?r.linhas.map(l=>'<tr><td style="white-space:nowrap">'+esc(admQuando(l.t))+'</td><td>'+esc(l.usuario||l.chave||'—')+'</td><td>'+esc(ADM_PERFIL[l.papel]||l.papel||'—')+'</td><td>'+esc(ADM_ACAO[l.acao]||l.acao)+'</td><td>'+esc(l.modulo||'')+'</td><td>'+esc(l.detalhe||'')+'</td><td class="note">'+esc(l.ip||'')+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">Nada encontrado com esses filtros.</td></tr>')+'</tbody></table></div><p class="note">Registro imutável: nenhum perfil edita ou apaga linhas; só a retenção de 365 dias remove as mais antigas.</p>';};
+  $('#auGo').onclick=busca;
+  $('#auCsv').onclick=()=>{const r=UI.adm.A;if(!r||!r.linhas.length){toast('Faça uma busca com resultados antes de exportar.','bad');return;}
+    const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+    entregarArquivo('auditoria_'+hojeStr()+'.csv','\ufeff'+['Quando;Usuário;Perfil;Ação;Módulo;Detalhe;Rede'].concat(r.linhas.map(l=>[new Date(l.t).toLocaleString('pt-BR'),l.usuario||l.chave,l.papel,l.acao,l.modulo,l.detalhe,l.ip].map(q).join(';'))).join('\r\n'));};
+  busca();
 }
 
 /* ===== Módulo 1: Checklist de limpeza ===== */
@@ -1904,6 +1996,7 @@ $('#v-coment').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id===
 /* ===== Equipamentos: controle patrimonial e operacional do setor ===== */
 const EQ_EST=[['otimo','Ótimo','b-ok'],['bom','Bom','b-ok'],['regular','Regular','b-warn'],['manut','Em manutenção','b-bad'],['inativo','Inativo','b-neutral']];
 const eqEst=k=>EQ_EST.find(e=>e[0]===k)||EQ_EST[1];
+async function eqDefeito(id){const e=eqLista().find(x=>x.id===id);if(!e||!podeEd('equip'))return;if(!await askConfirm('Reportar defeito em "'+e.nome+'"? O equipamento passa para "Em manutenção".','Reportar'))return;e.est0=e.est;e.est='manut';logEv('info','Defeito reportado: '+e.nome+'.');save();render();toast('Defeito reportado.','ok');}
 const eqLista=()=>Array.isArray(S.equip)?S.equip:(S.equip=[]);
 UI.eq={q:'',est:'todos',loc:'todos'};
 function eqNavCnt(){const n=document.getElementById('navCntQ');if(!n)return;const c=eqLista().filter(e=>e.est==='manut').length;n.textContent=c;n.classList.toggle('zero',!c);}
@@ -1915,7 +2008,7 @@ function renderEquip(){
     $('#eqEst').onchange=e=>{U.est=e.target.value;renderEquip();};
     $('#eqLoc').onchange=e=>{U.loc=e.target.value;renderEquip();};
     $('#eqNovo').onclick=()=>eqForm(null);
-    v.addEventListener('click',e=>{const b=e.target.closest('[data-eqed],[data-eqdel]');if(!b||SB_PAPEL!=='admin')return;if(b.dataset.eqed)eqForm(b.dataset.eqed);else eqExcluir(b.dataset.eqdel);});
+    v.addEventListener('click',e=>{const df=e.target.closest('[data-eqdef]');if(df){eqDefeito(df.dataset.eqdef);return;}const b=e.target.closest('[data-eqed],[data-eqdel]');if(!b||SB_PAPEL!=='admin')return;if(b.dataset.eqed)eqForm(b.dataset.eqed);else eqExcluir(b.dataset.eqdel);});
   }
   const locs=[...new Set(L.map(e=>e.loc).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   if(U.loc!=='todos'&&!locs.includes(U.loc))U.loc='todos';
@@ -1923,7 +2016,7 @@ function renderEquip(){
   const q=norm(U.q.trim());
   const F=L.filter(e=>(U.est==='todos'||e.est===U.est)&&(U.loc==='todos'||e.loc===U.loc)&&(!q||norm([e.nome,e.tag,e.func,e.marca,e.loc,e.obs].join(' ')).includes(q))).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
   $('#eqChips').innerHTML='<span class="badge b-neutral">'+L.length+' equipamento'+(L.length===1?'':'s')+'</span>'+EQ_EST.map(s=>{const n=L.filter(e=>e.est===s[0]).length;return n?'<span class="badge '+s[2]+'">'+s[1]+': '+n+'</span>':'';}).join('')+(F.length!==L.length?'<span class="note">Mostrando '+F.length+'</span>':'');
-  $('#eqBody').innerHTML=F.length?F.map(e=>{const s=eqEst(e.est);return '<tr><td style="min-width:150px"><b>'+esc(e.nome)+'</b>'+(e.obs?'<div class="note">'+esc(e.obs)+'</div>':'')+'</td><td class="num">'+esc(e.tag)+'</td><td>'+esc(e.func||'')+'</td><td><span class="badge '+s[2]+'">'+s[1]+'</span></td><td>'+esc(e.marca||'')+'</td><td>'+esc(e.loc||'')+'</td><td>'+(e.op&&fqNome(e.op)?'<b>'+esc(fqNome(e.op))+'</b>'+(e.opT?'<div class="note">'+esc(e.opT)+'</div>':'')+(fqAviso(e.op)?'<div class="note" style="color:#b45309">'+esc(fqAviso(e.op))+'</div>':''):'<span class="note">—</span>')+'</td><td class="n so-adm" style="white-space:nowrap"><button class="btn btn-sm" data-eqed="'+esc(e.id)+'">Editar</button> <button class="btn btn-sm" data-eqdel="'+esc(e.id)+'" style="color:#b91c1c">Excluir</button></td></tr>';}).join(''):'<tr><td colspan="8" class="empty">'+(L.length?'Nenhum equipamento com esses filtros.':'Nenhum equipamento cadastrado ainda.'+(SB_PAPEL==='admin'?' Use "Adicionar equipamento".':''))+'</td></tr>';
+  $('#eqBody').innerHTML=F.length?F.map(e=>{const s=eqEst(e.est);return '<tr><td style="min-width:150px"><b>'+esc(e.nome)+'</b>'+(e.obs?'<div class="note">'+esc(e.obs)+'</div>':'')+'</td><td class="num">'+esc(e.tag)+'</td><td>'+esc(e.func||'')+'</td><td><span class="badge '+s[2]+'">'+s[1]+'</span></td><td>'+esc(e.marca||'')+'</td><td>'+esc(e.loc||'')+'</td><td>'+(e.op&&fqNome(e.op)?'<b>'+esc(fqNome(e.op))+'</b>'+(e.opT?'<div class="note">'+esc(e.opT)+'</div>':'')+(fqAviso(e.op)?'<div class="note" style="color:#b45309">'+esc(fqAviso(e.op))+'</div>':''):'<span class="note">—</span>')+'</td><td class="n" style="white-space:nowrap">'+(podeEd('equip')&&SB_PAPEL!=='admin'&&e.est!=='manut'?'<button class="btn btn-sm" data-eqdef="'+esc(e.id)+'" type="button">Reportar defeito</button>':'')+'<span class="so-adm"><button class="btn btn-sm" data-eqed="'+esc(e.id)+'">Editar</button> <button class="btn btn-sm" data-eqdel="'+esc(e.id)+'" style="color:#b91c1c">Excluir</button></span></td></tr>';}).join(''):'<tr><td colspan="8" class="empty">'+(L.length?'Nenhum equipamento com esses filtros.':'Nenhum equipamento cadastrado ainda.'+(SB_PAPEL==='admin'?' Use "Adicionar equipamento".':''))+'</td></tr>';
   eqNavCnt();
 }
 function eqForm(id){
@@ -2403,15 +2496,15 @@ function renderEvent(){
     v.innerHTML='<div class="stack"><div class="card"><div class="eq-bar"><input class="inp grow" id="evQ" type="search" placeholder="Buscar evento, local ou responsável..." aria-label="Buscar"><select class="sel" id="evLoc" aria-label="Local"></select><select class="sel" id="evEs" aria-label="Estado"><option value="todos">Todos os estados</option>'+EV_EST.map(e=>'<option value="'+e[0]+'">'+e[1]+'</option>').join('')+'</select><label class="note">De <input class="inp" type="date" id="evDe"></label><label class="note">Até <input class="inp" type="date" id="evAte"></label><button class="btn btn-p so-adm" id="evNovo" type="button">'+ic('plus')+'Novo evento / ação</button></div><div class="eq-chips" id="evChips" style="margin-top:12px"></div><div class="eq-bar" style="margin-bottom:10px"><span class="note">Lista (segue os filtros):</span><button class="btn btn-sm" id="evPdfL" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="evXlsL" type="button">'+ic('down')+'Exportar Excel</button></div><div class="tbl-wrap"><table><thead><tr><th>Evento / ação</th><th>Período e horário</th><th>Local</th><th>Responsáveis</th><th class="n">Equipe prevista</th><th>Estado</th><th></th></tr></thead><tbody id="evBody"></tbody></table></div></div></div>';
     $('#evQ').oninput=e=>{U.q=e.target.value;renderEvent();};[['#evLoc','loc'],['#evEs','est'],['#evDe','de'],['#evAte','ate']].forEach(x=>$(x[0]).onchange=e=>{U[x[1]]=e.target.value;renderEvent();});
     $('#evNovo').onclick=()=>evForm(null);$('#evPdfL').onclick=evPdfLista;$('#evXlsL').onclick=evXlsLista;
-    v.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const a=b.dataset.ev,id=b.dataset.id;if(a==='ac')evAcomp(id);else if(SB_PAPEL!=='admin')return;else if(a==='ed')evForm(id);else if(a==='del')evExcluir(id);});
+    v.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const a=b.dataset.ev,id=b.dataset.id;if(a==='ac')evAcomp(id);else if(!podeEd('event'))return;else if(a==='ed')evForm(id);else if(a==='del')evExcluir(id);});
   }
   const L=evLista(),locs=[...new Set(L.map(e=>e.local).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));if(U.loc!=='todos'&&!locs.includes(U.loc))U.loc='todos';
   $('#evLoc').innerHTML='<option value="todos">Todos os locais</option>'+locs.map(l=>'<option value="'+esc(l)+'"'+(l===U.loc?' selected':'')+'>'+esc(l)+'</option>').join('');
   const F=evFiltrados();$('#evChips').innerHTML='<span class="badge b-neutral">'+F.length+' de '+L.length+' evento(s)</span>'+EV_EST.map(s=>{const n=F.filter(e=>e.est===s[0]).length;return '<span class="badge '+s[2]+'">'+s[1]+': '+n+'</span>';}).join('');
-  $('#evBody').innerHTML=F.length?F.map(e=>{const s=evEst(e.est),n=(e.oc||[]).length;return '<tr><td style="min-width:180px"><b>'+esc(e.nome)+'</b><div class="note">'+esc(evCat(e.cat))+'</div></td><td style="white-space:nowrap">'+esc(evPer(e))+'<div class="note">'+esc(e.hor||'')+'</div></td><td>'+esc(e.local||'')+'</td><td>'+esc(e.resp||'')+'<div class="note">'+(e.enc?'Serv. Gerais: '+esc(encNome(e.enc)):'')+'</div></td><td class="n num">'+evEquipe(e)+'</td><td><span class="badge '+s[2]+'">'+s[1]+'</span>'+(n?'<div class="note">'+n+' ocorrência(s)</div>':'')+'</td><td class="n" style="white-space:nowrap"><button class="btn btn-sm btn-p" data-ev="ac" data-id="'+esc(e.id)+'">Acompanhar</button><span class="so-adm"> <button class="btn btn-sm" data-ev="ed" data-id="'+esc(e.id)+'">Editar</button> <button class="btn btn-sm" data-ev="del" data-id="'+esc(e.id)+'" style="color:#b91c1c">Excluir</button></span></td></tr>';}).join(''):'<tr><td colspan="7" class="empty">'+(L.length?'Nenhum evento com esses filtros.':'Nenhum evento cadastrado ainda.'+(SB_PAPEL==='admin'?' Use "Novo evento / ação".':''))+'</td></tr>';
+  $('#evBody').innerHTML=F.length?F.map(e=>{const s=evEst(e.est),n=(e.oc||[]).length;return '<tr><td style="min-width:180px"><b>'+esc(e.nome)+'</b><div class="note">'+esc(evCat(e.cat))+'</div></td><td style="white-space:nowrap">'+esc(evPer(e))+'<div class="note">'+esc(e.hor||'')+'</div></td><td>'+esc(e.local||'')+'</td><td>'+esc(e.resp||'')+'<div class="note">'+(e.enc?'Serv. Gerais: '+esc(encNome(e.enc)):'')+'</div></td><td class="n num">'+evEquipe(e)+'</td><td><span class="badge '+s[2]+'">'+s[1]+'</span>'+(n?'<div class="note">'+n+' ocorrência(s)</div>':'')+'</td><td class="n" style="white-space:nowrap"><button class="btn btn-sm btn-p" data-ev="ac" data-id="'+esc(e.id)+'">Acompanhar</button><span class="so-adm"> <button class="btn btn-sm" data-ev="ed" data-id="'+esc(e.id)+'">Editar</button> <button class="btn btn-sm" data-ev="del" data-id="'+esc(e.id)+'" style="color:#b91c1c">Excluir</button></span></td></tr>';}).join(''):'<tr><td colspan="7" class="empty">'+(L.length?'Nenhum evento com esses filtros.':'Nenhum evento cadastrado ainda.'+(podeEd('event')?' Use "Novo evento / ação".':''))+'</td></tr>';
 }
 function evForm(id){
-  if(SB_PAPEL!=='admin')return;const L=evLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;const g=(k,d)=>esc(cur?(cur[k]==null?'':cur[k]):(d==null?'':d));
+  if(!podeEd('event'))return;const L=evLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;const g=(k,d)=>esc(cur?(cur[k]==null?'':cur[k]):(d==null?'':d));
   const et=k=>((cur&&cur.et)||{})[k]||{};
   const blocos=EV_ET.map(t=>{const x=et(t[0]);return '<fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0"><legend style="font-weight:700;color:#0a3d91;padding:0 6px">'+t[1]+'</legend><div class="eq-form"><div class="fld w"><label>Plano de limpeza e apoio</label><textarea class="inp" data-et="'+t[0]+'" data-f="plano" rows="2" maxlength="500" style="width:100%">'+esc(x.plano||'')+'</textarea></div><div class="fld"><label>Equipe / reforço previsto (pessoas)</label><input class="inp" type="number" min="0" step="1" data-et="'+t[0]+'" data-f="equipe" value="'+esc(x.equipe==null?'':x.equipe)+'"></div><div class="fld"><label>Materiais / insumos extras necessários</label><input class="inp" data-et="'+t[0]+'" data-f="mat" maxlength="300" value="'+esc(x.mat||'')+'" placeholder="Ex.: 20 sacos 100L, 2 rolos de papel"></div><div class="fld"><label>Situação dos materiais</label><select class="sel" data-et="'+t[0]+'" data-f="matSt" style="width:100%">'+mdOpt(EV_MAT,x.matSt||'')+'</select></div></div></fieldset>';}).join('');
   const m=openModal({title:cur?'Editar evento / ação':'Novo evento / ação',wide:true,body:'<div class="eq-form">'+
@@ -2433,7 +2526,7 @@ function evForm(id){
 }
 async function evExcluir(id){const L=evLista(),e=L.find(x=>x.id===id);if(!e)return;if(!await askConfirm('Excluir o evento "'+e.nome+'"? Não dá para desfazer (só pelo backup).','Excluir'))return;S.event=L.filter(x=>x.id!==id);logEv('info','Evento excluído: '+e.nome+'.');save();render();toast('Evento excluído.','ok');}
 function evAcomp(id){
-  const e=evLista().find(x=>x.id===id);if(!e)return;const adm=SB_PAPEL==='admin';if(!Array.isArray(e.oc))e.oc=[];
+  const e=evLista().find(x=>x.id===id);if(!e)return;const adm=podeEd('event');if(!Array.isArray(e.oc))e.oc=[];
   const lista=()=>e.oc.length?e.oc.slice().reverse().map(o=>'<li><b>'+esc(mdDT(o.t))+'</b> · '+esc(o.quem||'')+': '+esc(o.txt)+(adm?' <button class="btn btn-sm" data-ocdel="'+esc(o.id)+'" aria-label="Remover ocorrência" style="color:#b91c1c">×</button>':'')+'</li>').join(''):'<li class="note">Nenhuma ocorrência registrada.</li>';
   const m=openModal({title:'Acompanhar: '+e.nome,wide:true,body:'<p class="note">'+esc(evCat(e.cat))+' · '+esc(evPer(e))+(e.hor?' · '+esc(e.hor):'')+(e.local?' · '+esc(e.local):'')+'</p>'+
    '<div class="eq-form"><div class="fld"><label for="eaE">Estado do acompanhamento</label><select class="sel" id="eaE" style="width:100%"'+(adm?'':' disabled')+'>'+mdOpt(EV_EST.map(s=>[s[0],s[1]]),e.est)+'</select></div></div>'+
@@ -2481,7 +2574,7 @@ function renderAudit(){
     $('#auQ').oninput=e=>{U.q=e.target.value;renderAudit();};[['#auLoc','loc'],['#auTp','tipo'],['#auRs','resp'],['#auEs','est']].forEach(x=>$(x[0]).onchange=e=>{U[x[1]]=e.target.value;renderAudit();});
     $('#auNovo').onclick=()=>auForm(null);$('#auPdf').onclick=auPdf;$('#auXls').onclick=auXls;
     v.addEventListener('click',e=>{const b=e.target.closest('[data-au],[data-aufoto]');if(!b)return;if(b.dataset.aufoto){const x=auLinhas().find(r=>r.a&&r.a.id===b.dataset.aufoto);if(x&&imgOk(x.a.foto))openModal({title:'Foto do apontamento',wide:true,body:'<div class="lightbox" style="text-align:center"><img src="'+imgOk(x.a.foto)+'" alt="Foto do apontamento" style="max-width:100%;max-height:70vh"></div>',foot:'<button class="btn" data-close>Fechar</button>'});return;}
-      const a=b.dataset.au,id=b.dataset.id;if(SB_PAPEL!=='admin')return;if(a==='st')auAtualiza(id);else if(a==='ed')auForm(id);else if(a==='del')auExcluir(id);});
+      const a=b.dataset.au,id=b.dataset.id;if(!podeEd('checklist'))return;if(a==='st')auAtualiza(id);else if(a==='ed')auForm(id);else if(a==='del')auExcluir(id);});
   }
   const rows=auLinhas(),locs=[...new Set(auLista().map(x=>x.local).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')),resps=[...new Set(rows.map(x=>x.a&&x.a.resp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   if(U.loc!=='todos'&&!locs.includes(U.loc))U.loc='todos';if(U.resp!=='todos'&&!resps.includes(U.resp))U.resp='todos';
@@ -2496,12 +2589,12 @@ function renderAudit(){
     const acV=v2.id;const adm='<td class="n so-adm" style="white-space:nowrap">'+(a?'<button class="btn btn-sm btn-p" data-au="st" data-id="'+esc(a.id)+'">Atualizar</button> ':'')+'<button class="btn btn-sm" data-au="ed" data-id="'+esc(acV)+'">Editar</button> <button class="btn btn-sm" data-au="del" data-id="'+esc(acV)+'" style="color:#b91c1c">Excluir</button></td>';
     if(!a)return '<tr>'+head+'<td colspan="4" class="note">Sem apontamentos (vistoria sem não conformidades)</td>'+adm+'</tr>';
     const s=auSit(a),g=auGrav(a.grav);
-    return '<tr>'+head+'<td style="min-width:220px">'+esc(a.desc)+(imgOk(a.foto)?' <button class="btn btn-sm" data-aufoto="'+esc(a.id)+'" type="button">'+ic('cam')+'Foto</button>':'')+(a.obsEnc?'<div class="note">Encerramento: '+esc(a.obsEnc)+'</div>':'')+'</td><td><span class="badge '+g[2]+'">'+g[1]+'</span></td><td style="white-space:nowrap">'+(a.prazo?esc(fmtDia(a.prazo)):'<span class="note">sem prazo</span>')+'<div class="note">'+esc(a.resp||'')+'</div></td><td><span class="badge '+s[1]+'">'+s[0]+'</span>'+(a.dtc?'<div class="note">'+esc(fmtDia(a.dtc))+'</div>':'')+'</td>'+adm+'</tr>';}).join(''):'<tr><td colspan="6" class="empty">'+(auLista().length?'Nada com esses filtros.':'Nenhuma vistoria registrada ainda.'+(SB_PAPEL==='admin'?' Use "Nova vistoria".':''))+'</td></tr>';
+    return '<tr>'+head+'<td style="min-width:220px">'+esc(a.desc)+(imgOk(a.foto)?' <button class="btn btn-sm" data-aufoto="'+esc(a.id)+'" type="button">'+ic('cam')+'Foto</button>':'')+(a.obsEnc?'<div class="note">Encerramento: '+esc(a.obsEnc)+'</div>':'')+'</td><td><span class="badge '+g[2]+'">'+g[1]+'</span></td><td style="white-space:nowrap">'+(a.prazo?esc(fmtDia(a.prazo)):'<span class="note">sem prazo</span>')+'<div class="note">'+esc(a.resp||'')+'</div></td><td><span class="badge '+s[1]+'">'+s[0]+'</span>'+(a.dtc?'<div class="note">'+esc(fmtDia(a.dtc))+'</div>':'')+'</td>'+adm+'</tr>';}).join(''):'<tr><td colspan="6" class="empty">'+(auLista().length?'Nada com esses filtros.':'Nenhuma vistoria registrada ainda.'+(podeEd('checklist')?' Use "Nova vistoria".':''))+'</td></tr>';
   auNavCnt();
 }
 function auBloco(a){return '<div class="au-ap" data-id="'+esc(a.id)+'"><div class="eq-form"><div class="fld w"><label>Apontamento (não conformidade / observação) *</label><textarea class="inp" data-f="desc" rows="2" maxlength="500" style="width:100%">'+esc(a.desc||'')+'</textarea></div><div class="fld"><label>Gravidade</label><select class="sel" data-f="grav" style="width:100%">'+mdOpt(AU_GRAV.map(g=>[g[0],g[1]]),a.grav||'media')+'</select></div><div class="fld"><label>Prazo de correção</label><input class="inp" type="date" data-f="prazo" value="'+esc(a.prazo||'')+'"></div><div class="fld"><label>Responsável pela resolução</label><input class="inp" data-f="resp" maxlength="80" value="'+esc(a.resp||'')+'"></div><div class="fld"><label>Foto (opcional)</label><input type="file" accept="image/*" data-f="foto"><div data-f="prev" class="note">'+(imgOk(a.foto)?'<img src="'+imgOk(a.foto)+'" alt="Foto atual" style="height:44px;border-radius:6px;vertical-align:middle"> foto anexada':'')+'</div></div></div><button class="btn btn-sm" data-rm type="button" style="color:#b91c1c;margin-bottom:6px">Remover este apontamento</button></div>';}
 function auForm(id){
-  if(SB_PAPEL!=='admin')return;const L=auLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;
+  if(!podeEd('checklist'))return;const L=auLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;
   const fotos={};(cur?cur.apont||[]:[]).forEach(a=>{fotos[a.id]=a.foto||'';});
   const m=openModal({title:cur?'Editar vistoria':'Nova vistoria',wide:true,body:'<div class="eq-form">'+
    '<div class="fld"><label for="afT">Tipo de vistoria *</label><select class="sel" id="afT" style="width:100%">'+mdOpt(AU_TIPOS,cur?cur.tipo:'limpeza')+'</select></div>'+
@@ -2577,7 +2670,7 @@ function fqExtrair(rows,M){
   return out;
 }
 async function fqImportar(f){
-  if(SB_PAPEL!=='admin')return;
+  if(!podeEd('checklist'))return;
   let sheets;try{sheets=await ctLerArquivo(f);}catch(e){toast('Não consegui ler o arquivo: '+(e&&e.message||e),'bad');return;}
   sheets=sheets.filter(s=>s.rows.length);if(!sheets.length){toast('A planilha está vazia.','bad');return;}
   const sc=sheets.map((s,i)=>{const M=fqMapear(s.rows);return {i:i,sc:M?M.sc+Math.min(2,Math.log10(s.rows.length+1)/2):-1};});
@@ -2613,7 +2706,7 @@ function fqAplicar(R,modo,nome){
 /* ---- listas, cartões e tela ---- */
 function fqBase(){const U=UI.fq,q=norm(U.q.trim());return fqD().f.filter(f=>(U.turno==='todos'||f.turno===U.turno)&&(U.fn==='todos'||f.cargo===U.fn)&&(!q||norm([f.nome,f.mat,f.cargo,f.setor,f.escala].join(' ')).includes(q)));}
 function fqBannerFic(v){
-  const E=fqD();let b=$('#fqFicBn',v);const mostra=SB_PAPEL==='admin'&&E.f.length&&!E.fic;
+  const E=fqD();let b=$('#fqFicBn',v);const mostra=podeEd('checklist')&&E.f.length&&!E.fic;
   if(!mostra){if(b)b.remove();return;}
   if(!b){b=document.createElement('div');b.id='fqFicBn';b.className='alertbox';b.style.cssText='margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between';b.innerHTML='<span><b>Dados sensíveis:</b> os nomes e matrículas dos funcionários ainda são os reais. Se este painel é só demonstração, troque por nomes fictícios.</span><button type="button" class="btn btn-sm btn-p" id="fqFicGo">Trocar por nomes fictícios</button>';const st=v.firstElementChild;st.insertBefore(b,st.firstChild);$('#fqFicGo',b).onclick=fqFicticio;}
 }
@@ -2922,19 +3015,19 @@ async function fqRemAtestado(id){
   logEv('info','Equipe: atestado/licença de '+f.nome+' removido ('+n+').');save();render();toast('Atestado/férias de '+f.nome+' removido.','ok');
 }
 function fqVoltou(id){
-  const E=fqD(),f=E.f.find(x=>x.id===id);if(!f||SB_PAPEL!=='admin')return;
+  const E=fqD(),f=E.f.find(x=>x.id===id);if(!f||!podeEd('equipe'))return;
   const m=openModal({title:'Voltou ao trabalho — '+f.nome,body:'<div class="eq-form"><div class="fld"><label for="fvD">Voltou em</label><input class="inp" id="fvD" type="date" value="'+UI.hoje+'"></div></div><p class="note">O último dia afastado será o dia anterior.</p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="fvOk" type="button">Registrar volta</button>'});
   $('#fvOk',m).onclick=()=>{const d=$('#fvD',m).value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;const fim=fqAdd(d,-1);E.h.forEach(h=>{if(h.f===id&&(h.st==='doente'||h.st==='ferias')&&!h.ate)h.ate=h.de>fim?h.de:fim;});if((f.st==='doente'||f.st==='ferias')&&!f.ate){if(d<=UI.hoje){delete f.de;delete f.ate;delete f.mot;delete f.cob;f.st='ativo';}else f.ate=fim;}closeModal();logEv('info','Equipe: '+f.nome+' voltou em '+fmtDia(d)+'.');save();render();toast(f.nome+' voltou ao trabalho em '+fmtDia(d)+'.','ok');};
 }
 function fqEscModal(id,d){
-  const f=fqD().f.find(x=>x.id===id);if(!f||SB_PAPEL!=='admin'||d>UI.hoje)return;
+  const f=fqD().f.find(x=>x.id===id);if(!f||!podeEd('equipe')||d>UI.hoje)return;
   const r=fqEscDados(d.slice(0,7)).L.find(x=>x.f.id===id),k=r&&r.mk[+d.slice(8)];
   const m=openModal({title:f.nome+' — '+fmtDia(d),body:'<div class="eq-form"><div class="fld w"><label for="feMot">Motivo / observação (opcional)</label><input class="inp" id="feMot" maxlength="160" value="'+esc(k&&k.mot||'')+'" placeholder="Ex.: atestado de 2 dias, não avisou"></div></div><div class="eq-bar" style="margin-top:12px;flex-wrap:wrap"><button class="btn btn-p" id="feF" type="button">Faltou</button><button class="btn" id="feA" type="button">Atestado</button>'+(k?'<button class="btn" id="feP" type="button">Presente (limpar)</button>':'')+(k&&k.ate&&k.ate!==k.de?'<button class="btn" id="feT" type="button">Apagar o período todo ('+esc(fmtDia(k.de)+' a '+fmtDia(k.ate))+')</button>':'')+'</div>',foot:'<button class="btn" data-close>Fechar</button>'});
   const go=t=>{fqEscMarca(id,d,t,$('#feMot',m).value.trim());closeModal();};
   $('#feF',m).onclick=()=>go('falta');$('#feA',m).onclick=()=>go('doente');const p=$('#feP',m);if(p)p.onclick=()=>go('ok');const tt=$('#feT',m);if(tt)tt.onclick=()=>{const E=fqD();E.h=E.h.filter(h=>h.id!==k.id);if(f.st===k.st&&f.de===k.de)fqSetSit(f,'ativo',{});else{save();render();}closeModal();};
 }
 function fqEscMarca(id,d,tipo,mot){
-  const E=fqD(),f=E.f.find(x=>x.id===id);if(SB_PAPEL!=='admin'||!f||d>UI.hoje)return;
+  const E=fqD(),f=E.f.find(x=>x.id===id);if(!podeEd('equipe')||!f||d>UI.hoje)return;
   if(d===UI.hoje&&(tipo==='falta'||tipo==='doente')){fqSetSit(f,tipo,{de:d,ate:d,mot:mot});return;}
   if(d===UI.hoje&&tipo==='ok'&&(f.st==='falta'||f.st==='doente')){fqSetSit(f,'ativo',{});return;}
   E.h=E.h.filter(h=>!(h.f===id&&(h.st==='falta'||h.st==='doente')&&h.de===d&&(!h.ate||h.ate===d)));
@@ -2954,7 +3047,7 @@ function fqChamLinhas(todos){
   const f=U.cf||'trab';return todos||f==='todos'?L:f==='trab'?L.filter(x=>x.s==='ativo'||x.s==='falta'):L.filter(x=>x.s===f);
 }
 function fqChamada(){
-  const U=UI.fq,box=$('#fqChamada');if(!U.cd)U.cd=UI.hoje;const d=U.cd,A=fqChamLinhas(true),L=fqChamLinhas(),n=s=>A.filter(x=>x.s===s).length,adm=SB_PAPEL==='admin',cf=U.cf||'trab',chip=(k,cl,t,v)=>'<button type="button" class="badge '+cl+'" data-fcf="'+k+'" aria-pressed="'+(cf===k)+'" style="cursor:pointer;border:'+(cf===k?'2px solid currentColor':'2px solid transparent')+'">'+t+' '+v+'</button> ';
+  const U=UI.fq,box=$('#fqChamada');if(!U.cd)U.cd=UI.hoje;const d=U.cd,A=fqChamLinhas(true),L=fqChamLinhas(),n=s=>A.filter(x=>x.s===s).length,adm=podeEd('equipe'),cf=U.cf||'trab',chip=(k,cl,t,v)=>'<button type="button" class="badge '+cl+'" data-fcf="'+k+'" aria-pressed="'+(cf===k)+'" style="cursor:pointer;border:'+(cf===k?'2px solid currentColor':'2px solid transparent')+'">'+t+' '+v+'</button> ';
   box.innerHTML='<div class="sec-title"><div><h3>Chamada do dia</h3><p>Escolha o dia e marque quem faltou. Quem não foi marcado conta como presente. As faltas entram no relatório do mês.</p></div></div>'+
    '<div class="eq-bar"><label class="note">Dia <input class="inp" type="date" id="fcCd" max="'+UI.hoje+'" value="'+esc(d)+'"></label><input class="inp grow" id="fcQ" type="search" placeholder="Buscar nome, matrícula ou função..." value="'+esc(U.q)+'" aria-label="Buscar"><select class="sel" id="fcTu" aria-label="Turno"><option value="todos">Todos os turnos</option>'+fqTurnos().map(t=>'<option value="'+esc(t)+'"'+(U.turno===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select><button class="btn btn-sm" id="fcPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="fcXls" type="button">'+ic('down')+'Exportar Excel</button></div>'+
    '<div class="eq-chips" style="margin-top:10px">'+chip('trab','b-ok','Trabalhando hoje',n('ativo')+n('falta'))+chip('falta','b-bad','Faltosos',n('falta'))+chip('ativo','b-ok','Presentes',n('ativo'))+chip('folga','b-neutral','Folga',n('folga'))+chip('ferias','b-warn','Férias',n('ferias'))+chip('doente','b-bad','Doentes',n('doente'))+chip('todos','b-neutral','Todos',A.length)+'<span class="note">'+(cf==='todos'?A.length+' no quadro':L.length+' de '+A.length+' no quadro')+' em '+esc(fmtDia(d))+'</span></div>'+
@@ -3044,7 +3137,7 @@ function osLista(){
   }).sort((a,b)=>(osAberta(b)-osAberta(a))||(osAtras(b)-osAtras(a))||(osPw(b.pri)-osPw(a.pri))||String(a.prev||'9').localeCompare(String(b.prev||'9')));
 }
 function osForm(id,eqPre){
-  if(SB_PAPEL!=='admin')return;
+  if(!podeEd('os'))return;
   const O=osD(),cur=id?O.l.find(o=>o.id===id):null;if(id&&!cur)return;
   const E=eqLista().filter(e=>e.est!=='inativo'||(cur&&cur.eq===e.id));
   if(!E.length){toast('Cadastre os equipamentos primeiro na aba Equipamentos.','bad');return;}
@@ -3094,7 +3187,7 @@ async function osExcluir(id){
   O.l=O.l.filter(x=>x.id!==id);logEv('info','OS excluída: '+osNum(o)+'.');save();render();toast('OS excluída.','ok');
 }
 function osRem(simId,destEqId){
-  if(SB_PAPEL!=='admin')return;
+  if(!podeEd('os'))return;
   const E=eqLista().filter(e=>e.est!=='inativo'),dst=destEqId?osEqp(destEqId):null,sim0=simId?osEqp(simId):null;
   if(!E.length){toast('Não há equipamentos cadastrados.','bad');return;}
   const lbl=e=>e.tag+' · '+e.nome+(e.loc?' · '+e.loc:''),locs=[...new Set(eqLista().map(e=>e.loc).filter(Boolean))];
@@ -3120,7 +3213,7 @@ function osRem(simId,destEqId){
   };
 }
 function osDevolver(id){
-  const r=osD().rem.find(x=>x.id===id),e=r&&osEqp(r.eq);if(!r||!r.ativo||SB_PAPEL!=='admin')return;
+  const r=osD().rem.find(x=>x.id===id),e=r&&osEqp(r.eq);if(!r||!r.ativo||!podeEd('os'))return;
   if(e){e.loc=r.de;if(r.fn){e.op=r.opAnt||'';e.opT=r.opTAnt||'';}e.t=Date.now();}
   r.ativo=0;r.dev=Date.now();logEv('info','Remanejamento devolvido: '+(e?e.nome+' ('+e.tag+')':'')+' voltou para '+(r.de||'o local de origem')+'.');save();render();toast('Equipamento devolvido à área de origem.','ok');
 }
@@ -3149,7 +3242,7 @@ function osXls(){
   docXls('preventivas-os-'+UI.hoje,a,[12,28,14,22,18,14,16,40,24,14,12,14]);
 }
 function renderOS(){
-  const v=$('#v-os'),U=UI.os,adm=SB_PAPEL==='admin';
+  const v=$('#v-os'),U=UI.os,adm=podeEd('os');
   if(!v.dataset.ok){v.dataset.ok=1;
     v.innerHTML='<div class="stack"><div class="cards4" id="osCards" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>'+
      '<div class="card" id="osParCard"><div class="sec-title"><div><h3>Máquinas paradas e remanejamento</h3><p>Equipamentos em manutenção ou com OS corretiva aberta, com o impacto na área e os similares disponíveis.</p></div></div><div class="tbl-wrap"><table><thead><tr><th>Equipamento</th><th>OS / situação</th><th>Impacto na área / turno</th><th>Similares disponíveis</th></tr></thead><tbody id="osParBody"></tbody></table></div></div>'+
@@ -3160,10 +3253,10 @@ function renderOS(){
     $('#osQ').oninput=e=>{U.q=e.target.value;renderOS();};
     $('#osFs').onchange=e=>{U.st=e.target.value;renderOS();};$('#osFt').onchange=e=>{U.tp=e.target.value;renderOS();};$('#osFp').onchange=e=>{U.pri=e.target.value;renderOS();};$('#osFe').onchange=e=>{U.eq=e.target.value;renderOS();};
     $('#osNovo').onclick=()=>osForm(null);$('#osRemBtn').onclick=()=>osRem(null,null);$('#osPdf').onclick=osPdf;$('#osXls').onclick=osXls;
-    v.addEventListener('click',e=>{const b=e.target.closest('[data-osed],[data-osdel],[data-osrem],[data-osdev],[data-osnova]');if(!b||SB_PAPEL!=='admin')return;
+    v.addEventListener('click',e=>{const b=e.target.closest('[data-osed],[data-osdel],[data-osrem],[data-osdev],[data-osnova]');if(!b||!podeEd('os'))return;
       if(b.dataset.osed)osForm(b.dataset.osed);else if(b.dataset.osdel)osExcluir(b.dataset.osdel);else if(b.dataset.osdev)osDevolver(b.dataset.osdev);else if(b.dataset.osnova)osForm(null,b.dataset.osnova);
       else if(b.dataset.osrem){const a=b.dataset.osrem.split(':');osRem(a[0],a[1]);}});
-    v.addEventListener('change',e=>{const t=e.target;if(!t.dataset.osst||SB_PAPEL!=='admin')return;const o=osD().l.find(x=>x.id===t.dataset.osst);if(!o)return;
+    v.addEventListener('change',e=>{const t=e.target;if(!t.dataset.osst||!podeEd('os'))return;const o=osD().l.find(x=>x.id===t.dataset.osst);if(!o)return;
       let msg='Estado atualizado.';if(t.value==='concl')msg='OS concluída.'+osConcluir(o);else{o.st=t.value;delete o.conc;}save();render();toast(msg,'ok');});
   }
   const K=osKpis(),L=eqLista(),eqs=L.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
@@ -3225,7 +3318,7 @@ function rsLista(){
     .sort((a,b)=>rsKey(b).localeCompare(rsKey(a))||(b.t||0)-(a.t||0));
 }
 function rsForm(id,pre){
-  if(SB_PAPEL!=='admin')return;
+  if(!podeEd('resid'))return;
   const D=rsD(),cur=id?D.l.find(r=>r.id===id):null;if(id&&!cur)return;
   const now=new Date(),hh=p2(now.getHours())+':'+p2(now.getMinutes());
   const v=(k,d)=>esc(cur?(cur[k]==null?'':cur[k]):(pre&&pre[k]!=null?pre[k]:(d==null?'':d)));
@@ -3257,7 +3350,7 @@ function rsForm(id,pre){
   };
 }
 function rsColetar(r){
-  if(SB_PAPEL!=='admin')return;
+  if(!podeEd('resid'))return;
   const now=new Date();
   rsD().l.push({id:mdId('rs'),t:Date.now(),dia:UI.hoje,hora:p2(now.getHours())+':'+p2(now.getMinutes()),turno:rsTurnoDe(now.getHours()),area:r.area,tp:r.tp,kg:0,vol:'',st:'colet',niv:0,resp:r.resp||''});
   logEv('info','Caçamba retirada: '+r.area+' · '+rsTp(r.tp)[1]+'.');save();render();toast('Retirada registrada. A caçamba voltou a 0%.','ok');
@@ -3282,7 +3375,7 @@ function rsXls(){
   docXls('residuos-'+UI.hoje,docCab('GESTÃO DE RESÍDUOS — SERVIÇOS GERAIS',rsFiltTxt()+' · '+rsResumoTxt()).concat([['Data','Hora','Turno','Área / doca','Tipo','Peso (kg)','Volumes / MTR','Status','Nível','Responsável']],L),[12,8,10,24,16,12,22,28,8,24]);
 }
 function renderResid(){
-  const v=$('#v-resid'),U=UI.rs,adm=SB_PAPEL==='admin';
+  const v=$('#v-resid'),U=UI.rs,adm=podeEd('resid');
   if(!v.dataset.ok){v.dataset.ok=1;
     v.innerHTML='<div class="stack"><div class="eq-bar"><div class="seg" id="rsUn" role="group" aria-label="Unidade do total"><button data-u="kg">kg</button><button data-u="t">toneladas</button></div></div><div class="cards4" id="rsCards" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>'+
      '<div class="card rs-alert" id="rsAlert" hidden></div>'+
@@ -3294,7 +3387,7 @@ function renderResid(){
     $('#rsFd').onchange=e=>{U.dia=e.target.value;renderResid();};$('#rsFt').onchange=e=>{U.turno=e.target.value;renderResid();};$('#rsFp').onchange=e=>{U.tp=e.target.value;renderResid();};$('#rsFa').onchange=e=>{U.area=e.target.value;renderResid();};
     $('#rsLimpa').onclick=()=>{U.dia='';U.turno='todos';U.tp='todos';U.area='todos';renderResid();};
     $('#rsNovo').onclick=()=>rsForm(null);$('#rsPdf').onclick=rsPdf;$('#rsXls').onclick=rsXls;
-    v.addEventListener('click',e=>{const b=e.target.closest('[data-rsed],[data-rsdel],[data-rscol],[data-rsnew]');if(!b||SB_PAPEL!=='admin')return;
+    v.addEventListener('click',e=>{const b=e.target.closest('[data-rsed],[data-rsdel],[data-rscol],[data-rsnew]');if(!b||!podeEd('resid'))return;
       if(b.dataset.rsed)rsForm(b.dataset.rsed);else if(b.dataset.rsdel)rsExcluir(b.dataset.rsdel);
       else if(b.dataset.rscol){const a=b.dataset.rscol.split('|');const r=rsCacambas().find(x=>x.area===a[0]&&x.tp===a[1]);if(r)rsColetar(r);}
       else if(b.dataset.rsnew){const a=b.dataset.rsnew.split('|');rsForm(null,{area:a[0],tp:a[1]});}});
@@ -3750,7 +3843,7 @@ function renderAlmox(){
     const sb=e.target.closest('[data-alxseg]');
     if(sb){const s=sb.getAttribute('data-alxseg');UI.alx.seg=UI.alx.seg===s?'todos':s;const sel=$('#alxSeg');if(sel)sel.value=UI.alx.seg;alxSegSync();alxTabela();return;}
     if(e.target.closest('[data-alxent]')){pedirAdmin().then(ok=>{if(ok)modalEntrada();});return;}
-    if(e.target.closest('[data-alxreq]')){pedirAdmin().then(ok=>{if(ok)modalRequisicao();});return;}
+    if(e.target.closest('[data-alxreq]')){(podeEd('almox')?Promise.resolve(true):pedirAdmin()).then(ok=>{if(ok)modalRequisicao();});return;}
     const ud=e.target.closest('[data-alxund]');if(ud){const k=+ud.getAttribute('data-alxund');pedirAdmin().then(ok=>{if(ok)alxDesfazer(k);});return;}
     if(e.target.closest('[data-alxopen]')){$('#alxJson').click();return;}
     if(e.target.closest('[data-alxjson]')){if(S.almox)entregarArquivo('posicao-almoxarifado-'+S.almox.data+'.json',JSON.stringify(S.almox));return;}
@@ -4163,7 +4256,7 @@ function init(){
   $('#gFilter').value=UI.filtro;
   $('#selTipo').innerHTML='<option value="todos">Todos os tipos</option>'+TIPOS.map(t=>'<option>'+esc(t)+'</option>').join('');
   $('#gFilter').onchange=async e=>{if(!await leaveOk()){e.target.value=UI.filtro;return;}if(!await entrarPessoa(e.target.value))e.target.value=UI.filtro;};
-  $('#nav').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(SB_PAPEL==='visitante'&&(b.dataset.view==='limpeza'||b.dataset.view==='coment'))return;if(SB_PAPEL==='supervisor'&&(b.dataset.view==='almox'||b.dataset.view==='proc'))return;if(b.dataset.view==='limpeza'){if(!await entrarLimpeza())return;}setView(b.dataset.view);};
+  $('#nav').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(!viewOk(b.dataset.view))return;if(b.dataset.view==='limpeza'){if(!await entrarLimpeza())return;}setView(b.dataset.view);};
   $('#menuBtn').onclick=openSidebar;$('#sbClose').onclick=closeSidebar;$('#scrim').onclick=closeSidebar;
   $('#bell').onclick=()=>goTo('limpeza','nao');
   window.zerarPainel=async function(){

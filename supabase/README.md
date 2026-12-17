@@ -9,7 +9,8 @@ Postgres no Supabase. Tudo que o app precisa está nestes arquivos, para aplicar
 | 3 | `20261215000003_sg_funcoes_publicas.sql` | 25 funções RPC chamadas pelo navegador |
 | 4 | `20261215000004_sg_permissoes.sql` | Revoga tudo e libera só as 25 RPCs para `anon`; função `ping` |
 | 5 | `20261215000005_sg_gravar_preserva_fx.sql` | `sg_gravar` também preserva o módulo `fx` |
-| 6 | `20261216000001_sg_perfis_e_permissoes.sql` | Perfil como coluna, matriz de permissão por módulo, `sg_ler` filtra módulos por perfil (Fase 2, etapa A) |
+| 6 | `20261216000001_sg_perfis_e_permissoes.sql` | Perfil como coluna (admin, supervisor, operacional, visitante), módulos e matriz de permissão (Fase 2, etapa A) |
+| 7 | `20261216000002_sg_rbac_usuarios_auditoria.sql` | RBAC no servidor (leitura/gravação por módulo e por usuário), bloqueio de conta, auditoria imutável e RPCs `sg_adm_*` (Fase 2, etapa B) |
 
 Estes arquivos espelham o banco real em 15/12/2026 (gerados do catálogo do Postgres, somente leitura). Não contêm dados nem segredos.
 
