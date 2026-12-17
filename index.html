@@ -2607,11 +2607,16 @@ function fqAplicar(R,modo,nome){
   R.forEach(r=>{let o=mp.get(key(r));if(!o&&r.mat)o=mp.get('n:'+ctNk(r.nome));
     if(o){['mat','cargo','turno','escala','setor'].forEach(k=>{if(r[k])o[k]=r[k];});o.nome=r.nome||o.nome;if(r.stp&&r.stp!==o.st){fqFecha(o);o.st=r.stp;if(r.stp==='ativo'||r.stp==='desligado'){delete o.de;delete o.ate;}else E.h.push({id:mdId('fh'),f:o.id,st:r.stp,de:UI.hoje,ate:r.stp==='falta'?UI.hoje:'',mot:'',cob:'',t:Date.now(),u:'import'});}atual++;}
     else{o={id:mdId('fq'),nome:r.nome,st:r.stp||'ativo'};if(o.st!=='ativo'&&o.st!=='desligado')E.h.push({id:mdId('fh'),f:o.id,st:o.st,de:UI.hoje,ate:o.st==='falta'?UI.hoje:'',mot:'',cob:'',t:Date.now(),u:'import'});['mat','cargo','turno','escala','setor'].forEach(k=>{if(r[k])o[k]=r[k];});E.f.push(o);mp.set(key(r),o);novos++;}});
-  E.imp={t:Date.now(),nome:String(nome||'').slice(0,80)};
+  E.fic=false;E.imp={t:Date.now(),nome:String(nome||'').slice(0,80)};
   logEv('info','Equipe: base importada de "'+E.imp.nome+'" ('+novos+' novos, '+atual+' atualizados).');save();return {novos:novos,atual:atual};
 }
 /* ---- listas, cartões e tela ---- */
 function fqBase(){const U=UI.fq,q=norm(U.q.trim());return fqD().f.filter(f=>(U.turno==='todos'||f.turno===U.turno)&&(U.fn==='todos'||f.cargo===U.fn)&&(!q||norm([f.nome,f.mat,f.cargo,f.setor,f.escala].join(' ')).includes(q)));}
+function fqBannerFic(v){
+  const E=fqD();let b=$('#fqFicBn',v);const mostra=SB_PAPEL==='admin'&&E.f.length&&!E.fic;
+  if(!mostra){if(b)b.remove();return;}
+  if(!b){b=document.createElement('div');b.id='fqFicBn';b.className='alertbox';b.style.cssText='margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between';b.innerHTML='<span><b>Dados sensíveis:</b> os nomes e matrículas dos funcionários ainda são os reais. Se este painel é só demonstração, troque por nomes fictícios.</span><button type="button" class="btn btn-sm btn-p" id="fqFicGo">Trocar por nomes fictícios</button>';const st=v.firstElementChild;st.insertBefore(b,st.firstChild);$('#fqFicGo',b).onclick=fqFicticio;}
+}
 function renderEquipe(){
   const v=$('#v-equipe'),U=UI.fq;if(['esc','escdia','cham','mes'].indexOf(U.sub)<0)U.sub='esc';U.ev=U.sub==='escdia'?'dia':'mes';
   if(!v.dataset.ok){v.dataset.ok=1;
@@ -2805,7 +2810,7 @@ function fqEscConfirma(R,file){
       if(!f){f={id:mdId('fq'),nome:r.nome,st:'ativo'};if(r.mat)f.mat=r.mat;E.f.push(f);mp.set(key(r),f);}
       else if(r.mat&&!f.mat)f.mat=r.mat;
       if(r.hor)f.escala='Horário '+r.hor;ex[f.id]=r.s;});
-    E.fer[R.ym]=R.fer;E.imp={t:Date.now(),nome:String(file.name||'').slice(0,80)};
+    E.fer[R.ym]=R.fer;E.fic=false;E.imp={t:Date.now(),nome:String(file.name||'').slice(0,80)};
     logEv('info','Equipe: escala de '+fqMesNome(R.ym)+' importada ('+R.regs.length+' funcionários).');UI.fq.em=R.ym;UI.fq.sub='esc';save();closeModal();toast('Escala de '+fqMesNome(R.ym)+' importada.','ok');render();};
 }
 let _fqPC={k:'',v:null};
@@ -2833,7 +2838,7 @@ function fqEscDados(ym){
   return {ym:ym,proj:fqEscProj(ym),nd:nd,fer:fer,L:(U.eo?L.filter(r=>r.faltas||r.aten):L),tot:L.length,faltas:L.reduce((s,r)=>s+r.faltas,0),aten:L.reduce((s,r)=>s+r.aten,0),pessoas:L.filter(r=>r.faltas).length};
 }
 const fqEscCod=(r,d,ym)=>{const k=r.mk[d];if(k)return k.st==='falta'?'FALTA':k.st==='ferias'?'FÉRIAS':k.tp==='lm'?'LM':'ATEST.';const c=r.s.charAt(d-1);return c==='F'?'F':c==='V'?'FÉRIAS':c==='L'?'LM':'';};
-function fqEscala(){
+function fqEscala(){fqBannerFic($('#v-equipe'));
   const U=UI.fq,box=$('#fqEsc'),E=fqD(),ms=fqEscMeses(),adm=SB_PAPEL==='admin';
   const imp=adm?'<button class="btn btn-p" id="feAdd" type="button">+ Adicionar / remover funcionário</button><button class="btn btn-p" id="feImp" type="button">'+ic('up')+'Importar escala (.xlsx)</button><input type="file" id="feFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden>':'';
   if(!ms.length){box.innerHTML='<div class="sec-title"><div><h3>Escala do mês</h3><p>Importe a escala mensal e marque, dia a dia, quem faltou ou trouxe atestado.</p></div></div><div class="eq-bar">'+imp+'</div><p class="note" style="margin-top:12px">Nenhuma escala importada ainda.'+(adm?' Clique em "Importar escala" e escolha a planilha do mês.':'')+'</p>';return;}
@@ -2885,7 +2890,7 @@ async function fqFicticio(){
   const mapa={};E.f.forEach((f,i)=>{const n=FQ_PN[i%FQ_PN.length]+' '+FQ_SN[(Math.floor(i/FQ_PN.length)*7+i)%FQ_SN.length]+(i>=FQ_PN.length*FQ_SN.length?' '+(i+1):'');mapa[f.nome]=n;f.nome=n;f.mat=String(1000+i)+'-'+(i%10);delete f.cpf;});
   E.h.forEach(h=>{h.mot='';h.cob='';});E.f.forEach(f=>{if(f.mot)f.mot='';if(f.cob)f.cob='';});E.imp=null;
   S.log=[{t:Date.now(),tipo:'info',texto:'Equipe: nomes trocados por dados fictícios.'}];
-  save();render();toast('Nomes trocados por nomes fictícios.','ok');
+  E.fic=true;save();render();toast('Nomes trocados por nomes fictícios.','ok');
 }
 function fqNovoFunc(rem){
   if(SB_PAPEL!=='admin')return;const E=fqD();

@@ -100,3 +100,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - (Atualização) A aba 'Remover' virou 'Desligar': f.st='desligado' + f.dl (data); sai da grade a partir do mês do desligamento e da escala do dia depois dele; histórico mantido; lista 'Desligados' com Reativar.
 - Lista de meses da escala (fqEscMeses): mês atual primeiro, depois os próximos (12) em ordem, e por fim os 6 anteriores; acompanha a data de hoje.
 - Encarregados (ENC_DEF) mantêm os nomes originais (decisão do usuário). Funcionários da aba Equipe: botão 'Trocar todos os nomes por nomes fictícios' (fqFicticio, aba Desligar) troca nome/matrícula, limpa motivos e log; irreversível e sincroniza. Nomes reais NÃO estão no repositório (vêm da planilha importada).
+- Aviso vermelho 'Dados sensíveis' (fqBannerFic) no topo da Equipe para o admin enquanto E.fic não for true; botão 'Trocar por nomes fictícios' abre a confirmação de fqFicticio. Nova importação de planilha zera E.fic.
