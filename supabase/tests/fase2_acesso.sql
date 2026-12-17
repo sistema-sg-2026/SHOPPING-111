@@ -52,9 +52,8 @@ begin
   -- ===== auditor: lê tudo (inclusive Equipe completa), não grava =====
   r := sg_ler(tk_aud); d := r->'dados'->'S';
   if not (d ? 'dias' and d ? 'equipe' and d ? 'almox' and d ? 'fx' and d ? 'os') or d->'equipe'->'f'->0->>'nome' <> 'Fulano Ficticio' then raise exception 'auditor deve ver todos os módulos'; end if;
-  if r->'niveis'->>'checklist' <> 'ver' or r->'niveis'->>'usuarios' <> 'editar' then raise exception 'niveis do auditor: %', r->'niveis'; end if;
-  if sg_gravar(tk_aud, jsonb_build_object('t',2,'S',jsonb_build_object('coment','[{"id":"c9","t":1}]'::jsonb))) then raise exception 'auditor gravou'; end if;
-  if sg_foto_gravar(tk_aud,'2026-12-01','a1',0,'data:image/png;base64,AAAA') then raise exception 'auditor gravou foto'; end if;
+  if r->'niveis'->>'checklist' <> 'editar' or r->'niveis'->>'usuarios' <> 'editar' then raise exception 'niveis do auditor: %', r->'niveis'; end if;
+  if not sg_gravar(tk_aud, jsonb_build_object('t',2,'S',jsonb_build_object('rs','{"l":[]}'::jsonb))) then raise exception 'auditor nao importou'; end if;
   -- administrador: tudo, menos usuários/acessos/senhas
   if (sg_ler(tk_adm)->'niveis'->>'usuarios') <> 'nenhum' then raise exception 'admin não deve ter o módulo usuarios'; end if;
   if (sg_adm_usuarios(tk_adm)->>'ok') <> 'false' or (sg_adm_permissoes(tk_adm,'t_oper','{"coment":"nenhum"}'::jsonb)->>'ok') <> 'false' or (sg_adm_desbloquear(tk_adm,'t_oper')->>'ok') <> 'false'

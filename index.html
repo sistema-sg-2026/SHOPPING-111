@@ -35,7 +35,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
 /* Papéis: só o administrador gerencia tudo; supervisor faz checklist e estoque dos DMLs; visitante só vê */
 #nav [hidden]{display:none!important}
-body:not(.r-admin) #btnReset,body:not(.r-admin) #btnImp,body:not(.r-admin) #btnCfgDml,body:not(.r-admin) .so-adm,body:not(.r-admin) [data-edit],body:not(.r-admin) [data-del],body:not(.r-admin) [data-alxent],body:not(.r-admin) [data-alxreq],body:not(.r-admin) [data-alximp],body:not(.r-admin) [data-alxund],body:not(.r-admin) #pltAdd{display:none!important}
+body:not(.r-admin) #btnReset,body:not(.r-admin) #btnImp,body:not(.r-admin) #btnCfgDml,body:not(.r-admin) .so-adm,body:not(.r-admin) [data-edit],body:not(.r-admin) [data-del],body:not(.r-admin) [data-alxent],body:not(.r-admin) [data-alxreq],body:not(.r-imp) [data-alximp],body:not(.r-imp) .so-imp,body:not(.r-admin) [data-alxund],body:not(.r-admin) #pltAdd{display:none!important}
 body.r-visitante .qty,body.r-visitante #btnReq,body.r-visitante .q1,body.r-visitante .q2,body.r-visitante .q3,body.r-visitante #btnRodada{display:none!important}
 body.r-admin [data-logout],body.r-supervisor [data-logout]{display:none!important}
 body.r-supervisor .q4{display:none!important}
@@ -1162,12 +1162,12 @@ function navPerfil(){
   let g=null,n=0;$$('#nav > *').forEach(el=>{if(el.classList.contains('nav-grp')){if(g)g.hidden=!n;g=el;n=0;}else if(!el.hidden)n++;});if(g)g.hidden=!n;
 }
 const sbCall=async(fn,args)=>{const r=await fetch(SB_RPC+fn,{method:'POST',headers:SB_H,body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json();};
-function sbPush(out){if(!SB_PAPEL||SB_PAPEL==='visitante'||SB_PAPEL==='auditor')return;clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:out,filtro:UI.filtro,t:t}})){SB_LAST=t;localStorage.setItem('pgsg_sync_t',String(t));}}catch(e){}},2000);}
+function sbPush(out){if(!SB_PAPEL||SB_PAPEL==='visitante')return;clearTimeout(sbT);sbT=setTimeout(async()=>{const t=Date.now();try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:out,filtro:UI.filtro,t:t}})){SB_LAST=t;localStorage.setItem('pgsg_sync_t',String(t));}}catch(e){}},2000);}
 let SB_US=null,SB_CH=null,SB_TROCA=false,SB_MFAP=false,SB_MFA=false;
 const sbAplica=L=>{SB_US=L.usuario;SB_PW=L.token;SB_PAPEL=L.papel;SB_QUEM=L.quem||null;SB_CH=L.chave;SB_TROCA=!!L.trocar;SB_MFAP=!!L.mfa_pendente;SB_MFA=!!L.mfa_ok;return L;};
 async function sbEntrar(us,pw,cod){const L=await sbCall('sg_login',{p_usuario:us,p_senha:pw,p_codigo:cod||null});if(!L||!L.ok||L.cadastro)return L||{ok:false};SB_US=L.usuario;SB_PW=L.token;SB_PAPEL=L.papel;SB_QUEM=L.quem||null;SB_CH=L.chave;SB_TROCA=!!L.trocar;SB_MFAP=!!L.mfa_pendente;SB_MFA=!!L.mfa_ok;return L;}
 async function sbCarrega(){const r=await sbCall('sg_ler',{p_senha:SB_PW});if(!r||!r.ok)return false;SB_NIV=r.niveis||{};const d=r.dados;const lt=+localStorage.getItem('pgsg_sync_t')||0;SB_LAST=Math.max(lt,(d&&d.t)||0);
-  if(d&&d.S&&(SB_PAPEL!=='admin'||d.t>lt)){localStorage.setItem(KEY,JSON.stringify({S:d.S,filtro:d.filtro}));localStorage.setItem('pgsg_sync_t',String(d.t));}return true;}
+  if(d&&d.S&&(!podeImp()||d.t>lt)){localStorage.setItem(KEY,JSON.stringify({S:d.S,filtro:d.filtro}));localStorage.setItem('pgsg_sync_t',String(d.t));}return true;}
 const sbAud=async(acao,det)=>{try{return await sbCall('sg_auditar',{p_tk:SB_PW,p_acao:acao,p_det:det||null})===true;}catch(e){return false;}};
 async function sbFotoSobe(dia,id,arr,antes){
   if(SB_PAPEL!=='admin'&&SB_PAPEL!=='supervisor')return;
@@ -2439,12 +2439,12 @@ function renderCartas(){
   const v=$('#v-cartas'),U=UI.ct;
   if(!v.dataset.ok){v.dataset.ok=1;
     v.innerHTML='<div class="stack"><div class="eq-bar"><div class="seg" id="ctSub" role="group" aria-label="Visão"><button data-v="lojas">Lojas e cartas</button><button data-v="dia">Acompanhamento por dia</button></div></div><div class="cards4" id="ctCards"></div><div class="card" id="ctDia"></div><div class="card" id="ctLojas"><div class="eq-bar"><input class="inp grow" id="ctQ" type="search" placeholder="Buscar loja, LUC ou data (ex.: 03/12)..." aria-label="Buscar"><select class="sel" id="ctMes" aria-label="Mês"></select><select class="sel" id="ctSt" aria-label="Status"></select><label class="note">De <input class="inp" type="date" id="ctDe"></label><label class="note">Até <input class="inp" type="date" id="ctAte"></label></div>'+
-      '<div class="eq-bar" style="margin:12px 0"><span class="note" id="ctCnt"></span><span class="grow"></span><span class="note" id="ctImp"></span><button class="btn so-adm" id="ctDelBtn" type="button" style="color:#b91c1c">'+ic('trash2')+'Apagar importação</button><button class="btn btn-p so-adm" id="ctImpBtn" type="button">'+ic('up')+'Importar Excel (.xlsx / .csv)</button><input type="file" id="ctFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden></div>'+
+      '<div class="eq-bar" style="margin:12px 0"><span class="note" id="ctCnt"></span><span class="grow"></span><span class="note" id="ctImp"></span><button class="btn so-adm" id="ctDelBtn" type="button" style="color:#b91c1c">'+ic('trash2')+'Apagar importação</button><button class="btn btn-p so-imp" id="ctImpBtn" type="button">'+ic('up')+'Importar Excel (.xlsx / .csv)</button><input type="file" id="ctFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden></div>'+
       '<div class="tbl-wrap"><table><thead><tr><th>Loja / LUC</th><th>Data(s) e horário(s)</th><th>Status</th><th class="n">Ação</th></tr></thead><tbody id="ctBody"></tbody></table></div></div></div>';
     $('#ctSt').innerHTML=mdOpt(CT_ST.map(s=>[s[0],s[1]]),'','Todos os status').replace('value=""','value="todos"');
     $('#ctQ').oninput=e=>{U.q=e.target.value;renderCartas();};
     [['#ctMes','mes'],['#ctSt','st'],['#ctDe','de'],['#ctAte','ate']].forEach(x=>$(x[0]).onchange=e=>{U[x[1]]=e.target.value;renderCartas();});
-    $('#ctImpBtn').onclick=()=>{if(SB_PAPEL==='admin')$('#ctFile').click();};
+    $('#ctImpBtn').onclick=()=>{if(podeImp())$('#ctFile').click();};
     $('#ctDelBtn').onclick=ctApagar;
     $('#ctSub').onclick=e=>{const b=e.target.closest('button');if(b){U.sub=b.dataset.v;renderCartas();}};
     $('#ctDia').addEventListener('click',e=>{const b=e.target.closest('[data-ctok]');if(!b||SB_PAPEL!=='admin')return;ctMarcaItem(b.dataset.ctok);});
@@ -2512,7 +2512,7 @@ function ctMarcaItem(id){
 }
 /* ---- importação com pré-visualização e mapeamento de colunas ---- */
 async function ctImportar(f){
-  if(SB_PAPEL!=='admin')return;
+  if(!podeImp())return;
   let sheets;try{sheets=await ctLerArquivo(f);}catch(e){toast('Não consegui ler o arquivo: '+(e&&e.message||e),'bad');return;}
   sheets=sheets.filter(s=>s.rows.length);if(!sheets.length){toast('A planilha está vazia.','bad');return;}
   const info=sheets.map((s,i)=>{const M=ctMapear(s.rows);return {i:i,sc:M?M.sc+Math.min(2,Math.log10(s.rows.length+1)/2):-1};});
@@ -2792,7 +2792,7 @@ function fqExtrair(rows,M){
   return out;
 }
 async function fqImportar(f){
-  if(!podeEd('checklist'))return;
+  if(!podeEd('checklist')&&!podeImp())return;
   let sheets;try{sheets=await ctLerArquivo(f);}catch(e){toast('Não consegui ler o arquivo: '+(e&&e.message||e),'bad');return;}
   sheets=sheets.filter(s=>s.rows.length);if(!sheets.length){toast('A planilha está vazia.','bad');return;}
   const sc=sheets.map((s,i)=>{const M=fqMapear(s.rows);return {i:i,sc:M?M.sc+Math.min(2,Math.log10(s.rows.length+1)/2):-1};});
@@ -2835,12 +2835,12 @@ function fqBannerFic(v){
 function renderEquipe(){
   const v=$('#v-equipe'),U=UI.fq;if(['esc','escdia','cham','mes'].indexOf(U.sub)<0)U.sub='esc';U.ev=U.sub==='escdia'?'dia':'mes';
   if(!v.dataset.ok){v.dataset.ok=1;
-    v.innerHTML='<div class="stack"><div class="eq-bar"><div class="seg" id="fqSub" role="group" aria-label="Visão"><button data-v="esc">Escala do mês</button><button data-v="escdia">Escala do dia</button><button data-v="cham">Chamada do dia</button><button data-v="mes">Relatório do mês</button></div></div><div id="fqQuadro" class="stack"><div class="cards4" id="fqCards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"></div><div class="card"><div class="eq-bar"><input class="inp grow" id="fqQ" type="search" placeholder="Buscar nome, matrícula, função ou setor..." aria-label="Buscar"><select class="sel" id="fqTu" aria-label="Turno"></select><select class="sel" id="fqFn" aria-label="Função"></select></div><div class="eq-chips" id="fqChips" style="margin-top:10px"></div><div class="eq-bar" style="margin:12px 0"><span class="note" id="fqCnt"></span><span class="grow"></span><span class="note" id="fqImp"></span><button class="btn btn-sm" id="fqPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="fqXls" type="button">'+ic('down')+'Exportar Excel</button><button class="btn so-adm" id="fqNovo" type="button">'+ic('plus')+'Novo funcionário</button><button class="btn btn-p so-adm" id="fqImpBtn" type="button">'+ic('up')+'Importar Excel (.xlsx / .csv)</button><input type="file" id="fqFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden></div><div class="tbl-wrap"><table><thead><tr><th>Funcionário</th><th>Função</th><th>Turno</th><th>Escala / folga</th><th>Setor</th><th>Situação hoje</th><th>Cobertura</th><th class="so-adm"></th></tr></thead><tbody id="fqBody"></tbody></table></div></div></div><div id="fqChamada" class="card"></div><div id="fqEsc" class="card"></div><div id="fqMes" class="card"></div><div id="fqAreas" class="card"></div></div>';
+    v.innerHTML='<div class="stack"><div class="eq-bar"><div class="seg" id="fqSub" role="group" aria-label="Visão"><button data-v="esc">Escala do mês</button><button data-v="escdia">Escala do dia</button><button data-v="cham">Chamada do dia</button><button data-v="mes">Relatório do mês</button></div></div><div id="fqQuadro" class="stack"><div class="cards4" id="fqCards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"></div><div class="card"><div class="eq-bar"><input class="inp grow" id="fqQ" type="search" placeholder="Buscar nome, matrícula, função ou setor..." aria-label="Buscar"><select class="sel" id="fqTu" aria-label="Turno"></select><select class="sel" id="fqFn" aria-label="Função"></select></div><div class="eq-chips" id="fqChips" style="margin-top:10px"></div><div class="eq-bar" style="margin:12px 0"><span class="note" id="fqCnt"></span><span class="grow"></span><span class="note" id="fqImp"></span><button class="btn btn-sm" id="fqPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="fqXls" type="button">'+ic('down')+'Exportar Excel</button><button class="btn so-adm" id="fqNovo" type="button">'+ic('plus')+'Novo funcionário</button><button class="btn btn-p so-imp" id="fqImpBtn" type="button">'+ic('up')+'Importar Excel (.xlsx / .csv)</button><input type="file" id="fqFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden></div><div class="tbl-wrap"><table><thead><tr><th>Funcionário</th><th>Função</th><th>Turno</th><th>Escala / folga</th><th>Setor</th><th>Situação hoje</th><th>Cobertura</th><th class="so-adm"></th></tr></thead><tbody id="fqBody"></tbody></table></div></div></div><div id="fqChamada" class="card"></div><div id="fqEsc" class="card"></div><div id="fqMes" class="card"></div><div id="fqAreas" class="card"></div></div>';
     $('#fqSub').onclick=e=>{const b=e.target.closest('button');if(b){U.sub=b.dataset.v;renderEquipe();}};
     $('#fqQ').oninput=e=>{U.q=e.target.value;renderEquipe();};
     $('#fqTu').onchange=e=>{U.turno=e.target.value;renderEquipe();};$('#fqFn').onchange=e=>{U.fn=e.target.value;renderEquipe();};
     $('#fqNovo').onclick=()=>fqForm(null);$('#fqPdf').onclick=fqPdf;$('#fqXls').onclick=fqXls;
-    $('#fqImpBtn').onclick=()=>{if(SB_PAPEL==='admin')$('#fqFile').click();};$('#fqFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)fqImportar(f);};
+    $('#fqImpBtn').onclick=()=>{if(podeImp())$('#fqFile').click();};$('#fqFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)fqImportar(f);};
     v.addEventListener('click',e=>{const c=e.target.closest('[data-fqchip]');if(c){U.st=c.dataset.fqchip;renderEquipe();return;}const cfb=e.target.closest('[data-fcf]');if(cfb){U.cf=U.cf===cfb.dataset.fcf&&cfb.dataset.fcf!=='trab'?'trab':cfb.dataset.fcf;renderEquipe();return;}const fan=e.target.closest('#feAdd');if(fan&&SB_PAPEL==='admin'){fqNovoFunc();return;}const frma=e.target.closest('[data-frma]');if(frma&&SB_PAPEL==='admin'){fqRemAtestado(frma.dataset.frma);return;}const fvt=e.target.closest('[data-fvt]');if(fvt&&SB_PAPEL==='admin'){fqVoltou(fvt.dataset.fvt);return;}const fat=e.target.closest('[data-fat]');if(fat&&SB_PAPEL==='admin'){fqAtestadoForm(fat.dataset.fat);return;}const fed=e.target.closest('[data-fed],[data-fedn]');if(fed){const nd=new Date(+(U.em||'2000-01').slice(0,4),+(U.em||'2000-01').slice(5,7),0).getDate();U.ed=fed.dataset.fed?+fed.dataset.fed:Math.max(1,Math.min(nd,(U.ed||1)+(+fed.dataset.fedn)));renderEquipe();return;}const ce=e.target.closest('[data-fqc]');if(ce&&SB_PAPEL==='admin'){const a=ce.dataset.fqc.split(':');fqEscModal(a[0],(U.em||'')+'-'+p2(+a[1]));return;}const p=e.target.closest('[data-fqp]');if(p&&SB_PAPEL==='admin'){const a=p.dataset.fqp.split(':');fqMarca(a[1],a[0],U.cd||UI.hoje);return;}const bt=e.target.closest('button');if(bt){if(bt.id==='fcPdf')fqChamPdf();else if(bt.id==='fcXls')fqChamXls();else if(bt.id==='fmPdf')fqMesPdf();else if(bt.id==='fmXls')fqMesXls();else if(bt.id==='feDel'&&SB_PAPEL==='admin')fqEscApaga(U.em);else if(bt.id==='fePdf')fqEscPdf();else if(bt.id==='feXls')fqEscXls();else if(bt.id==='feImp'&&SB_PAPEL==='admin')$('#feFile').click();}const b=e.target.closest('[data-fqed]');if(b&&SB_PAPEL==='admin')fqForm(b.dataset.fqed);});
     v.addEventListener('change',e=>{const t=e.target;
       if(t.dataset.fqst&&SB_PAPEL==='admin'){const id=t.dataset.fqst,st=t.value;t.value='';if(st)fqSitModal(id,st);}
@@ -3008,7 +3008,7 @@ function fqEscExtrair(sheets){
   return fqEscFecha({ym:ym,regs:regs,fer:[...fer].sort((a,b)=>a-b)});
 }
 async function fqEscImportar(file){
-  if(SB_PAPEL!=='admin')return;
+  if(!podeImp())return;
   let sheets;try{sheets=await fqEscLerArquivo(file);}catch(e){toast('Não consegui ler o arquivo: '+(e&&e.message||e),'bad');return;}
   const R=fqEscExtrair(sheets);if(!R){toast('Não encontrei a escala: preciso das colunas Reg. / Funcionário / dias 1 a 31.','bad');return;}
   if(!R.ym){const hj=UI.hoje,m0=openModal({title:'Qual é o mês desta escala?',body:'<p class="note">Não encontrei o mês escrito acima da tabela. Informe qual é.</p><div class="eq-form"><div class="fld"><label for="fmM">Mês</label><select class="sel" id="fmM" style="width:100%">'+CT_MESES.map((n,i)=>'<option value="'+(i+1)+'"'+(i+1===+hj.slice(5,7)?' selected':'')+'>'+n+'</option>').join('')+'</select></div><div class="fld"><label for="fmA">Ano</label><input class="inp" id="fmA" type="number" min="2020" max="2100" value="'+hj.slice(0,4)+'"></div></div>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="fmOk2" type="button">Continuar</button>'});
@@ -3055,7 +3055,7 @@ function fqEscDados(ym){
 const fqEscCod=(r,d,ym)=>{const k=r.mk[d];if(k)return k.st==='falta'?'FALTA':k.st==='ferias'?'FÉRIAS':k.tp==='lm'?'LM':'ATEST.';const c=r.s.charAt(d-1);return c==='F'?'F':c==='V'?'FÉRIAS':c==='L'?'LM':'';};
 function fqEscala(){fqBannerFic($('#v-equipe'));
   const U=UI.fq,box=$('#fqEsc'),E=fqD(),ms=fqEscMeses(),adm=SB_PAPEL==='admin';
-  const imp=adm?'<button class="btn btn-p" id="feAdd" type="button">+ Adicionar / remover funcionário</button><button class="btn btn-p" id="feImp" type="button">'+ic('up')+'Importar escala (.xlsx)</button><input type="file" id="feFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden>':'';
+  const imp=(adm?'<button class="btn btn-p" id="feAdd" type="button">+ Adicionar / remover funcionário</button>':'')+(podeImp()?'<button class="btn btn-p" id="feImp" type="button">'+ic('up')+'Importar escala (.xlsx)</button><input type="file" id="feFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden>':'');
   if(!ms.length){box.innerHTML='<div class="sec-title"><div><h3>Escala do mês</h3><p>Importe a escala mensal e marque, dia a dia, quem faltou ou trouxe atestado.</p></div></div><div class="eq-bar">'+imp+'</div><p class="note" style="margin-top:12px">Nenhuma escala importada ainda.'+(adm?' Clique em "Importar escala" e escolha a planilha do mês.':'')+'</p>';return;}
   if(!U.em||ms.indexOf(U.em)<0)U.em=ms.indexOf(UI.hoje.slice(0,7))>=0?UI.hoje.slice(0,7):ms[0];
   const R=fqEscDados(U.em),ym=U.em,y=+ym.slice(0,4),mo=+ym.slice(5,7);
@@ -3881,7 +3881,8 @@ const ADM={s:'ab3b59a0c431cf4f7dcf86e3949fdb58',n:150000,h:'da929efb6a952d10c722
 let admAte=0;
 async function hashAdm(p){const salt=Uint8Array.from(ADM.s.match(/../g).map(x=>parseInt(x,16)));const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:ADM.n},k,256);return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
 function admBloq(){try{const t=+localStorage.getItem('pgsg_adm_bloq')||0;return t>Date.now()?Math.ceil((t-Date.now())/1000):0;}catch(e){return 0;}}
-function pedirAdmin(){if(SB_PAPEL==='admin')return Promise.resolve(true);toast('Só o administrador pode fazer isso.','bad');return Promise.resolve(false);}
+const podeImp=()=>SB_PAPEL==='admin'||SB_PAPEL==='auditor';
+function pedirAdmin(){if(podeImp())return Promise.resolve(true);toast('Só o administrador ou o auditor pode fazer isso.','bad');return Promise.resolve(false);}
 function pedirAdminAntigo(){
   if(Date.now()<admAte){admAte=Date.now()+20*60000;return Promise.resolve(true);}
   return new Promise(res=>{
@@ -4394,7 +4395,7 @@ function init(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRollover();});
 }
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload();});let _oc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)_oc=Date.now();else if(_oc&&Date.now()-_oc>60000)location.reload();});
-sbTela().then(()=>{$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{sessionStorage.removeItem('pgsg_cu');localStorage.removeItem('pgsg_tk');}catch(e){}Promise.race([sbCall('sg_sair',{p_tk:SB_PW}),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).finally(()=>location.reload());};document.body.classList.add('r-'+SB_PAPEL);const ac=$('#addForm');if(ac)ac.closest('.card').classList.add('so-adm');init();montaApp();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();});
+sbTela().then(()=>{$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{sessionStorage.removeItem('pgsg_cu');localStorage.removeItem('pgsg_tk');}catch(e){}Promise.race([sbCall('sg_sair',{p_tk:SB_PW}),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).finally(()=>location.reload());};document.body.classList.add('r-'+SB_PAPEL);if(podeImp())document.body.classList.add('r-imp');const ac=$('#addForm');if(ac)ac.closest('.card').classList.add('so-adm');init();montaApp();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();});
 </script>
 <script>
 /* =====================================================================
