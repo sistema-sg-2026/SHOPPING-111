@@ -295,6 +295,24 @@ button.ec{cursor:pointer}button.ec:hover{outline:2px solid #1f5fbf}
 html[data-tema="dark"] .ec.c-v{color:#c4b5fd}html[data-tema="dark"] .ec.c-l{color:#93c5fd}
 /* FIM MODO SEM SUBTITULOS */
 
+/* Celular: cartões com ícone no modo enxuto (ícone ao lado do número) (17/12/2026) */
+@media(max-width:600px){
+html body .stat{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ico big" "ico lbl" "prog prog";column-gap:10px;row-gap:0;align-items:center;padding:10px 12px}
+html body .stat .row1{grid-area:ico;align-self:center}
+html body .stat .ico{width:38px;height:38px;font-size:19px;border-radius:13px}
+html body .stat .big{grid-area:big;margin:0;font-size:22px;line-height:1.1}
+html body .stat .lbl{grid-area:lbl;margin:0;font-size:12px;line-height:1.2}
+html body .stat .hint{display:none!important}
+html body .stat .prog{grid-area:prog;margin-top:7px}
+html body .stat .prog .t{font-size:11px;margin-bottom:3px}
+html body .stat .prog .bar{height:5px}
+html body .card{padding:14px}
+html body .mini4{gap:8px}
+html body .mini{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;border-radius:16px}
+html body .mini .ic{font-size:18px;width:18px;height:18px;flex:0 0 auto}
+html body .mini b{display:inline;margin:0;font-size:18px}
+html body .mini span{font-size:11px;line-height:1.15}
+}
 /* Celular: ações rápidas e pendências em barras compactas (17/12/2026) */
 @media(max-width:600px){
 html body .qa{grid-template-columns:repeat(4,1fr);gap:8px}
