@@ -14,7 +14,7 @@ from pg_class c
 where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
   and c.relname like 'painel\_sg\_%' and not c.relrowsecurity;
 
--- 3) anon só pode executar as 25 RPCs esperadas + ping (nenhuma a mais)
+-- 3) anon só pode executar as RPCs esperadas (25 + 6 de administração) + ping (nenhuma a mais)
 select 'função executável por anon fora da lista' as problema, p.proname
 from pg_proc p
 where p.pronamespace = 'public'::regnamespace
@@ -24,7 +24,8 @@ where p.pronamespace = 'public'::regnamespace
     'sg_usuario_criar','sg_usuario_status','sg_redefinir','sg_mfa_iniciar','sg_mfa_confirmar',
     'sg_mfa_resetar','sg_ler','sg_gravar','sg_foto_gravar','sg_foto_ler','sg_foto_apagar',
     'sg_auditar','sg_auditoria_ler','sg_backup_agora','sg_backup_listar','sg_backup_testar',
-    'sg_backup_restaurar','sg_purgar_excluidos','sg_retencao','ping');
+    'sg_backup_restaurar','sg_purgar_excluidos','sg_retencao','ping',
+    'sg_adm_usuarios','sg_adm_usuario_salvar','sg_adm_permissoes','sg_adm_desbloquear','sg_adm_encerrar','sg_adm_auditoria');
 
 -- 4) authenticated não deve executar nenhuma função sg_*
 select 'função sg_* executável por authenticated' as problema, p.proname

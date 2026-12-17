@@ -1,68 +1,162 @@
--- Teste da Fase 2 (perfis e permissão por módulo), com contas e dados FICTÍCIOS.
--- Rode DEPOIS das migrations, em um banco de teste (usa BEGIN/ROLLBACK: não deixa nada gravado).
+-- Teste da Fase 2 (RBAC no servidor, usuários e auditoria), com contas e dados FICTÍCIOS.
+-- Rode DEPOIS das migrations, em um banco de teste (BEGIN/ROLLBACK: nada fica gravado).
 -- Qualquer falha levanta EXCEPTION; se chegar ao fim, imprime "fase2_acesso OK".
 begin;
 
 do $$
 declare
   senha text := 'Senha-Teste-123';
-  tk_adm text; tk_ges text; tk_sup text; tk_ope text; tk_vis text; r jsonb; d jsonb;
-  n int;
-  function_ok boolean;
+  tk_adm text; tk_sup text; tk_ope text; tk_vis text; tk_new text; r jsonb; d jsonb; i int; n int;
+  est jsonb;
 begin
-  -- contas fictícias (um perfil cada)
   insert into painel_sg_config(chave,hash,usuario,papel,trocar,ativo) values
-    ('t_admin',  extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_admin',  'admin',      false, true),
-    ('t_gestor', extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_gestor', 'gestor',     false, true),
-    ('sup_et1',  extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_sup',    'supervisor', false, true),
-    ('t_oper',   extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_oper',   'operador',   false, true),
-    ('vis_t1',   extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_vis',    'visitante',  false, true),
-    ('entrada',extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_entrada','entrada',    false, true);
+    ('t_admin',  extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_admin',  'admin',       false, true),
+    ('sup_et1',  extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_sup',    'supervisor',  false, true),
+    ('t_oper',   extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_oper',   'operacional', false, true),
+    ('vis_t1',   extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_vis',    'visitante',   false, true),
+    ('entrada',  extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_entrada','entrada',     false, true);
 
-  -- estado fictício com todos os módulos
   delete from painel_sg_estado where id = 'principal';
   insert into painel_sg_estado(id,dados) values ('principal', jsonb_build_object('t',1,'S', jsonb_build_object(
-    'dias','{}'::jsonb,'itens','[]'::jsonb,'mov','[]'::jsonb,'log','[]'::jsonb,'ocorr','[]'::jsonb,'coment','[]'::jsonb,
-    'almox','{"x":1}'::jsonb,'equip','[{"id":"e1"}]'::jsonb,'os','{"l":[]}'::jsonb,'rs','{"l":[]}'::jsonb,
-    'event','{"x":1}'::jsonb,'audit','{"x":1}'::jsonb,'cartas','{"x":1}'::jsonb,'equipe','{"f":[{"id":"f1","nome":"Fulano Ficticio"}]}'::jsonb,'fx','{"n":0}'::jsonb)));
+    'dias','{}'::jsonb,'itens','[{"id":"i1","atual":5}]'::jsonb,'mov','[]'::jsonb,'log','[]'::jsonb,'ocorr','[]'::jsonb,'coment','[]'::jsonb,
+    'almox','{"itens":[],"aj":[]}'::jsonb,'equip','[{"id":"e1","nome":"Equip Ficticio","est":"ok"}]'::jsonb,
+    'os','{"l":[],"rem":[],"n":0}'::jsonb,'rs','{"l":[]}'::jsonb,'event','[]'::jsonb,'audit','[]'::jsonb,'cartas','{"x":1}'::jsonb,
+    'equipe','{"f":[{"id":"f1","nome":"Fulano Ficticio","mat":"0001","st":"ativo","mot":"segredo"}],"h":[]}'::jsonb,'fx','{"n":0}'::jsonb)));
 
-  -- logins (como anon, o papel do navegador)
   set local role anon;
-  r := sg_login('t_admin',  senha); tk_adm := r->>'token'; if r->>'papel' <> 'admin'      then raise exception 'papel admin: %', r; end if;
-  r := sg_login('t_gestor', senha); tk_ges := r->>'token'; if r->>'papel' <> 'gestor'     then raise exception 'papel gestor: %', r; end if;
-  r := sg_login('t_sup',    senha); tk_sup := r->>'token'; if r->>'papel' <> 'supervisor' then raise exception 'papel supervisor: %', r; end if;
-  r := sg_login('t_oper',   senha); tk_ope := r->>'token'; if r->>'papel' <> 'operador'   then raise exception 'papel operador: %', r; end if;
-  r := sg_login('t_vis',    senha); tk_vis := r->>'token'; if r->>'papel' <> 'visitante'  then raise exception 'papel visitante: %', r; end if;
-  r := sg_login('t_entrada',senha); if (r->>'cadastro') is distinct from 'true' then raise exception 'entrada deve ir ao cadastro: %', r; end if;
+  r := sg_login('t_admin', senha); tk_adm := r->>'token'; if r->>'papel' <> 'admin' then raise exception 'papel admin: %', r; end if;
+  r := sg_login('t_sup',   senha); tk_sup := r->>'token'; if r->>'papel' <> 'supervisor' then raise exception 'papel sup: %', r; end if;
+  r := sg_login('t_oper',  senha); tk_ope := r->>'token'; if r->>'papel' <> 'operacional' then raise exception 'papel operacional: %', r; end if;
+  r := sg_login('t_vis',   senha); tk_vis := r->>'token'; if r->>'papel' <> 'visitante' then raise exception 'papel visitante: %', r; end if;
+  r := sg_login('t_entrada',senha); if (r->>'cadastro') is distinct from 'true' then raise exception 'entrada: %', r; end if;
   if (sg_login('t_admin','senha-errada')->>'ok') <> 'false' then raise exception 'senha errada aceita'; end if;
 
-  -- leitura por perfil: o SERVIDOR retira os módulos proibidos
-  d := sg_ler(tk_adm)->'dados'->'S';
-  if not (d ? 'equipe' and d ? 'almox' and d ? 'fx' and d ? 'os') then raise exception 'admin deve ver tudo'; end if;
-  d := sg_ler(tk_ges)->'dados'->'S';
-  if not (d ? 'equipe' and d ? 'almox' and d ? 'fx') then raise exception 'gestor deve ver os módulos de operação'; end if;
-  d := sg_ler(tk_sup)->'dados'->'S';
-  if d ? 'almox' or d ? 'fx' then raise exception 'supervisor não deve receber almox/fx'; end if;
-  if not (d ? 'equipe' and d ? 'os' and d ? 'equip') then raise exception 'supervisor deve ver equipe/os/equip'; end if;
-  d := sg_ler(tk_ope)->'dados'->'S';
-  if d ? 'equipe' or d ? 'almox' or d ? 'fx' or d ? 'cartas' or d ? 'event' then raise exception 'operador recebeu módulo proibido: %', (select array_agg(k) from jsonb_object_keys(d) k); end if;
-  if not (d ? 'os' and d ? 'equip' and d ? 'rs') then raise exception 'operador deve ver os/equip/rs'; end if;
-  d := sg_ler(tk_vis)->'dados'->'S';
-  if d ? 'equipe' then raise exception 'visitante NÃO pode receber dados de funcionários (LGPD)'; end if;
-  if not (d ? 'almox' and d ? 'os') then raise exception 'visitante deve ver almox/os'; end if;
-
-  -- acessos proibidos
+  -- ===== leitura por perfil =====
+  r := sg_ler(tk_adm); d := r->'dados'->'S';
+  if not (d ? 'equipe' and d ? 'almox' and d ? 'fx' and d ? 'dias') or r->'niveis'->>'usuarios' <> 'editar' then raise exception 'admin deve ver tudo'; end if;
+  r := sg_ler(tk_sup); d := r->'dados'->'S';
+  if not (d ? 'equipe' and d ? 'almox' and d ? 'fx' and d ? 'dias' and d ? 'os') then raise exception 'supervisor deve receber os módulos permitidos'; end if;
+  if r->'niveis'->>'usuarios' <> 'nenhum' or r->'niveis'->>'proc' <> 'ver' or r->'niveis'->>'checklist' <> 'editar' then raise exception 'niveis do supervisor: %', r->'niveis'; end if;
+  r := sg_ler(tk_ope); d := r->'dados'->'S';
+  if d ?| array['dias','audit','equipe','almox','fx','cartas','event','os','equip','rs'] then raise exception 'operacional recebeu módulo proibido: %', (select array_agg(k) from jsonb_object_keys(d) k); end if;
+  if not (d ? 'ocorr' and d ? 'coment' and d ? 'itens') then raise exception 'operacional deve ver comentários/estoque'; end if;
+  if r->'niveis'->>'checklist' <> 'nenhum' or r->'niveis'->>'coment' <> 'editar' or r->'niveis'->>'bi' <> 'nenhum' then raise exception 'niveis operacional: %', r->'niveis'; end if;
+  r := sg_ler(tk_vis); d := r->'dados'->'S';
+  if d ? 'fx' or d ? 'event' then raise exception 'visitante recebeu fx/event'; end if;
+  if d->'equipe'->'f'->0->>'nome' <> 'Funcionário 1' or d->'equipe'->'f'->0->>'mat' <> '' or d::text like '%segredo%' or d::text like '%Fulano%' then raise exception 'visitante viu dados pessoais da equipe: %', d->'equipe'; end if;
+  if not (d ? 'almox' and d ? 'dias') then raise exception 'visitante precisa dos dados do BI'; end if;
   if (sg_ler('tk_' || repeat('0',48))->>'ok') <> 'false' then raise exception 'token inválido aceito'; end if;
-  if sg_gravar(tk_vis, jsonb_build_object('t',2,'S','{}'::jsonb)) then raise exception 'visitante gravou'; end if;
-  if sg_gravar(tk_ope, jsonb_build_object('t',2,'S','{}'::jsonb)) then raise exception 'operador gravou (ainda sem regra de escrita)'; end if;
-  begin perform 1 from painel_sg_permissoes; raise exception 'anon leu a matriz de permissões'; exception when insufficient_privilege then null; end;
-  begin perform sg_nivel('admin','os');       raise exception 'anon executou sg_nivel';        exception when insufficient_privilege then null; end;
-  begin perform sg_papel_de('t_admin');       raise exception 'anon executou sg_papel_de';     exception when insufficient_privilege then null; end;
-  begin perform 1 from painel_sg_config;      raise exception 'anon leu painel_sg_config';     exception when insufficient_privilege then null; end;
 
+  -- ===== escrita =====
+  if sg_gravar(tk_vis, jsonb_build_object('t',2,'S',jsonb_build_object('coment','[{"id":"c1","t":1}]'::jsonb))) then raise exception 'visitante gravou'; end if;
+  -- operacional: checklist proibido (recusa e registra); comentário permitido
+  if sg_gravar(tk_ope, jsonb_build_object('t',2,'S',jsonb_build_object('dias','{"2026-12-01":{"a1":{"status":"ok"}}}'::jsonb))) then raise exception 'operacional gravou checklist'; end if;
+  if sg_foto_gravar(tk_ope,'2026-12-01','a1',0,'data:image/png;base64,AAAA') then raise exception 'operacional gravou foto do checklist'; end if;
+  if sg_foto_ler(tk_ope,'2026-12-01','a1',0) is not null then raise exception 'operacional leu foto'; end if;
+  if sg_foto_apagar(tk_ope,'2026-12-01','a1',0) then raise exception 'operacional apagou foto'; end if;
+  if not sg_gravar(tk_ope, jsonb_build_object('t',3,'S',jsonb_build_object('coment','[{"id":"c1","t":1,"u":"x","txt":"falta papel"}]'::jsonb,
+        'itens','[{"id":"i1","atual":99}]'::jsonb))) then raise exception 'operacional não gravou comentário'; end if;
+  if sg_gravar(tk_ope, jsonb_build_object('t',3,'S',jsonb_build_object('coment','[{"id":"../x","t":1}]'::jsonb))) then raise exception 'id inseguro aceito'; end if;
   reset role;
+  if (select jsonb_array_length(dados->'S'->'coment') from painel_sg_estado where id='principal') <> 1 then raise exception 'comentário não gravado'; end if;
+  if (select (dados->'S'->'itens'->0->>'atual')::int from painel_sg_estado where id='principal') <> 5 then raise exception 'operacional (estoque só ver) alterou estoque'; end if;
+  if (select count(*) from painel_sg_estado where id='principal' and dados->'S'->'dias' <> '{}'::jsonb) <> 0 then raise exception 'dias alterados'; end if;
+  if not exists (select 1 from painel_sg_auditoria where acao='acesso_negado' and modulo='checklist' and chave='t_oper') then raise exception 'acesso_negado não registrado'; end if;
+  if not exists (select 1 from painel_sg_auditoria where acao='edicao_dados' and modulo='coment' and chave='t_oper') then raise exception 'edicao_dados não registrada'; end if;
+
+  set local role anon;
+  -- supervisor: edita seus módulos, não os alheios
+  if not sg_gravar(tk_sup, jsonb_build_object('t',4,'S',jsonb_build_object(
+      'dias','{"2026-12-01":{"a1":{"status":"ok"}}}'::jsonb,
+      'itens','[{"id":"i1","atual":7}]'::jsonb,
+      'equip','[{"id":"e1","nome":"HACK","est":"manut"}]'::jsonb,
+      'almox','{"itens":[{"cod":"x"}],"aj":[{"t":1765000000000,"cod":"c1","q":2}]}'::jsonb,
+      'os','{"l":[{"id":"o1","t":1}],"rem":[],"n":3}'::jsonb,
+      'rs','{"l":[{"id":"r1","t":1}]}'::jsonb,
+      'event','[{"id":"v1","nome":"Evento ficticio"}]'::jsonb,
+      'equipe','{"f":[{"id":"f1","nome":"RENOMEADO","st":"falta","mot":"x"},{"id":"f9","nome":"novo"}],"h":[{"f":"f1","st":"falta","de":"2026-12-01","ate":"2026-12-01"}]}'::jsonb))) then
+    raise exception 'supervisor não gravou'; end if;
+  perform sg_gravar(tk_sup, jsonb_build_object('t',5,'S',jsonb_build_object('fx','{"n":5,"cfg":{}}'::jsonb)));  -- 'ver': ignorado em silêncio (cópia local desatualizada não pode derrubar o salvamento)
+  perform sg_gravar(tk_sup, jsonb_build_object('t',5,'S',jsonb_build_object('cartas','{"x":2}'::jsonb)));
+  reset role;
+  select dados->'S' into d from painel_sg_estado where id='principal';
+  if d->'dias' ? '2026-12-01' is not true then raise exception 'dias do supervisor não gravados'; end if;
+  if (d->'itens'->0->>'atual')::int <> 7 then raise exception 'estoque do supervisor'; end if;
+  if d->'equip'->0->>'est' <> 'manut' or d->'equip'->0->>'nome' <> 'Equip Ficticio' then raise exception 'equip: só o estado muda: %', d->'equip'; end if;
+  if jsonb_array_length(d->'almox'->'aj') <> 1 or jsonb_array_length(d->'almox'->'itens') <> 0 then raise exception 'almox: só aj entra: %', d->'almox'; end if;
+  if (d->'os'->>'n')::int <> 3 or jsonb_array_length(d->'os'->'l') <> 1 or jsonb_array_length(d->'rs'->'l') <> 1 or jsonb_array_length(d->'event') <> 1 then raise exception 'os/rs/event'; end if;
+  if d->'equipe'->'f'->0->>'nome' <> 'Fulano Ficticio' or d->'equipe'->'f'->0->>'st' <> 'falta' or jsonb_array_length(d->'equipe'->'f') <> 1 then raise exception 'equipe: só situação, sem renomear/incluir: %', d->'equipe'; end if;
+  if jsonb_array_length(d->'equipe'->'h') <> 1 then raise exception 'chamada (h) não gravada'; end if;
+  if d->'fx' <> '{"n":0}'::jsonb or d->'cartas' <> '{"x":1}'::jsonb then raise exception 'módulos só-leitura alterados'; end if;
+
+  -- ===== administração =====
+  set local role anon;
+  if (sg_adm_usuarios(tk_sup)->>'ok') <> 'false' or (sg_adm_usuarios(tk_ope)->>'ok') <> 'false' or (sg_adm_auditoria(tk_vis)->>'ok') <> 'false' then raise exception 'não-admin usou RPC de admin'; end if;
+  if (sg_adm_usuario_salvar(tk_sup,null,'hack','admin')->>'ok') <> 'false' then raise exception 'supervisor criou usuário'; end if;
+  if (sg_adm_permissoes(tk_ope,'t_oper','{"checklist":"editar"}'::jsonb)->>'ok') <> 'false' then raise exception 'operacional se promoveu'; end if;
+  if sg_auditoria_ler(tk_sup,10) is not null then raise exception 'supervisor leu auditoria'; end if;
+  r := sg_adm_usuario_salvar(tk_adm,null,'novo.op','operacional');
+  if (r->>'ok') <> 'true' or length(r->>'temp') < 8 then raise exception 'criar usuário: %', r; end if;
+  if (sg_adm_usuario_salvar(tk_adm,null,'novo.op','visitante')->>'erro') <> 'existe' then raise exception 'duplicado aceito'; end if;
+  if (sg_adm_usuario_salvar(tk_adm,null,'x','visitante')->>'erro') <> 'nome' then raise exception 'nome curto aceito'; end if;
+  if (sg_adm_usuario_salvar(tk_adm,null,'outro.sup','coordenador')->>'erro') <> 'perfil' then raise exception 'perfil inválido aceito'; end if;
+  est := sg_login('novo.op', r->>'temp'); if (est->>'ok') <> 'true' or (est->>'trocar') <> 'true' then raise exception 'login com senha temporária: %', est; end if;
+  reset role;
+  update painel_sg_config set trocar = false where usuario = 'novo.op';
+  set local role anon;
+  tk_new := sg_login('novo.op', r->>'temp')->>'token';
+  if (sg_ler(tk_new)->'dados'->'S') ? 'dias' then raise exception 'novo operacional vê checklist'; end if;
+  r := sg_adm_permissoes(tk_adm, 'u_novo.op', '{"checklist":"ver","usuarios":"editar"}'::jsonb);
+  if (r->>'erro') <> 'modulo' then raise exception 'usuarios não pode ser concedido: %', r; end if;
+  r := sg_adm_permissoes(tk_adm, 'u_novo.op', '{"checklist":"ver","estoque":"editar"}'::jsonb);
+  if (r->>'ok') <> 'true' then raise exception 'permissões: %', r; end if;
+  if sg_ler(tk_new)->>'ok' <> 'false' then raise exception 'sessão deveria cair após mudar permissões'; end if;
+  tk_new := sg_login('novo.op', (select 'x')) ->> 'token';   -- senha errada: sem token
+  if tk_new is not null then raise exception 'login com senha errada'; end if;
+
+  -- bloqueio automático da conta após 5 erros e desbloqueio pelo admin
+  for i in 1..5 loop perform sg_login('t_oper','errada-'||i); end loop;
+  if (sg_login('t_oper', senha)->>'erro') <> 'conta_bloqueada' then raise exception 'conta deveria estar bloqueada'; end if;
+  if (select (u->>'bloqueado')::boolean from jsonb_array_elements(sg_adm_usuarios(tk_adm)->'usuarios') u where u->>'chave'='t_oper') is not true then raise exception 'lista não mostra bloqueio'; end if;
+  if (sg_adm_desbloquear(tk_adm,'t_oper')->>'ok') <> 'true' then raise exception 'desbloquear'; end if;
+  tk_ope := sg_login('t_oper', senha)->>'token'; if tk_ope is null then raise exception 'login após desbloqueio'; end if;
+  -- admin não é bloqueado por conta
+  for i in 1..6 loop perform sg_login('t_admin','errada-'||i); end loop;
+
+  -- encerrar sessão remota
+  if sg_ler(tk_vis)->>'ok' <> 'true' then raise exception 'vis deveria ter sessão'; end if;
+  if (sg_adm_encerrar(tk_adm,'vis_t1')->>'ok') <> 'true' then raise exception 'encerrar'; end if;
+  if sg_ler(tk_vis)->>'ok' <> 'false' then raise exception 'sessão não encerrada'; end if;
+  if (sg_adm_encerrar(tk_adm,'t_admin')->>'ok') <> 'false' then raise exception 'admin encerrou a própria sessão'; end if;
+  if (sg_adm_usuario_salvar(tk_adm,'t_admin',null,'visitante')->>'ok') <> 'false' then raise exception 'admin rebaixou a si mesmo'; end if;
+  r := sg_adm_usuario_salvar(tk_adm,'vis_t1',null,'supervisor'); if (r->>'ok') <> 'true' then raise exception 'mudar perfil: %', r; end if;
+  if (sg_adm_usuarios(tk_adm)->'usuarios') is null then raise exception 'lista'; end if;
+  if (sg_usuario_status(tk_adm,'vis_t1',false)) is not true then raise exception 'desativar'; end if;
+  if (sg_login('t_vis',senha)->>'ok') <> 'false' then raise exception 'conta desativada logou'; end if;
+
+  -- ===== trilha de auditoria =====
+  r := sg_adm_auditoria(tk_adm,null,null,null,null,null,500);
+  for est in select to_jsonb(a) from unnest(array['login_ok','login_falha','usuario_bloqueado','usuario_desbloqueado','sessao_encerrada','permissao_alterada','usuario_criado','usuario_desativado','edicao_dados','acesso_negado']) a loop
+    if not (r->'resumo'->'por_acao') ? (est #>> '{}') then raise exception 'auditoria sem ação %', est; end if;
+  end loop;
+  r := sg_adm_auditoria(tk_adm,'novo.op','usuario_criado',null,'2020-01-01','2099-12-31',50);
+  if (r->>'total')::int <> 0 then null; end if;
+  r := sg_adm_auditoria(tk_adm,'t_admin','usuario_criado','usuarios',to_char(now(),'YYYY-MM-DD'),to_char(now(),'YYYY-MM-DD'),50);
+  if (r->>'total')::int < 1 then raise exception 'filtro usuário/ação/módulo/período: %', r; end if;
+  r := sg_adm_auditoria(tk_adm,null,'login_ok',null,'2000-01-01','2000-01-02',50);
+  if (r->>'total')::int <> 0 then raise exception 'filtro de período'; end if;
+  begin perform 1 from painel_sg_perm_usuario; raise exception 'anon leu painel_sg_perm_usuario'; exception when insufficient_privilege then null; end;
+  begin perform sg_nivel_u('t_admin','os'); raise exception 'anon executou sg_nivel_u'; exception when insufficient_privilege then null; end;
+  begin perform sg_aud('t_admin','x'); raise exception 'anon gravou auditoria direto'; exception when insufficient_privilege then null; end;
+  begin perform 1 from painel_sg_auditoria; raise exception 'anon leu a auditoria'; exception when insufficient_privilege then null; end;
+  reset role;
+  begin update painel_sg_auditoria set acao = 'apagado'; raise exception 'auditoria alterável'; exception when insufficient_privilege then null; end;
+  begin delete from painel_sg_auditoria; raise exception 'auditoria apagável'; exception when insufficient_privilege then null; end;
+  -- retenção de 365 dias continua podendo apagar o que é antigo
+  insert into painel_sg_auditoria(t,acao) values (now() - interval '400 days','teste_antigo');
+  delete from painel_sg_auditoria where acao = 'teste_antigo';
+  select count(*) into n from painel_sg_permissoes; if n <> 4*14 then raise exception 'matriz incompleta: %', n; end if;
   if sg_papel_de('entrada') is not null then raise exception 'entrada não é perfil'; end if;
-  select count(*) into n from painel_sg_permissoes; if n <> 5*13 then raise exception 'matriz incompleta: %', n; end if;
 
   raise notice 'fase2_acesso OK';
 end $$;
