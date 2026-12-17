@@ -1260,7 +1260,7 @@ function logEv(tipo,texto){S.log.unshift({t:Date.now(),tipo:tipo,texto:texto});S
 const uniNome=id=>(UNIDADES.find(e=>e.id===id)||{nome:'?'}).nome;
 const inF=a=>UI.filtro==='todas'||(UI.filtro==='sem'?!a.enc.length:a.enc.indexOf(UI.filtro)>=0);
 const filtroNome=()=>UI.filtro==='todas'?(UI.unid&&UI.unid!=='todas'?'Todos os encarregados · '+uniNome(UI.unid):'Todos os encarregados'):(UI.filtro==='sem'?'Sem encarregado':encNome(UI.filtro));
-const ambs=()=>S.ambientes.filter(a=>inF(a)&&(UI.filtro!=='todas'||!UI.unid||UI.unid==='todas'||a.unidadeId===UI.unid));
+const ambs=()=>S.ambientes.filter(a=>inF(a)&&qrUnitOk(a.unidadeId)&&((UI.filtro!=='todas'&&!qrExige())||!UI.unid||UI.unid==='todas'||a.unidadeId===UI.unid));
 function encStatus(id){const l=S.ambientes.filter(a=>id==='todas'?true:(id==='sem'?!a.enc.length:a.enc.indexOf(id)>=0));return l.some(a=>a.status==='nao')?'bad':(l.some(a=>a.status==='pendente')?'warn':'ok');}
 const itens=()=>S.itens;
 const dmlNome=id=>(S.dmls.find(d=>d.id===id)||{nome:'DML'}).nome;
@@ -1418,14 +1418,21 @@ function setFiltro(id){UI.filtro=id;UI.unid=null;UI.sel=null;UI.draft=null;UI.di
 /* ===== QR do checklist: encarregado/operacional só inicia o checklist do dia depois de ler o QR fixo ===== */
 try{const qp=new URLSearchParams(location.search).get('qr');if(qp){sessionStorage.setItem('pgsg_qr_pend',qp.slice(0,40));history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
 const qrExige=()=>SB_PAPEL==='supervisor'||SB_PAPEL==='operacional';
-const qrOk=()=>{if(!qrExige())return true;try{return localStorage.getItem('pgsg_qr')===SB_CH+'|'+hojeStr();}catch(e){return false;}};
+const qrLib=()=>{try{const o=JSON.parse(localStorage.getItem('pgsg_qr')||'null');return o&&o.k===SB_CH&&o.d===hojeStr()&&Array.isArray(o.u)?o.u:[];}catch(e){return[];}};
+const qrOk=()=>!qrExige()||qrLib().length>0;
+const qrUnitOk=u=>!qrExige()||qrLib().includes(u);
 async function qrProcessa(){let c=null;try{c=sessionStorage.getItem('pgsg_qr_pend');}catch(e){}if(!c)return;try{sessionStorage.removeItem('pgsg_qr_pend');}catch(e){}
-  let ok=false;try{ok=await sbCall('sg_qr_validar',{p_tk:SB_PW,p_codigo:c})===true;}catch(e){}
-  if(ok){try{localStorage.setItem('pgsg_qr',SB_CH+'|'+hojeStr());}catch(e){}toast('QR lido. Checklist liberado para hoje.');setView('limpeza');}
+  let un=null;try{un=await sbCall('sg_qr_validar',{p_tk:SB_PW,p_codigo:c});}catch(e){}
+  if(typeof un==='string'&&UNIDADES.some(x=>x.id===un)){
+    const l=qrLib();if(!l.includes(un))l.push(un);try{localStorage.setItem('pgsg_qr',JSON.stringify({k:SB_CH,d:hojeStr(),u:l}));}catch(e){}
+    toast('QR lido: '+uniNome(un)+'. Checklist liberado.');
+    if(UI.view==='limpeza'&&!await leaveOk())return;
+    if(!await pedirAcesso(null))return;
+    const u=UI.user;resetLimpeza();UI.user=u;UI.filtro=u==='admin'?'todas':u;UI.etapa=2;UI.unid=un;$('#gFilter').value=UI.filtro;setView('limpeza');}
   else toast('QR inválido. Peça um QR atualizado ao responsável.','bad');}
 function renderLimpezaQr(){const v=$('#v-limpeza');let t=$('#qrLock');
   if(qrOk()){v.classList.remove('qr-trava');if(t)t.remove();renderLimpeza();return;}
-  v.classList.add('qr-trava');if(!t){t=document.createElement('div');t.id='qrLock';t.className='card';t.innerHTML='<div style="text-align:center;padding:18px 8px"><div style="font-size:38px">'+ic('lock')+'</div><h3 style="margin:10px 0 6px">Leia o QR code para começar o checklist</h3><p style="color:var(--muted);font-size:14px;margin:0">Aponte a câmera do celular para o QR code fixado no seu setor. O checklist de hoje abre assim que o QR for lido.</p><p style="color:var(--muted);font-size:14px;margin:14px 0 0">Não conseguiu ler? Digite o código impresso abaixo do QR:</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px"><input class="inp" id="qrCod" style="max-width:220px;text-transform:uppercase;text-align:center;letter-spacing:2px" maxlength="20" autocomplete="off" placeholder="XXXX-XXXX-XXXX" aria-label="Código do QR"><button class="btn btn-p" id="qrOkBtn" type="button">Liberar</button></div></div>';v.prepend(t);
+  v.classList.add('qr-trava');if(!t){t=document.createElement('div');t.id='qrLock';t.className='card';t.innerHTML='<div style="text-align:center;padding:18px 8px"><div style="font-size:38px">'+ic('lock')+'</div><h3 style="margin:10px 0 6px">Leia o QR code para começar o checklist</h3><p style="color:var(--muted);font-size:14px;margin:0">Aponte a câmera do celular para o QR code da unidade onde você vai trabalhar. O checklist dessa unidade abre assim que o QR for lido.</p><p style="color:var(--muted);font-size:14px;margin:14px 0 0">Não conseguiu ler? Digite o código impresso abaixo do QR:</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px"><input class="inp" id="qrCod" style="max-width:220px;text-transform:uppercase;text-align:center;letter-spacing:2px" maxlength="20" autocomplete="off" placeholder="XXXX-XXXX-XXXX" aria-label="Código do QR"><button class="btn btn-p" id="qrOkBtn" type="button">Liberar</button></div></div>';v.prepend(t);
     const go=()=>{const c=$('#qrCod').value.trim();if(c.length<6){toast('Digite o código do QR.','bad');return;}try{sessionStorage.setItem('pgsg_qr_pend',c);}catch(e){}qrProcessa();};
     $('#qrOkBtn').onclick=go;$('#qrCod').addEventListener('keydown',e=>{if(e.key==='Enter')go();});}}
 function render(){

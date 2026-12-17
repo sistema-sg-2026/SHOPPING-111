@@ -54,13 +54,13 @@ begin
   if not (d ? 'dias' and d ? 'equipe' and d ? 'almox' and d ? 'fx' and d ? 'os') or d->'equipe'->'f'->0->>'nome' <> 'Fulano Ficticio' then raise exception 'auditor deve ver todos os módulos'; end if;
   if r->'niveis'->>'checklist' <> 'editar' or r->'niveis'->>'usuarios' <> 'editar' then raise exception 'niveis do auditor: %', r->'niveis'; end if;
   if not sg_gravar(tk_aud, jsonb_build_object('t',2,'S',jsonb_build_object('rs','{"l":[]}'::jsonb))) then raise exception 'auditor nao importou'; end if;
-  -- QR do checklist: código certo libera, errado não; só o hash fica no banco
+  -- QR por unidade: código certo devolve a unidade, errado/sem sessão devolve null; só o hash fica no banco
   reset role;
-  insert into painel_sg_qr(id,codigo_hash) values (1, encode(extensions.digest('ABC123DEF456','sha256'),'hex')) on conflict (id) do update set codigo_hash=excluded.codigo_hash;
+  insert into painel_sg_qr_unidade(unidade,codigo_hash) values ('u2', encode(extensions.digest('ABC123DEF456','sha256'),'hex'));
   set local role anon;
-  if not sg_qr_validar(tk_aud,'abc-123-def-456') then raise exception 'qr valido recusado'; end if;
-  if sg_qr_validar(tk_aud,'ZZZZ') then raise exception 'qr invalido aceito'; end if;
-  if sg_qr_validar('token-falso','ABC123DEF456') then raise exception 'qr sem sessao aceito'; end if;
+  if sg_qr_validar(tk_aud,'abc-123-def-456') is distinct from 'u2' then raise exception 'qr valido recusado'; end if;
+  if sg_qr_validar(tk_aud,'ZZZZ') is not null then raise exception 'qr invalido aceito'; end if;
+  if sg_qr_validar('token-falso','ABC123DEF456') is not null then raise exception 'qr sem sessao aceito'; end if;
   -- administrador: tudo, menos usuários/acessos/senhas
   if (sg_ler(tk_adm)->'niveis'->>'usuarios') <> 'nenhum' then raise exception 'admin não deve ter o módulo usuarios'; end if;
   if (sg_adm_usuarios(tk_adm)->>'ok') <> 'false' or (sg_adm_permissoes(tk_adm,'t_oper','{"coment":"nenhum"}'::jsonb)->>'ok') <> 'false' or (sg_adm_desbloquear(tk_adm,'t_oper')->>'ok') <> 'false'
