@@ -136,6 +136,20 @@ begin
   if (sg_cadastrar('t_entrada',senha,'cancelado.x','Minha-Senha-456',r->>'codigo')->>'erro') <> 'codigo' then raise exception 'convite cancelado aceito'; end if;
   if (select count(*) from jsonb_array_elements(sg_aud_convites(tk_aud)->'convites')) < 2 or (sg_aud_convites(tk_adm)->>'ok') <> 'false' then raise exception 'lista de convites'; end if;
   if sg_aud_convites(tk_aud)::text like '%' || (est #>> '{}') || '%' then raise exception 'código visível na lista'; end if;
+  -- porta do convite: usuário = identificação, senha = código (sem a conta de entrada)
+  r := sg_aud_convite_criar(tk_aud,'supervisor','e9','{}'::jsonb,'Edg Porta');
+  if (r->>'ok') <> 'true' then raise exception 'convite porta: %', r; end if;
+  est := to_jsonb(r->>'codigo');
+  if (sg_login('edg porta','000000000000')->>'ok') <> 'false' then raise exception 'código errado abriu a porta'; end if;
+  if (sg_login('outra.pessoa', est #>> '{}')->>'ok') <> 'false' then raise exception 'identificação errada abriu a porta'; end if;
+  r := sg_login('Edg Porta', substr(est #>> '{}',1,4)||'-'||substr(est #>> '{}',5,4)||' '||substr(est #>> '{}',9));
+  if (r->>'ok') <> 'true' or (r->>'cadastro') <> 'true' or (r->>'convite') <> 'true' or r ? 'token' then raise exception 'porta do convite: %', r; end if;
+  if (sg_cadastrar('edg porta','000000000000','edg.sup','Minha-Senha-456')->>'erro') <> 'entrada' then raise exception 'cadastro sem código válido'; end if;
+  r := sg_cadastrar('edg porta', est #>> '{}', 'edg.sup', 'Minha-Senha-456');
+  if (r->>'ok') <> 'true' or r->>'papel' <> 'supervisor' then raise exception 'cadastro pela porta do convite: %', r; end if;
+  if (sg_login('edg porta', est #>> '{}')->>'ok') <> 'false' then raise exception 'convite usado ainda abre a porta'; end if;
+  if (sg_login('edg.sup','Minha-Senha-456')->>'ok') <> 'true' then raise exception 'login com a senha escolhida (porta)'; end if;
+
   r := sg_adm_permissoes(tk_aud, 'u_novo.op', '{"checklist":"ver","usuarios":"editar"}'::jsonb);
   if (r->>'erro') <> 'modulo' then raise exception 'usuarios não pode ser concedido: %', r; end if;
   r := sg_adm_permissoes(tk_aud, 'u_novo.op', '{"checklist":"nenhum"}'::jsonb);
