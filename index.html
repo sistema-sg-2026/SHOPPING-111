@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src https://tliremjcjpxifhtpzkxm.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src blob:; connect-src https://tliremjcjpxifhtpzkxm.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location;}catch(e){}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,7 +35,6 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
 /* Papéis: só o administrador gerencia tudo; supervisor faz checklist e estoque dos DMLs; visitante só vê */
 #nav [hidden]{display:none!important}
-#v-limpeza.qr-trava>*:not(#qrLock){display:none!important}
 body:not(.r-admin) #btnReset,body:not(.r-admin) #btnImp,body:not(.r-admin) #btnCfgDml,body:not(.r-admin) .so-adm,body:not(.r-admin) [data-edit],body:not(.r-admin) [data-del],body:not(.r-admin) [data-alxent],body:not(.r-admin) [data-alxreq],body:not(.r-imp) [data-alximp],body:not(.r-imp) .so-imp,body:not(.r-admin) [data-alxund],body:not(.r-admin) #pltAdd{display:none!important}
 body.r-visitante .qty,body.r-visitante #btnReq,body.r-visitante .q1,body.r-visitante .q2,body.r-visitante .q3,body.r-visitante #btnRodada{display:none!important}
 body.r-admin [data-logout],body.r-supervisor [data-logout]{display:none!important}
@@ -1260,7 +1259,7 @@ function logEv(tipo,texto){S.log.unshift({t:Date.now(),tipo:tipo,texto:texto});S
 const uniNome=id=>(UNIDADES.find(e=>e.id===id)||{nome:'?'}).nome;
 const inF=a=>UI.filtro==='todas'||(UI.filtro==='sem'?!a.enc.length:a.enc.indexOf(UI.filtro)>=0);
 const filtroNome=()=>UI.filtro==='todas'?(UI.unid&&UI.unid!=='todas'?'Todos os encarregados · '+uniNome(UI.unid):'Todos os encarregados'):(UI.filtro==='sem'?'Sem encarregado':encNome(UI.filtro));
-const ambs=()=>S.ambientes.filter(a=>inF(a)&&qrUnitOk(a.unidadeId)&&((UI.filtro!=='todas'&&!qrExige())||!UI.unid||UI.unid==='todas'||a.unidadeId===UI.unid));
+const ambs=()=>S.ambientes.filter(a=>inF(a)&&(UI.filtro!=='todas'||!UI.unid||UI.unid==='todas'||a.unidadeId===UI.unid));
 function encStatus(id){const l=S.ambientes.filter(a=>id==='todas'?true:(id==='sem'?!a.enc.length:a.enc.indexOf(id)>=0));return l.some(a=>a.status==='nao')?'bad':(l.some(a=>a.status==='pendente')?'warn':'ok');}
 const itens=()=>S.itens;
 const dmlNome=id=>(S.dmls.find(d=>d.id===id)||{nome:'DML'}).nome;
@@ -1417,29 +1416,55 @@ function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').class
 function setFiltro(id){UI.filtro=id;UI.unid=null;UI.sel=null;UI.draft=null;UI.dirty=false;if(id!=='todas')UI.etapa=2;$('#gFilter').value=id;save();render();}
 /* ===== QR do checklist: encarregado/operacional só inicia o checklist do dia depois de ler o QR fixo ===== */
 try{const qp=new URLSearchParams(location.search).get('qr');if(qp){sessionStorage.setItem('pgsg_qr_pend',qp.slice(0,40));history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
-const qrExige=()=>SB_PAPEL==='supervisor'||SB_PAPEL==='operacional';
 const qrLib=()=>{try{const o=JSON.parse(localStorage.getItem('pgsg_qr')||'null');return o&&o.k===SB_CH&&o.d===hojeStr()&&Array.isArray(o.u)?o.u:[];}catch(e){return[];}};
-const qrOk=()=>!qrExige()||qrLib().length>0;
-const qrUnitOk=u=>!qrExige()||qrLib().includes(u);
+/* confere o código no servidor; devolve a unidade (e a libera hoje) ou null */
+async function qrChecar(c){let un=null;try{un=await sbCall('sg_qr_validar',{p_tk:SB_PW,p_codigo:c});}catch(e){}
+  if(typeof un==='string'&&UNIDADES.some(x=>x.id===un)){const l=qrLib();if(!l.includes(un))l.push(un);try{localStorage.setItem('pgsg_qr',JSON.stringify({k:SB_CH,d:hojeStr(),u:l}));}catch(e){}return un;}
+  return null;}
+const qrCodigoDe=t=>{t=String(t||'').trim();try{const q=new URL(t).searchParams.get('qr');if(q)return q;}catch(e){}return t;};
+/* Quem registra o checklist de HOJE precisa ler o QR (ou digitar a tag) da unidade antes de começar as anotações */
+const qrPrecisa=un=>!!un&&podeEd('checklist')&&UI.dia===hojeStr()&&!qrLib().includes(un);
+function qrGarante(un){
+  if(!qrPrecisa(un))return Promise.resolve(true);
+  return new Promise(res=>{
+    let ok=false,stream=null,tmr=null,busy=false;
+    const parar=()=>{clearInterval(tmr);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}};
+    const m=openModal({title:'Leia o QR da unidade',body:'<p style="color:var(--muted);font-size:14px;margin:0 0 10px">Aponte a câmera para o QR code de <b>'+esc(uniNome(un))+'</b> para começar o checklist.</p><div id="qrCam" style="background:#0b1220;border-radius:14px;overflow:hidden;aspect-ratio:1/1;max-height:46vh;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:14px;text-align:center;padding:10px"><video id="qrVid" playsinline muted style="width:100%;height:100%;object-fit:cover;display:none"></video><span id="qrMsg">Abrindo a câmera…</span></div><p style="color:var(--muted);font-size:14px;margin:14px 0 6px">Sem câmera ou não consegue ler? Digite o código impresso abaixo do QR:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="qrCod" style="flex:1;min-width:150px;text-transform:uppercase;text-align:center;letter-spacing:2px" maxlength="20" autocomplete="off" placeholder="XXXX-XXXX-XXXX" aria-label="Código do QR"><button class="btn btn-p" id="qrOkBtn" type="button">Liberar</button></div><p class="err" id="qrErr" style="min-height:18px;margin:8px 0 0"></p>',foot:'<button class="btn" data-close>Cancelar</button>',onClose:()=>{parar();res(ok);}});
+    const er=$('#qrErr',m);
+    const tenta=async c=>{if(busy)return;c=qrCodigoDe(c);if(String(c).replace(/[^A-Za-z0-9]/g,'').length<6){er.textContent='Digite o código completo.';return;}
+      busy=true;const r=await qrChecar(c);busy=false;
+      if(!r){er.textContent='Código inválido. Confira o QR ou a tag da unidade.';return;}
+      if(r!==un){er.textContent='Este QR é de '+uniNome(r)+'. Leia o QR de '+uniNome(un)+'.';return;}
+      ok=true;parar();closeModal();toast('QR lido. Checklist de '+uniNome(un)+' liberado.');};
+    $('#qrOkBtn',m).onclick=()=>tenta($('#qrCod',m).value);$('#qrCod',m).addEventListener('keydown',e=>{if(e.key==='Enter')tenta(e.target.value);});
+    const msg=t=>{const x=$('#qrMsg',m);if(x){x.style.display='';x.textContent=t;const v=$('#qrVid',m);if(v)v.style.display='none';}};
+    (async()=>{
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Este navegador não abre a câmera aqui. Use a câmera do celular ou digite o código.');return;}
+      if(!('BarcodeDetector' in window)){msg('Este navegador não lê QR dentro do painel. Aponte a câmera do celular para o QR (ele abre o link) ou digite o código.');return;}
+      try{
+        const det=new BarcodeDetector({formats:['qr_code']});
+        stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+        if(!$('#qrVid',m)){parar();return;}
+        const v=$('#qrVid',m);v.srcObject=stream;v.style.display='block';$('#qrMsg',m).style.display='none';await v.play();
+        tmr=setInterval(async()=>{if(busy||v.readyState<2)return;try{const r=await det.detect(v);if(r&&r.length)tenta(r[0].rawValue);}catch(e){}},300);
+      }catch(e){msg('Não consegui abrir a câmera (permissão negada?). Digite o código impresso.');}
+    })();
+  });
+}
+/* Link do QR aberto pela câmera do celular: libera a unidade e abre o checklist dela */
+try{const qp=new URLSearchParams(location.search).get('qr');if(qp){sessionStorage.setItem('pgsg_qr_pend',qp.slice(0,40));history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
 async function qrProcessa(){let c=null;try{c=sessionStorage.getItem('pgsg_qr_pend');}catch(e){}if(!c)return;try{sessionStorage.removeItem('pgsg_qr_pend');}catch(e){}
-  let un=null;try{un=await sbCall('sg_qr_validar',{p_tk:SB_PW,p_codigo:c});}catch(e){}
-  if(typeof un==='string'&&UNIDADES.some(x=>x.id===un)){
-    const l=qrLib();if(!l.includes(un))l.push(un);try{localStorage.setItem('pgsg_qr',JSON.stringify({k:SB_CH,d:hojeStr(),u:l}));}catch(e){}
-    toast('QR lido: '+uniNome(un)+'. Checklist liberado.');
+  const un=await qrChecar(c);
+  if(un){toast('QR lido: '+uniNome(un)+'. Checklist liberado.');
     if(UI.view==='limpeza'&&!await leaveOk())return;
     if(!await pedirAcesso(null))return;
     const u=UI.user;resetLimpeza();UI.user=u;UI.filtro=u==='admin'?'todas':u;UI.etapa=2;UI.unid=un;$('#gFilter').value=UI.filtro;setView('limpeza');}
   else toast('QR inválido. Peça um QR atualizado ao responsável.','bad');}
-function renderLimpezaQr(){const v=$('#v-limpeza');let t=$('#qrLock');
-  if(qrOk()){v.classList.remove('qr-trava');if(t)t.remove();renderLimpeza();return;}
-  v.classList.add('qr-trava');if(!t){t=document.createElement('div');t.id='qrLock';t.className='card';t.innerHTML='<div style="text-align:center;padding:18px 8px"><div style="font-size:38px">'+ic('lock')+'</div><h3 style="margin:10px 0 6px">Leia o QR code para começar o checklist</h3><p style="color:var(--muted);font-size:14px;margin:0">Aponte a câmera do celular para o QR code da unidade onde você vai trabalhar. O checklist dessa unidade abre assim que o QR for lido.</p><p style="color:var(--muted);font-size:14px;margin:14px 0 0">Não conseguiu ler? Digite o código impresso abaixo do QR:</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px"><input class="inp" id="qrCod" style="max-width:220px;text-transform:uppercase;text-align:center;letter-spacing:2px" maxlength="20" autocomplete="off" placeholder="XXXX-XXXX-XXXX" aria-label="Código do QR"><button class="btn btn-p" id="qrOkBtn" type="button">Liberar</button></div></div>';v.prepend(t);
-    const go=()=>{const c=$('#qrCod').value.trim();if(c.length<6){toast('Digite o código do QR.','bad');return;}try{sessionStorage.setItem('pgsg_qr_pend',c);}catch(e){}qrProcessa();};
-    $('#qrOkBtn').onclick=go;$('#qrCod').addEventListener('keydown',e=>{if(e.key==='Enter')go();});}}
 function render(){
   /* aba Processos e Planta: só fluxo + mapa, sem o banner de indicadores */
   $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='cartas'||UI.view==='bi'||UI.view==='equipe'||UI.view==='os'||UI.view==='resid'||UI.view==='event'||UI.view==='audit'||UI.view==='adm'||UI.view==='estoque')?'none':'';
   renderKpis();
-  ({geral:renderGeral,limpeza:renderLimpezaQr,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,cartas:renderCartas,bi:renderBI,equipe:renderEquipe,os:renderOS,resid:renderResid,event:renderEvent,audit:renderAudit,adm:renderAdm})[UI.view]();
+  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,cartas:renderCartas,bi:renderBI,equipe:renderEquipe,os:renderOS,resid:renderResid,event:renderEvent,audit:renderAudit,adm:renderAdm})[UI.view]();
 }
 
 /* ===== Administração: Auditoria & Controle de Usuários (só admin; tudo passa pelas RPCs sg_adm_*) ===== */
@@ -1671,7 +1696,8 @@ async function entrarPessoa(id){
   UI.etapa=2;setFiltro(id);return true;
 }
 function resetLimpeza(){UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.draft=null;UI.dirty=false;UI.editPlano=false;UI.filtro='todas';$('#gFilter').value='todas';}
-function abrirAmb(id){UI.sel=id;UI.draft=null;UI.dirty=false;UI.editPlano=false;renderLimpeza();window.scrollTo(0,0);}
+function abrirAmb(id){const a=S.ambientes.find(x=>x.id===id);qrGarante(a&&a.unidadeId).then(ok=>{if(ok)abrirAmb0(id);});}
+function abrirAmb0(id){UI.sel=id;UI.draft=null;UI.dirty=false;UI.editPlano=false;renderLimpeza();window.scrollTo(0,0);}
 $('#stepDetail').addEventListener('click',async e=>{
   const a=selAmb();if(!a)return;const d=UI.draft,ro=UI.dia!==UI.hoje;
   if(e.target.closest('[data-back]')){if(!await leaveOk())return;UI.sel=null;UI.draft=null;UI.dirty=false;UI.editPlano=false;renderLimpeza();return;}
@@ -1714,7 +1740,7 @@ $('#stepDetail').addEventListener('change',async e=>{
     if(files.length){UI.dirty=true;renderLimpeza();}
   }
 });
-$('#stepUnits').addEventListener('click',e=>{const u=e.target.closest('[data-unidade]');if(u){UI.unid=u.dataset.unidade;UI.sel=null;renderLimpeza();return;}const b=e.target.closest('[data-pessoa]');if(!b)return;UI.sel=null;entrarPessoa(b.dataset.pessoa);});
+$('#stepUnits').addEventListener('click',async e=>{const u=e.target.closest('[data-unidade]');if(u){const un=u.dataset.unidade;if(!await qrGarante(un))return;UI.unid=un;UI.sel=null;renderLimpeza();return;}const b=e.target.closest('[data-pessoa]');if(!b)return;UI.sel=null;entrarPessoa(b.dataset.pessoa);});
 $('#stepper').addEventListener('click',async e=>{if(e.target.closest('[data-alterar-unid]')){if(!await leaveOk())return;UI.unid=null;UI.sel=null;UI.draft=null;UI.dirty=false;renderLimpeza();return;}if(e.target.closest('[data-alterar]')){if(await entrarLimpeza())render();}});
 $('#segStatus').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.stAmb=b.dataset.v;setSeg('segStatus',UI.stAmb);renderLimpeza();};
 $('#selTipo').onchange=e=>{UI.tipo=e.target.value;renderLimpeza();};
