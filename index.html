@@ -294,6 +294,15 @@ button.ec{cursor:pointer}button.ec:hover{outline:2px solid #1f5fbf}
 .ec-leg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 html[data-tema="dark"] .ec.c-v{color:#c4b5fd}html[data-tema="dark"] .ec.c-l{color:#93c5fd}
 /* FIM MODO SEM SUBTITULOS */
+
+/* Celular: barra de abas com ícones maiores, rótulos inteiros e rolagem lateral sinalizada (17/12/2026) */
+@media(max-width:600px){
+html body #tabbar{left:8px;right:8px;padding:8px 4px;gap:2px;scroll-padding:0 40px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%)}
+html body #tabbar button{flex:0 0 auto;min-width:72px;padding:8px 10px 7px;gap:4px;font-size:11.5px;scroll-snap-align:center}
+html body #tabbar button .ic{width:26px;height:26px;font-size:26px}
+html body #tabbar button .ic svg{width:26px;height:26px}
+html body #tabbar button span{overflow:visible;text-overflow:clip;max-width:none}
+}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -1301,7 +1310,7 @@ function setView(v){
   $$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));
   $$('.view').forEach(s=>s.classList.toggle('active',s.id==='v-'+v));
   $('#pageTitle').textContent=TITLES[v][0];$('#pageSub').textContent=TITLES[v][1];
-  $$('#tabbar button').forEach(t=>t.setAttribute('aria-current',t.dataset.v===v?'page':'false'));const hl=$('#hello');if(hl)hl.hidden=(v!=='geral');
+  $$('#tabbar button').forEach(t=>t.setAttribute('aria-current',t.dataset.v===v?'page':'false'));{const at=$('#tabbar [aria-current=page]');if(at&&at.scrollIntoView)try{at.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(e){}}const hl=$('#hello');if(hl)hl.hidden=(v!=='geral');
   closeSidebar();render();window.scrollTo(0,0);
 }
 function openSidebar(){$('#sidebar').classList.add('open');$('#scrim').classList.add('open');}
