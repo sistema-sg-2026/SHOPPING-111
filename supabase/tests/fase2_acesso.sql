@@ -150,6 +150,21 @@ begin
   if (sg_login('edg porta', est #>> '{}')->>'ok') <> 'false' then raise exception 'convite usado ainda abre a porta'; end if;
   if (sg_login('edg.sup','Minha-Senha-456')->>'ok') <> 'true' then raise exception 'login com a senha escolhida (porta)'; end if;
 
+  -- criação manual pelo auditor: senha temporária, troca obrigatória
+  if (sg_aud_usuario_criar(tk_adm,'man.um','Temp-123','operacional',null,'{}'::jsonb)->>'erro') <> 'permissao' then raise exception 'admin criou usuário'; end if;
+  if (sg_aud_usuario_criar(tk_aud,'man.um','123','operacional',null,'{}'::jsonb)->>'erro') <> 'senha_temp' then raise exception 'senha temporária curta aceita'; end if;
+  r := sg_aud_usuario_criar(tk_aud,'man.um','Temp-123','operacional',null,'{"estoque":"editar"}'::jsonb);
+  if (r->>'ok') <> 'true' or r::text like '%Temp-123%' then raise exception 'criação manual: %', r; end if;
+  r := sg_aud_usuario_criar(tk_aud,'man.dois','Temp-123','auditor',null,'{}'::jsonb);
+  if (r->>'ok') <> 'true' then raise exception 'segundo auditor com a mesma senha temporária: %', r; end if;
+  if (sg_aud_usuario_criar(tk_aud,'man.um','Temp-123','operacional',null,'{}'::jsonb)->>'erro') <> 'existe' then raise exception 'usuário repetido'; end if;
+  r := sg_login('man.um','Temp-123');
+  if (r->>'ok') <> 'true' or (r->>'trocar') <> 'true' then raise exception 'login temporário: %', r; end if;
+  r := sg_trocar_senha(r->>'token','Temp-123','Senha-Final-789','man.um');
+  if (r->>'ok') <> 'true' then raise exception 'troca no primeiro acesso: %', r; end if;
+  if (sg_login('man.um','Temp-123')->>'ok') <> 'false' or (sg_login('man.um','Senha-Final-789')->>'trocar') <> 'false' then raise exception 'senha temporária continua valendo'; end if;
+  if sg_ler(sg_login('man.um','Senha-Final-789')->>'token')->'niveis'->>'estoque' <> 'editar' then raise exception 'módulo da criação manual'; end if;
+
   r := sg_adm_permissoes(tk_aud, 'u_novo.op', '{"checklist":"ver","usuarios":"editar"}'::jsonb);
   if (r->>'erro') <> 'modulo' then raise exception 'usuarios não pode ser concedido: %', r; end if;
   r := sg_adm_permissoes(tk_aud, 'u_novo.op', '{"checklist":"nenhum"}'::jsonb);
