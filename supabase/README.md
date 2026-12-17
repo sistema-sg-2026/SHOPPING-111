@@ -11,6 +11,7 @@ Postgres no Supabase. Tudo que o app precisa está nestes arquivos, para aplicar
 | 5 | `20261215000005_sg_gravar_preserva_fx.sql` | `sg_gravar` também preserva o módulo `fx` |
 | 6 | `20261216000001_sg_perfis_e_permissoes.sql` | Perfil como coluna (admin, supervisor, operacional, visitante), módulos e matriz de permissão (Fase 2, etapa A) |
 | 7 | `20261216000002_sg_rbac_usuarios_auditoria.sql` | RBAC no servidor (leitura/gravação por módulo e por usuário), bloqueio de conta, auditoria imutável e RPCs `sg_adm_*` (Fase 2, etapa B) |
+| 8 | `20261216000003_sg_separacao_auditor_admin.sql` | Auditor gerencia acessos por convite (código de uso único); administrador sem usuários e senhas; seed do primeiro auditor em `supabase/seed/` |
 
 Estes arquivos espelham o banco real em 15/12/2026 (gerados do catálogo do Postgres, somente leitura). Não contêm dados nem segredos.
 
