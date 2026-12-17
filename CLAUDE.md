@@ -101,3 +101,8 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Lista de meses da escala (fqEscMeses): mês atual primeiro, depois os próximos (12) em ordem, e por fim os 6 anteriores; acompanha a data de hoje.
 - Encarregados (ENC_DEF) mantêm os nomes originais (decisão do usuário). Funcionários da aba Equipe: botão 'Trocar todos os nomes por nomes fictícios' (fqFicticio, aba Desligar) troca nome/matrícula, limpa motivos e log; irreversível e sincroniza. Nomes reais NÃO estão no repositório (vêm da planilha importada).
 - Aviso vermelho 'Dados sensíveis' (fqBannerFic) no topo da Equipe para o admin enquanto E.fic não for true; botão 'Trocar por nomes fictícios' abre a confirmação de fqFicticio. Nova importação de planilha zera E.fic.
+
+### Fluxos: tempo estimado e desenho sem cortes
+- Cada etapa tem tempo estimado de atividade em minutos (`fxDur`: ajuste do admin em "Configurar etapa" > `S.fx.cfg[f][etapa].dur`, senão `dur` do modelo, senão o 1º número do SLA, senão 10 min tarefa / 5 min decisão). É trabalho efetivo, sem esperas; o SLA continua sendo o prazo máximo. Padrões: abertura 10, triagem 15, classificação 5, encaminhamento 15, validação 15, encerramento 10 e a execução por fluxo em `FX_DUR_EXEC` (valores de referência, não medidos). `fxCiclo` soma o caminho feliz (gateway segue "Sim") e aparece como card "Tempo estimado do ciclo", no resumo/PDF/Excel e dentro de cada caixa ("≈ 15 min").
+- `bpmnSvg` calcula a folga acima/abaixo dos rótulos de decisão e de fim e cresce o SVG/raias; testado nos 27 fluxos (nenhum texto fora da área). Antes o rótulo da decisão da última raia era cortado.
+- Chamada do dia: removido o aviso "Sem escala importada" (a escala dos meses sem planilha é projetada).
