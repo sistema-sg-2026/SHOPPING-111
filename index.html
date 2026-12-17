@@ -295,6 +295,21 @@ button.ec{cursor:pointer}button.ec:hover{outline:2px solid #1f5fbf}
 html[data-tema="dark"] .ec.c-v{color:#c4b5fd}html[data-tema="dark"] .ec.c-l{color:#93c5fd}
 /* FIM MODO SEM SUBTITULOS */
 
+/* Celular: ações rápidas e pendências em barras compactas (17/12/2026) */
+@media(max-width:600px){
+html body .qa{grid-template-columns:repeat(4,1fr);gap:8px}
+html body .qa button{padding:10px 2px 9px;border-radius:16px;font-size:11px;line-height:1.15;gap:5px;box-shadow:0 4px 10px rgba(15,23,42,.14)}
+html body .qa button small{display:none}
+html body .qa .ic{font-size:22px;width:22px;height:22px;margin:0}
+html body .pend{gap:8px}
+html body .pend .pc{flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-radius:18px}
+html body .pend .pc .top{display:contents}
+html body .pend .pc .ico{order:1;width:34px;height:34px;border-radius:11px;font-size:18px;flex:0 0 auto}
+html body .pend .pc h4{order:2;flex:1;margin:0;font-size:14px;line-height:1.2}
+html body .pend .pc p{display:none}
+html body .pend .pc .n{order:3;min-width:28px;height:28px;font-size:13px;flex:0 0 auto}
+html body .pend .pc button{order:4;margin:0;padding:8px 12px;font-size:12px;border-radius:99px;flex:0 0 auto}
+}
 /* Celular: cartão de indicadores do topo mais compacto (17/12/2026) */
 @media(max-width:600px){
 html body .hero{padding:14px 14px 12px;border-radius:22px}
