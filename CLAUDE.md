@@ -121,3 +121,6 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Limites conhecidos: a requisição de almoxarifado do supervisor grava só `aj` (se a tela alterar mais coisas, o servidor descarta); visitante recebe `dias` e demais dados dos gráficos mesmo sem a tela do checklist; `pedirAdmin()` continua em importações/entradas do almoxarifado.
 - Testes: `supabase/tests/fase2_acesso.sql` (4 perfis, escrita/leitura, bloqueio, sessões, auditoria imutável; contas e dados fictícios, BEGIN/ROLLBACK) e `supabase/tests/permissoes.sql` (0 linhas). Rodados em Postgres 16 local descartável, NÃO no Supabase. Migrations 6 e 7 não foram aplicadas a nenhum banco.
 - Achado pendente: `sg_login` compara a senha em minúsculas (`crypt(lower(senha))`). Corrigir exige redefinir as senhas; decisão pendente.
+
+## App instalável (PWA, 17/12/2026)
+- `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` e `sw.js` na raiz. O service worker é mínimo (só repassa à rede, sem cache), para nunca prender uma versão antiga. CSP ganhou `manifest-src 'self'` e `worker-src 'self' blob:`. Android/Chrome: menu ⋮ > Instalar app. iPhone: Safari > Compartilhar > Adicionar à Tela de Início.
