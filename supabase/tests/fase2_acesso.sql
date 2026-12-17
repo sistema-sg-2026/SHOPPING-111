@@ -35,7 +35,7 @@ begin
 
   -- ===== leitura por perfil =====
   r := sg_ler(tk_adm); d := r->'dados'->'S';
-  if not (d ? 'equipe' and d ? 'almox' and d ? 'fx' and d ? 'dias') or r->'niveis'->>'usuarios' <> 'editar' then raise exception 'admin deve ver tudo'; end if;
+  if not (d ? 'equipe' and d ? 'almox' and d ? 'fx' and d ? 'dias') or r->'niveis'->>'usuarios' <> 'nenhum' then raise exception 'admin deve ver tudo'; end if;
   r := sg_ler(tk_sup); d := r->'dados'->'S';
   if not (d ? 'equipe' and d ? 'almox' and d ? 'fx' and d ? 'dias' and d ? 'os') then raise exception 'supervisor deve receber os módulos permitidos'; end if;
   if r->'niveis'->>'usuarios' <> 'nenhum' or r->'niveis'->>'proc' <> 'ver' or r->'niveis'->>'checklist' <> 'editar' then raise exception 'niveis do supervisor: %', r->'niveis'; end if;
@@ -49,15 +49,18 @@ begin
   if not (d ? 'almox' and d ? 'dias') then raise exception 'visitante precisa dos dados do BI'; end if;
   if (sg_ler('tk_' || repeat('0',48))->>'ok') <> 'false' then raise exception 'token inválido aceito'; end if;
 
-  -- ===== auditor: só a trilha =====
+  -- ===== auditor: lê tudo (inclusive Equipe completa), não grava =====
   r := sg_ler(tk_aud); d := r->'dados'->'S';
-  if d ?| array['dias','equipe','almox','itens','ocorr','coment','fx','os','equip','cartas'] then raise exception 'auditor recebeu dados do painel: %', (select array_agg(k) from jsonb_object_keys(d) k); end if;
-  if exists (select 1 from jsonb_each_text(r->'niveis') n where n.value <> 'nenhum') then raise exception 'auditor com nível de módulo'; end if;
+  if not (d ? 'dias' and d ? 'equipe' and d ? 'almox' and d ? 'fx' and d ? 'os') or d->'equipe'->'f'->0->>'nome' <> 'Fulano Ficticio' then raise exception 'auditor deve ver todos os módulos'; end if;
+  if r->'niveis'->>'checklist' <> 'ver' or r->'niveis'->>'usuarios' <> 'editar' then raise exception 'niveis do auditor: %', r->'niveis'; end if;
   if sg_gravar(tk_aud, jsonb_build_object('t',2,'S',jsonb_build_object('coment','[{"id":"c9","t":1}]'::jsonb))) then raise exception 'auditor gravou'; end if;
-  if (sg_adm_auditoria(tk_aud)->>'ok') <> 'true' then raise exception 'auditor não leu a trilha'; end if;
-  if (sg_adm_usuarios(tk_aud)->>'ok') <> 'false' or (sg_adm_usuario_salvar(tk_aud,null,'hack','admin')->>'ok') <> 'false' or (sg_adm_desbloquear(tk_aud,'t_oper')->>'ok') <> 'false' or (sg_adm_encerrar(tk_aud,'t_oper')->>'ok') <> 'false' or (sg_adm_permissoes(tk_aud,'t_oper','{"coment":"nenhum"}'::jsonb)->>'ok') <> 'false' then raise exception 'auditor usou RPC de gestão'; end if;
-  if sg_auditoria_ler(tk_aud,10) is not null then null; end if;
-  if sg_foto_ler(tk_aud,'2026-12-01','a1',0) is not null then raise exception 'auditor leu foto'; end if;
+  if sg_foto_gravar(tk_aud,'2026-12-01','a1',0,'data:image/png;base64,AAAA') then raise exception 'auditor gravou foto'; end if;
+  -- administrador: tudo, menos usuários/acessos/senhas
+  if (sg_ler(tk_adm)->'niveis'->>'usuarios') <> 'nenhum' then raise exception 'admin não deve ter o módulo usuarios'; end if;
+  if (sg_adm_usuarios(tk_adm)->>'ok') <> 'false' or (sg_adm_permissoes(tk_adm,'t_oper','{"coment":"nenhum"}'::jsonb)->>'ok') <> 'false' or (sg_adm_desbloquear(tk_adm,'t_oper')->>'ok') <> 'false'
+     or (sg_adm_encerrar(tk_adm,'t_oper')->>'ok') <> 'false' or (sg_aud_convite_criar(tk_adm,'operacional',null,'{}'::jsonb,'x')->>'ok') <> 'false' or (sg_redefinir(tk_adm,'t_oper')->>'ok') <> 'false'
+     or sg_usuario_status(tk_adm,'t_oper',false) is not false or sg_usuarios(tk_adm) is not null then raise exception 'admin gerenciou usuários/acessos/senhas'; end if;
+  if (sg_adm_auditoria(tk_adm)->>'ok') <> 'true' then raise exception 'admin deve ler a trilha'; end if;
 
   -- ===== escrita =====
   if sg_gravar(tk_vis, jsonb_build_object('t',2,'S',jsonb_build_object('coment','[{"id":"c1","t":1}]'::jsonb))) then raise exception 'visitante gravou'; end if;
@@ -107,53 +110,69 @@ begin
   if (sg_adm_usuario_salvar(tk_sup,null,'hack','admin')->>'ok') <> 'false' then raise exception 'supervisor criou usuário'; end if;
   if (sg_adm_permissoes(tk_ope,'t_oper','{"checklist":"editar"}'::jsonb)->>'ok') <> 'false' then raise exception 'operacional se promoveu'; end if;
   if sg_auditoria_ler(tk_sup,10) is not null then raise exception 'supervisor leu auditoria'; end if;
-  r := sg_adm_usuario_salvar(tk_adm,null,'novo.op','operacional');
-  if (r->>'ok') <> 'true' or length(r->>'temp') < 8 then raise exception 'criar usuário: %', r; end if;
-  if (sg_adm_usuario_salvar(tk_adm,null,'novo.op','visitante')->>'erro') <> 'existe' then raise exception 'duplicado aceito'; end if;
-  if (sg_adm_usuario_salvar(tk_adm,null,'x','visitante')->>'erro') <> 'nome' then raise exception 'nome curto aceito'; end if;
-  if (sg_adm_usuario_salvar(tk_adm,null,'outro.sup','coordenador')->>'erro') <> 'perfil' then raise exception 'perfil inválido aceito'; end if;
-  est := sg_login('novo.op', r->>'temp'); if (est->>'ok') <> 'true' or (est->>'trocar') <> 'true' then raise exception 'login com senha temporária: %', est; end if;
-  reset role;
-  update painel_sg_config set trocar = false where usuario = 'novo.op';
-  set local role anon;
-  tk_new := sg_login('novo.op', r->>'temp')->>'token';
-  if (sg_ler(tk_new)->'dados'->'S') ? 'dias' then raise exception 'novo operacional vê checklist'; end if;
-  r := sg_adm_permissoes(tk_adm, 'u_novo.op', '{"checklist":"ver","usuarios":"editar"}'::jsonb);
+  if (sg_adm_usuario_salvar(tk_aud,null,'novo.op','operacional')->>'erro') <> 'use_convite' then raise exception 'criação direta deveria exigir convite'; end if;
+  if (sg_usuario_criar(tk_aud,'novo.op')->>'erro') <> 'use_convite' then raise exception 'sg_usuario_criar'; end if;
+  if (sg_adm_usuario_salvar(tk_aud,'t_oper',null,'coordenador')->>'erro') <> 'perfil' then raise exception 'perfil inválido aceito'; end if;
+  if (sg_aud_convite_criar(tk_sup,'visitante',null,'{}'::jsonb,'x')->>'ok') <> 'false' then raise exception 'supervisor criou convite'; end if;
+  if (sg_aud_convite_criar(tk_aud,'supervisor',null,'{}'::jsonb,'x')->>'erro') <> 'encarregado' then raise exception 'supervisor sem encarregado aceito'; end if;
+  if (sg_aud_convite_criar(tk_aud,'operacional',null,'{"usuarios":"editar"}'::jsonb,'x')->>'erro') <> 'modulo' then raise exception 'convite com módulo usuarios'; end if;
+  r := sg_aud_convite_criar(tk_aud,'operacional',null,'{"checklist":"ver","estoque":"editar"}'::jsonb,'Novo auxiliar (teste)');
+  if (r->>'ok') <> 'true' or length(r->>'codigo') <> 12 then raise exception 'convite: %', r; end if;
+  est := to_jsonb(r->>'codigo');
+  -- código errado, entrada errada: recusados; código certo: a PESSOA define usuário e senha
+  if (sg_cadastrar('t_entrada',senha,'novo.op','Minha-Senha-456','CODIGO-ERRADO')->>'erro') <> 'codigo' then raise exception 'código errado aceito'; end if;
+  if (sg_cadastrar('t_entrada','errada','novo.op','Minha-Senha-456',est #>> '{}')->>'erro') <> 'entrada' then raise exception 'entrada errada aceita'; end if;
+  if (sg_cadastrar('t_entrada',senha,'auditor','Minha-Senha-456',est #>> '{}')->>'erro') <> 'usuario' then raise exception 'usuário reservado aceito'; end if;
+  r := sg_cadastrar('t_entrada',senha,'novo.op','Minha-Senha-456',est #>> '{}');
+  if (r->>'ok') <> 'true' or r->>'papel' <> 'operacional' or (r->>'trocar') <> 'false' then raise exception 'cadastro com convite: %', r; end if;
+  tk_new := r->>'token';
+  if (sg_cadastrar('t_entrada',senha,'outro.nome','Minha-Senha-456',est #>> '{}')->>'erro') <> 'codigo' then raise exception 'convite reutilizado'; end if;
+  if (sg_login('novo.op','Minha-Senha-456')->>'ok') <> 'true' then raise exception 'login com a senha escolhida pela pessoa'; end if;
+  d := sg_ler(tk_new)->'dados'->'S';
+  if not (d ? 'dias') then raise exception 'novo usuário deveria ver o checklist (ajuste do convite)'; end if;
+  if sg_ler(tk_new)->'niveis'->>'estoque' <> 'editar' or sg_ler(tk_new)->'niveis'->>'checklist' <> 'ver' then raise exception 'ajustes do convite não aplicados'; end if;
+  r := sg_aud_convite_criar(tk_aud,'visitante',null,'{}'::jsonb,'cancelar');
+  if (sg_aud_convite_cancelar(tk_aud,(r->>'id')::bigint)->>'ok') <> 'true' then raise exception 'cancelar convite'; end if;
+  if (sg_cadastrar('t_entrada',senha,'cancelado.x','Minha-Senha-456',r->>'codigo')->>'erro') <> 'codigo' then raise exception 'convite cancelado aceito'; end if;
+  if (select count(*) from jsonb_array_elements(sg_aud_convites(tk_aud)->'convites')) < 2 or (sg_aud_convites(tk_adm)->>'ok') <> 'false' then raise exception 'lista de convites'; end if;
+  if sg_aud_convites(tk_aud)::text like '%' || (est #>> '{}') || '%' then raise exception 'código visível na lista'; end if;
+  r := sg_adm_permissoes(tk_aud, 'u_novo.op', '{"checklist":"ver","usuarios":"editar"}'::jsonb);
   if (r->>'erro') <> 'modulo' then raise exception 'usuarios não pode ser concedido: %', r; end if;
-  r := sg_adm_permissoes(tk_adm, 'u_novo.op', '{"checklist":"ver","estoque":"editar"}'::jsonb);
+  r := sg_adm_permissoes(tk_aud, 'u_novo.op', '{"checklist":"nenhum"}'::jsonb);
   if (r->>'ok') <> 'true' then raise exception 'permissões: %', r; end if;
   if sg_ler(tk_new)->>'ok' <> 'false' then raise exception 'sessão deveria cair após mudar permissões'; end if;
   tk_new := sg_login('novo.op', (select 'x')) ->> 'token';   -- senha errada: sem token
   if tk_new is not null then raise exception 'login com senha errada'; end if;
 
+  reset role; delete from painel_sg_falhas; set local role anon;   -- zera o bloqueio por rede (8 erros) causado pelos testes acima
   -- bloqueio automático da conta após 5 erros e desbloqueio pelo admin
   for i in 1..5 loop perform sg_login('t_oper','errada-'||i); end loop;
   if (sg_login('t_oper', senha)->>'erro') <> 'conta_bloqueada' then raise exception 'conta deveria estar bloqueada'; end if;
-  if (select (u->>'bloqueado')::boolean from jsonb_array_elements(sg_adm_usuarios(tk_adm)->'usuarios') u where u->>'chave'='t_oper') is not true then raise exception 'lista não mostra bloqueio'; end if;
-  if (sg_adm_desbloquear(tk_adm,'t_oper')->>'ok') <> 'true' then raise exception 'desbloquear'; end if;
+  if (select (u->>'bloqueado')::boolean from jsonb_array_elements(sg_adm_usuarios(tk_aud)->'usuarios') u where u->>'chave'='t_oper') is not true then raise exception 'lista não mostra bloqueio'; end if;
+  if (sg_adm_desbloquear(tk_aud,'t_oper')->>'ok') <> 'true' then raise exception 'desbloquear'; end if;
   tk_ope := sg_login('t_oper', senha)->>'token'; if tk_ope is null then raise exception 'login após desbloqueio'; end if;
   -- admin não é bloqueado por conta
   for i in 1..6 loop perform sg_login('t_admin','errada-'||i); end loop;
 
   -- encerrar sessão remota
   if sg_ler(tk_vis)->>'ok' <> 'true' then raise exception 'vis deveria ter sessão'; end if;
-  if (sg_adm_encerrar(tk_adm,'vis_t1')->>'ok') <> 'true' then raise exception 'encerrar'; end if;
+  if (sg_adm_encerrar(tk_aud,'vis_t1')->>'ok') <> 'true' then raise exception 'encerrar'; end if;
   if sg_ler(tk_vis)->>'ok' <> 'false' then raise exception 'sessão não encerrada'; end if;
-  if (sg_adm_encerrar(tk_adm,'t_admin')->>'ok') <> 'false' then raise exception 'admin encerrou a própria sessão'; end if;
-  if (sg_adm_usuario_salvar(tk_adm,'t_admin',null,'visitante')->>'ok') <> 'false' then raise exception 'admin rebaixou a si mesmo'; end if;
-  r := sg_adm_usuario_salvar(tk_adm,'vis_t1',null,'supervisor'); if (r->>'ok') <> 'true' then raise exception 'mudar perfil: %', r; end if;
-  if (sg_adm_usuarios(tk_adm)->'usuarios') is null then raise exception 'lista'; end if;
-  if (sg_usuario_status(tk_adm,'vis_t1',false)) is not true then raise exception 'desativar'; end if;
+  if (sg_adm_encerrar(tk_aud,'t_aud')->>'ok') <> 'false' then raise exception 'admin encerrou a própria sessão'; end if;
+  if (sg_adm_usuario_salvar(tk_aud,'t_admin',null,'visitante')->>'ok') <> 'false' then raise exception 'admin rebaixou a si mesmo'; end if;
+  r := sg_adm_usuario_salvar(tk_aud,'vis_t1',null,'supervisor'); if (r->>'ok') <> 'true' then raise exception 'mudar perfil: %', r; end if;
+  if (sg_adm_usuarios(tk_aud)->'usuarios') is null then raise exception 'lista'; end if;
+  if (sg_usuario_status(tk_aud,'vis_t1',false)) is not true then raise exception 'desativar'; end if;
   if (sg_login('t_vis',senha)->>'ok') <> 'false' then raise exception 'conta desativada logou'; end if;
 
   -- ===== trilha de auditoria =====
   r := sg_adm_auditoria(tk_adm,null,null,null,null,null,500);
-  for est in select to_jsonb(a) from unnest(array['login_ok','login_falha','usuario_bloqueado','usuario_desbloqueado','sessao_encerrada','permissao_alterada','usuario_criado','usuario_desativado','edicao_dados','acesso_negado']) a loop
+  for est in select to_jsonb(a) from unnest(array['login_ok','login_falha','usuario_bloqueado','usuario_desbloqueado','sessao_encerrada','permissao_alterada','usuario_criado','convite_criado','usuario_desativado','edicao_dados','acesso_negado']) a loop
     if not (r->'resumo'->'por_acao') ? (est #>> '{}') then raise exception 'auditoria sem ação %', est; end if;
   end loop;
   r := sg_adm_auditoria(tk_adm,'novo.op','usuario_criado',null,'2020-01-01','2099-12-31',50);
   if (r->>'total')::int <> 0 then null; end if;
-  r := sg_adm_auditoria(tk_adm,'t_admin','usuario_criado','usuarios',to_char(now(),'YYYY-MM-DD'),to_char(now(),'YYYY-MM-DD'),50);
+  r := sg_adm_auditoria(tk_adm,'novo.op','usuario_criado','usuarios',to_char(now(),'YYYY-MM-DD'),to_char(now(),'YYYY-MM-DD'),50);
   if (r->>'total')::int < 1 then raise exception 'filtro usuário/ação/módulo/período: %', r; end if;
   r := sg_adm_auditoria(tk_adm,null,'login_ok',null,'2000-01-01','2000-01-02',50);
   if (r->>'total')::int <> 0 then raise exception 'filtro de período'; end if;
