@@ -35,6 +35,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
 /* Papéis: só o administrador gerencia tudo; supervisor faz checklist e estoque dos DMLs; visitante só vê */
 #nav [hidden]{display:none!important}
+#v-limpeza.qr-trava>*:not(#qrLock){display:none!important}
 body:not(.r-admin) #btnReset,body:not(.r-admin) #btnImp,body:not(.r-admin) #btnCfgDml,body:not(.r-admin) .so-adm,body:not(.r-admin) [data-edit],body:not(.r-admin) [data-del],body:not(.r-admin) [data-alxent],body:not(.r-admin) [data-alxreq],body:not(.r-imp) [data-alximp],body:not(.r-imp) .so-imp,body:not(.r-admin) [data-alxund],body:not(.r-admin) #pltAdd{display:none!important}
 body.r-visitante .qty,body.r-visitante #btnReq,body.r-visitante .q1,body.r-visitante .q2,body.r-visitante .q3,body.r-visitante #btnRodada{display:none!important}
 body.r-admin [data-logout],body.r-supervisor [data-logout]{display:none!important}
@@ -1414,18 +1415,31 @@ function marcaAba(v){$$('#tabbar button,#maisGrid button').forEach(t=>t.setAttri
 function openSidebar(){$('#sidebar').classList.add('open');$('#scrim').classList.add('open');}
 function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').classList.remove('open');}
 function setFiltro(id){UI.filtro=id;UI.unid=null;UI.sel=null;UI.draft=null;UI.dirty=false;if(id!=='todas')UI.etapa=2;$('#gFilter').value=id;save();render();}
+/* ===== QR do checklist: encarregado/operacional só inicia o checklist do dia depois de ler o QR fixo ===== */
+try{const qp=new URLSearchParams(location.search).get('qr');if(qp){sessionStorage.setItem('pgsg_qr_pend',qp.slice(0,40));history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
+const qrExige=()=>SB_PAPEL==='supervisor'||SB_PAPEL==='operacional';
+const qrOk=()=>{if(!qrExige())return true;try{return localStorage.getItem('pgsg_qr')===SB_CH+'|'+hojeStr();}catch(e){return false;}};
+async function qrProcessa(){let c=null;try{c=sessionStorage.getItem('pgsg_qr_pend');}catch(e){}if(!c)return;try{sessionStorage.removeItem('pgsg_qr_pend');}catch(e){}
+  let ok=false;try{ok=await sbCall('sg_qr_validar',{p_tk:SB_PW,p_codigo:c})===true;}catch(e){}
+  if(ok){try{localStorage.setItem('pgsg_qr',SB_CH+'|'+hojeStr());}catch(e){}toast('QR lido. Checklist liberado para hoje.');setView('limpeza');}
+  else toast('QR inválido. Peça um QR atualizado ao responsável.','bad');}
+function renderLimpezaQr(){const v=$('#v-limpeza');let t=$('#qrLock');
+  if(qrOk()){v.classList.remove('qr-trava');if(t)t.remove();renderLimpeza();return;}
+  v.classList.add('qr-trava');if(!t){t=document.createElement('div');t.id='qrLock';t.className='card';t.innerHTML='<div style="text-align:center;padding:18px 8px"><div style="font-size:38px">'+ic('lock')+'</div><h3 style="margin:10px 0 6px">Leia o QR code para começar o checklist</h3><p style="color:var(--muted);font-size:14px;margin:0">Aponte a câmera do celular para o QR code fixado no seu setor. O checklist de hoje abre assim que o QR for lido.</p><p style="color:var(--muted);font-size:14px;margin:14px 0 0">Não conseguiu ler? Digite o código impresso abaixo do QR:</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px"><input class="inp" id="qrCod" style="max-width:220px;text-transform:uppercase;text-align:center;letter-spacing:2px" maxlength="20" autocomplete="off" placeholder="XXXX-XXXX-XXXX" aria-label="Código do QR"><button class="btn btn-p" id="qrOkBtn" type="button">Liberar</button></div></div>';v.prepend(t);
+    const go=()=>{const c=$('#qrCod').value.trim();if(c.length<6){toast('Digite o código do QR.','bad');return;}try{sessionStorage.setItem('pgsg_qr_pend',c);}catch(e){}qrProcessa();};
+    $('#qrOkBtn').onclick=go;$('#qrCod').addEventListener('keydown',e=>{if(e.key==='Enter')go();});}}
 function render(){
   /* aba Processos e Planta: só fluxo + mapa, sem o banner de indicadores */
   $('.hero').style.display=(UI.view==='proc'||UI.view==='coment'||UI.view==='almox'||UI.view==='equip'||UI.view==='dedet'||UI.view==='cartas'||UI.view==='bi'||UI.view==='equipe'||UI.view==='os'||UI.view==='resid'||UI.view==='event'||UI.view==='audit'||UI.view==='adm'||UI.view==='estoque')?'none':'';
   renderKpis();
-  ({geral:renderGeral,limpeza:renderLimpeza,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,cartas:renderCartas,bi:renderBI,equipe:renderEquipe,os:renderOS,resid:renderResid,event:renderEvent,audit:renderAudit,adm:renderAdm})[UI.view]();
+  ({geral:renderGeral,limpeza:renderLimpezaQr,estoque:renderEstoque,proc:renderProc,coment:renderComent,almox:renderAlmox,equip:renderEquip,dedet:renderDedet,cartas:renderCartas,bi:renderBI,equipe:renderEquipe,os:renderOS,resid:renderResid,event:renderEvent,audit:renderAudit,adm:renderAdm})[UI.view]();
 }
 
 /* ===== Administração: Auditoria & Controle de Usuários (só admin; tudo passa pelas RPCs sg_adm_*) ===== */
 const ADM_PERFIL={admin:'Administrador',supervisor:'Supervisor',operacional:'Operacional',visitante:'Visitante',auditor:'Auditor'};
 const ADM_MODS=[['usuarios','Usuários'],['checklist','Checklist de limpeza e auditorias'],['resid','Gestão de resíduos'],['event','Eventos e apoio operacional'],['coment','Comentários e ocorrências'],['estoque','Estoque e DMLs'],['almox','Almoxarifado'],['equip','Equipamentos'],['os','Preventivas e OS'],['equipe','Equipe'],['cartas','Cartas de dedetização'],['proc','Processos e planta'],['bi','BI / Dashboard'],['visao','Visão geral']];
 const ADM_NIVEL={nenhum:'Sem acesso',ver:'Só ver',editar:'Ver e editar'};
-const ADM_ACAO={login_ok:'Login',login_falha:'Login com falha',usuario_bloqueado:'Conta bloqueada',usuario_desbloqueado:'Conta desbloqueada',senha_resetada:'Senha redefinida',sessao_encerrada:'Sessão encerrada',permissao_alterada:'Permissão alterada',usuario_criado:'Usuário criado',convite_criado:'Convite criado',convite_cancelado:'Convite cancelado',usuario_ativado:'Usuário ativado',usuario_desativado:'Usuário desativado',edicao_dados:'Edição de dados',acesso_negado:'Acesso negado',troca_senha:'Troca de senha',cadastro:'Autocadastro',gravar:'Gravação (admin)',exportar:'Exportação',importar:'Importação',zerar_painel:'Painel zerado',excluir_item:'Exclusão de item',privacidade:'Privacidade'};
+const ADM_ACAO={login_ok:'Login',login_falha:'Login com falha',usuario_bloqueado:'Conta bloqueada',usuario_desbloqueado:'Conta desbloqueada',senha_resetada:'Senha redefinida',sessao_encerrada:'Sessão encerrada',permissao_alterada:'Permissão alterada',usuario_criado:'Usuário criado',convite_criado:'Convite criado',convite_cancelado:'Convite cancelado',usuario_ativado:'Usuário ativado',usuario_desativado:'Usuário desativado',edicao_dados:'Edição de dados',acesso_negado:'Acesso negado',checklist_qr:'QR do checklist lido',checklist_qr_invalido:'QR do checklist inválido',troca_senha:'Troca de senha',cadastro:'Autocadastro',gravar:'Gravação (admin)',exportar:'Exportação',importar:'Importação',zerar_painel:'Painel zerado',excluir_item:'Exclusão de item',privacidade:'Privacidade'};
 UI.adm={sub:'usr',aud:{u:'',a:'',m:'',de:'',ate:''},L:null,A:null};
 const admErro=r=>({permissao:'Sem permissão.',existe:'Já existe um usuário com esse nome.',nome:'Use 3 a 20 letras, números, ponto, hífen ou _.',perfil:'Perfil inválido.',limite:'Limite de contas atingido.',alvo:'Usuário não encontrado ou não pode ser alterado.',ultimo_admin:'É preciso manter ao menos um administrador ativo.',modulo:'Módulo inválido.',nivel:'Nível inválido.',encarregado:'Escolha o encarregado do supervisor.',use_convite:'Use o convite: a pessoa cria o próprio usuário e senha.',limite:'Limite de convites pendentes atingido.'}[r&&r.erro]||'Não foi possível concluir (sem resposta do servidor).');
 const admQuando=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
@@ -4395,7 +4409,7 @@ function init(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRollover();});
 }
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload();});let _oc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)_oc=Date.now();else if(_oc&&Date.now()-_oc>60000)location.reload();});
-sbTela().then(()=>{$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{sessionStorage.removeItem('pgsg_cu');localStorage.removeItem('pgsg_tk');}catch(e){}Promise.race([sbCall('sg_sair',{p_tk:SB_PW}),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).finally(()=>location.reload());};document.body.classList.add('r-'+SB_PAPEL);if(podeImp())document.body.classList.add('r-imp');const ac=$('#addForm');if(ac)ac.closest('.card').classList.add('so-adm');init();montaApp();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();});
+sbTela().then(()=>{$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{sessionStorage.removeItem('pgsg_cu');localStorage.removeItem('pgsg_tk');}catch(e){}Promise.race([sbCall('sg_sair',{p_tk:SB_PW}),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).finally(()=>location.reload());};document.body.classList.add('r-'+SB_PAPEL);if(podeImp())document.body.classList.add('r-imp');const ac=$('#addForm');if(ac)ac.closest('.card').classList.add('so-adm');init();montaApp();qrProcessa();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();});
 </script>
 <script>
 /* =====================================================================

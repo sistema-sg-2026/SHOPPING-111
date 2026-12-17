@@ -25,7 +25,7 @@ where p.pronamespace = 'public'::regnamespace
     'sg_mfa_resetar','sg_ler','sg_gravar','sg_foto_gravar','sg_foto_ler','sg_foto_apagar',
     'sg_auditar','sg_auditoria_ler','sg_backup_agora','sg_backup_listar','sg_backup_testar',
     'sg_backup_restaurar','sg_purgar_excluidos','sg_retencao','ping',
-    'sg_adm_usuarios','sg_adm_usuario_salvar','sg_adm_permissoes','sg_adm_desbloquear','sg_adm_encerrar','sg_adm_auditoria','sg_aud_convite_criar','sg_aud_convites','sg_aud_convite_cancelar','sg_aud_usuario_criar');
+    'sg_adm_usuarios','sg_adm_usuario_salvar','sg_adm_permissoes','sg_adm_desbloquear','sg_adm_encerrar','sg_adm_auditoria','sg_aud_convite_criar','sg_aud_convites','sg_aud_convite_cancelar','sg_aud_usuario_criar','sg_qr_validar');
 
 -- 4) authenticated não deve executar nenhuma função sg_*
 select 'função sg_* executável por authenticated' as problema, p.proname
