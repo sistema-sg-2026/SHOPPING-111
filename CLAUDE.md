@@ -2,9 +2,9 @@
 
 Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
-- App em arquivo único (`index.html`), hospedado no GitHub Pages; dados no Supabase (projeto `hsm-compras-painel`, tabelas `painel_sg_*`).
+- App em arquivo único (`index.html`), hospedado no GitHub Pages; dados no Supabase (projeto `sg-teresina-shopping`, tabelas `painel_sg_*`).
 - Nenhuma tabela é acessível pelo navegador: RLS ligado e sem permissões para `anon`. Todo acesso passa por funções RPC `SECURITY DEFINER` (`sg_*`), que validam o perfil no servidor.
-- Login: `sg_login(usuario, senha, codigo)` devolve um token de sessão aleatório (guardado só em memória; 12 h de validade, 60 min de inatividade). As funções recebem o token, nunca a senha.
+- Login: `sg_login(usuario, senha, codigo)` devolve um token de sessão aleatório (30 dias de validade, 14 dias sem uso; ver 'Atualização 14/12/2026'). As funções recebem o token, nunca a senha.
 - Entrada: usuário `entrada` com senha compartilhada só leva à tela de cadastro (a pessoa cria usuário e senha e vira visitante; limite 5 cadastros/hora por rede; admin fecha ou troca a entrada). Supervisores são criados pelo admin (perfil não é escolhido por quem se cadastra).
 - Usuários fixos (admin, um por supervisor, visitante; admin cria novos visitantes). Senha inicial temporária de uso único, troca obrigatória no primeiro acesso (admin tem senha única definida pelo responsável).
 - Senhas: bcrypt (custo 8) em `painel_sg_config`, comparação sem diferenciar maiúsculas. Bloqueio de 15 min após 8 erros por endereço de rede. Senha temporária de uso único (`trocar=true`), troca obrigatória no primeiro acesso, mínimo 10 caracteres com letras e números.
@@ -106,3 +106,11 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Cada etapa tem tempo estimado de atividade em minutos (`fxDur`: ajuste do admin em "Configurar etapa" > `S.fx.cfg[f][etapa].dur`, senão `dur` do modelo, senão o 1º número do SLA, senão 10 min tarefa / 5 min decisão). É trabalho efetivo, sem esperas; o SLA continua sendo o prazo máximo. Padrões: abertura 10, triagem 15, classificação 5, encaminhamento 15, validação 15, encerramento 10 e a execução por fluxo em `FX_DUR_EXEC` (valores de referência, não medidos). `fxCiclo` soma o caminho feliz (gateway segue "Sim") e aparece como card "Tempo estimado do ciclo", no resumo/PDF/Excel e dentro de cada caixa ("≈ 15 min").
 - `bpmnSvg` calcula a folga acima/abaixo dos rótulos de decisão e de fim e cresce o SVG/raias; testado nos 27 fluxos (nenhum texto fora da área). Antes o rótulo da decisão da última raia era cortado.
 - Chamada do dia: removido o aviso "Sem escala importada" (a escala dos meses sem planilha é projetada).
+## Fase 2 — Controle de acesso (branch `fase2-controle-acesso`, ainda NÃO aplicada ao banco)
+- Plano e diagnóstico: `docs/FASE1_DIAGNOSTICO.md` (arquivo local, fora do Git por ser repositório público). Fase 1 aprovada em 17/12/2026.
+- Etapa A (migration `20261216000001_sg_perfis_e_permissoes.sql`): perfil vira coluna (`painel_sg_config.papel`: admin, gestor, supervisor, operador, visitante; `entrada` não é perfil), matriz `painel_sg_permissoes` (nenhum|ver|editar por módulo, tabelas `painel_sg_modulos`/`painel_sg_permissoes` fechadas, sem grants) e `sg_ler` passa a remover do resultado, NO SERVIDOR, os módulos com nível 'nenhum' para o perfil. Antes, qualquer perfil recebia o estado inteiro (inclusive `equipe`, com nomes e matrículas).
+- Decisão a confirmar: visitante NÃO recebe `equipe` (LGPD). Reverter com um `update` descrito no cabeçalho da migration.
+- Contas existentes: papel preenchido pela regra antiga (admin/admin_b, sup_e*, acesso/vis_*, entrada); comportamento igual ao anterior (testado com contas fictícias).
+- "RLS por perfil": o app não usa Supabase Auth, então RLS não enxerga o usuário. As tabelas continuam com RLS ligado e sem policy; a regra por perfil fica nas funções `SECURITY DEFINER` + matriz. Nas tabelas relacionais da Fase 3 a mesma regra vale (acesso só por funções).
+- Testes: `supabase/tests/fase2_acesso.sql` (contas e dados fictícios, BEGIN/ROLLBACK; checa leitura por perfil, acessos proibidos e que anon não chega às tabelas) e `supabase/tests/permissoes.sql` (0 linhas). Rodados em Postgres 16 local descartável, não no Supabase. Falta: escrita por módulo para gestor/operador (etapa B), usuários individuais, MFA do admin, bloqueio por conta, desativação ao desligar, auditoria detalhada.
+- Achado: `sg_login` compara a senha em minúsculas (`crypt(lower(senha))`), reduzindo a força da senha. Corrigir exige redefinir as senhas existentes; decisão pendente.

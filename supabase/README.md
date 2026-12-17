@@ -1,6 +1,6 @@
 # Banco de dados do Painel de Serviços Gerais
 
-Postgres no Supabase. Tudo que o app precisa está nestes 4 arquivos, para aplicar **em ordem**:
+Postgres no Supabase. Tudo que o app precisa está nestes arquivos, para aplicar **em ordem**:
 
 | # | Arquivo | Conteúdo |
 |---|---|---|
@@ -8,6 +8,8 @@ Postgres no Supabase. Tudo que o app precisa está nestes 4 arquivos, para aplic
 | 2 | `20261215000002_sg_funcoes_internas.sql` | 15 funções auxiliares (sessão, auditoria, rate limit, backup, TOTP) |
 | 3 | `20261215000003_sg_funcoes_publicas.sql` | 25 funções RPC chamadas pelo navegador |
 | 4 | `20261215000004_sg_permissoes.sql` | Revoga tudo e libera só as 25 RPCs para `anon`; função `ping` |
+| 5 | `20261215000005_sg_gravar_preserva_fx.sql` | `sg_gravar` também preserva o módulo `fx` |
+| 6 | `20261216000001_sg_perfis_e_permissoes.sql` | Perfil como coluna, matriz de permissão por módulo, `sg_ler` filtra módulos por perfil (Fase 2, etapa A) |
 
 Estes arquivos espelham o banco real em 15/12/2026 (gerados do catálogo do Postgres, somente leitura). Não contêm dados nem segredos.
 
