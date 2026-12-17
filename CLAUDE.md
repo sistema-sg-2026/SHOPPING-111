@@ -124,3 +124,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## App instalável (PWA, 17/12/2026)
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` e `sw.js` na raiz. O service worker é mínimo (só repassa à rede, sem cache), para nunca prender uma versão antiga. CSP ganhou `manifest-src 'self'` e `worker-src 'self' blob:`. Android/Chrome: menu ⋮ > Instalar app. iPhone: Safari > Compartilhar > Adicionar à Tela de Início.
+- Celular (≤600px): barra de baixo com 4 atalhos fixos por perfil (Início, Checklist, Ocorrências, Estoque; completa com os demais se faltar) + botão **Mais**, que abre uma gaveta (`#maisSheet`) com grade de cartões grandes e busca para os outros módulos do perfil. Até 5 módulos disponíveis, não há "Mais". Selo de pendências soma os módulos escondidos. Código em `montaApp`/`marcaAba`.
