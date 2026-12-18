@@ -1419,23 +1419,25 @@ try{const qp=new URLSearchParams(location.search).get('qr');if(qp){sessionStorag
 const qrLib=()=>{try{const o=JSON.parse(localStorage.getItem('pgsg_qr')||'null');return o&&o.k===SB_CH&&o.d===hojeStr()&&Array.isArray(o.u)?o.u:[];}catch(e){return[];}};
 /* confere o código no servidor; devolve a unidade (e a libera hoje) ou null */
 async function qrChecar(c){let un=null;try{un=await sbCall('sg_qr_validar',{p_tk:SB_PW,p_codigo:c});}catch(e){}
-  if(typeof un==='string'&&UNIDADES.some(x=>x.id===un)){const l=qrLib();if(!l.includes(un))l.push(un);try{localStorage.setItem('pgsg_qr',JSON.stringify({k:SB_CH,d:hojeStr(),u:l}));}catch(e){}return un;}
+  if(typeof un==='string'&&S.ambientes.some(x=>x.id===un)){const l=qrLib();if(!l.includes(un))l.push(un);try{localStorage.setItem('pgsg_qr',JSON.stringify({k:SB_CH,d:hojeStr(),u:l}));}catch(e){}return un;}
   return null;}
 const qrCodigoDe=t=>{t=String(t||'').trim();try{const q=new URL(t).searchParams.get('qr');if(q)return q;}catch(e){}return t;};
 /* Quem registra o checklist de HOJE precisa ler o QR (ou digitar a tag) da unidade antes de começar as anotações */
-const qrPrecisa=un=>!!un&&podeEd('checklist')&&UI.dia===hojeStr()&&!qrLib().includes(un);
+const qrTem=id=>/^u[0-9]{1,2}-a[0-9]{1,3}$/.test(id||'');
+const ambNome=id=>{const a=S.ambientes.find(x=>x.id===id);return a?a.nome:'este local';};
+const qrPrecisa=id=>qrTem(id)&&podeEd('checklist')&&UI.dia===hojeStr()&&!qrLib().includes(id);
 function qrGarante(un){
   if(!qrPrecisa(un))return Promise.resolve(true);
   return new Promise(res=>{
     let ok=false,stream=null,tmr=null,busy=false;
     const parar=()=>{clearInterval(tmr);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}};
-    const m=openModal({title:'Leia o QR da unidade',body:'<p style="color:var(--muted);font-size:14px;margin:0 0 10px">Aponte a câmera para o QR code de <b>'+esc(uniNome(un))+'</b> para começar o checklist.</p><div id="qrCam" style="background:#0b1220;border-radius:14px;overflow:hidden;aspect-ratio:1/1;max-height:46vh;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:14px;text-align:center;padding:10px"><video id="qrVid" playsinline muted style="width:100%;height:100%;object-fit:cover;display:none"></video><span id="qrMsg">Abrindo a câmera…</span></div><p style="color:var(--muted);font-size:14px;margin:14px 0 6px">Sem câmera ou não consegue ler? Digite o código impresso abaixo do QR:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="qrCod" style="flex:1;min-width:150px;text-transform:uppercase;text-align:center;letter-spacing:2px" maxlength="20" autocomplete="off" placeholder="XXXX-XXXX-XXXX" aria-label="Código do QR"><button class="btn btn-p" id="qrOkBtn" type="button">Liberar</button></div><p class="err" id="qrErr" style="min-height:18px;margin:8px 0 0"></p>',foot:'<button class="btn" data-close>Cancelar</button>',onClose:()=>{parar();res(ok);}});
+    const m=openModal({title:'Leia o QR do local',body:'<p style="color:var(--muted);font-size:14px;margin:0 0 10px">Aponte a câmera para o QR code de <b>'+esc(ambNome(un))+'</b> para começar o checklist.</p><div id="qrCam" style="background:#0b1220;border-radius:14px;overflow:hidden;aspect-ratio:1/1;max-height:46vh;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:14px;text-align:center;padding:10px"><video id="qrVid" playsinline muted style="width:100%;height:100%;object-fit:cover;display:none"></video><span id="qrMsg">Abrindo a câmera…</span></div><p style="color:var(--muted);font-size:14px;margin:14px 0 6px">Sem câmera ou não consegue ler? Digite o código impresso abaixo do QR:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="qrCod" style="flex:1;min-width:150px;text-transform:uppercase;text-align:center;letter-spacing:2px" maxlength="20" autocomplete="off" placeholder="XXXX-XXXX-XXXX" aria-label="Código do QR"><button class="btn btn-p" id="qrOkBtn" type="button">Liberar</button></div><p class="err" id="qrErr" style="min-height:18px;margin:8px 0 0"></p>',foot:'<button class="btn" data-close>Cancelar</button>',onClose:()=>{parar();res(ok);}});
     const er=$('#qrErr',m);
     const tenta=async c=>{if(busy)return;c=qrCodigoDe(c);if(String(c).replace(/[^A-Za-z0-9]/g,'').length<6){er.textContent='Digite o código completo.';return;}
       busy=true;const r=await qrChecar(c);busy=false;
-      if(!r){er.textContent='Código inválido. Confira o QR ou a tag da unidade.';return;}
-      if(r!==un){er.textContent='Este QR é de '+uniNome(r)+'. Leia o QR de '+uniNome(un)+'.';return;}
-      ok=true;parar();closeModal();toast('QR lido. Checklist de '+uniNome(un)+' liberado.');};
+      if(!r){er.textContent='Código inválido. Confira o QR ou a tag do local.';return;}
+      if(r!==un){er.textContent='Este QR é de '+ambNome(r)+'. Leia o QR de '+ambNome(un)+'.';return;}
+      ok=true;parar();closeModal();toast('QR lido. '+ambNome(un)+' liberado.');};
     $('#qrOkBtn',m).onclick=()=>tenta($('#qrCod',m).value);$('#qrCod',m).addEventListener('keydown',e=>{if(e.key==='Enter')tenta(e.target.value);});
     const msg=t=>{const x=$('#qrMsg',m);if(x){x.style.display='';x.textContent=t;const v=$('#qrVid',m);if(v)v.style.display='none';}};
     (async()=>{
@@ -1455,10 +1457,10 @@ function qrGarante(un){
 try{const qp=new URLSearchParams(location.search).get('qr');if(qp){sessionStorage.setItem('pgsg_qr_pend',qp.slice(0,40));history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
 async function qrProcessa(){let c=null;try{c=sessionStorage.getItem('pgsg_qr_pend');}catch(e){}if(!c)return;try{sessionStorage.removeItem('pgsg_qr_pend');}catch(e){}
   const un=await qrChecar(c);
-  if(un){toast('QR lido: '+uniNome(un)+'. Checklist liberado.');
+  if(un){toast('QR lido: '+ambNome(un)+'.');
     if(UI.view==='limpeza'&&!await leaveOk())return;
     if(!await pedirAcesso(null))return;
-    const u=UI.user;resetLimpeza();UI.user=u;UI.filtro=u==='admin'?'todas':u;UI.etapa=2;UI.unid=un;$('#gFilter').value=UI.filtro;setView('limpeza');}
+    const u=UI.user;resetLimpeza();UI.user=u;UI.filtro='todas';UI.etapa=2;UI.unid=(S.ambientes.find(x=>x.id===un)||{}).unidadeId||'todas';UI.sel=un;$('#gFilter').value=UI.filtro;setView('limpeza');setTimeout(()=>{const d=document.querySelector('.detail-bar');if(d)d.scrollIntoView({block:'start'});},150);}
   else toast('QR inválido. Peça um QR atualizado ao responsável.','bad');}
 function render(){
   /* aba Processos e Planta: só fluxo + mapa, sem o banner de indicadores */
@@ -1696,7 +1698,7 @@ async function entrarPessoa(id){
   UI.etapa=2;setFiltro(id);return true;
 }
 function resetLimpeza(){UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.draft=null;UI.dirty=false;UI.editPlano=false;UI.filtro='todas';$('#gFilter').value='todas';}
-function abrirAmb(id){const a=S.ambientes.find(x=>x.id===id);qrGarante(a&&a.unidadeId).then(ok=>{if(ok)abrirAmb0(id);});}
+function abrirAmb(id){const a=S.ambientes.find(x=>x.id===id);qrGarante(id).then(ok=>{if(ok)abrirAmb0(id);});}
 function abrirAmb0(id){UI.sel=id;UI.draft=null;UI.dirty=false;UI.editPlano=false;renderLimpeza();window.scrollTo(0,0);}
 $('#stepDetail').addEventListener('click',async e=>{
   const a=selAmb();if(!a)return;const d=UI.draft,ro=UI.dia!==UI.hoje;
@@ -1740,7 +1742,7 @@ $('#stepDetail').addEventListener('change',async e=>{
     if(files.length){UI.dirty=true;renderLimpeza();}
   }
 });
-$('#stepUnits').addEventListener('click',async e=>{const u=e.target.closest('[data-unidade]');if(u){const un=u.dataset.unidade;if(!await qrGarante(un))return;UI.unid=un;UI.sel=null;renderLimpeza();return;}const b=e.target.closest('[data-pessoa]');if(!b)return;UI.sel=null;entrarPessoa(b.dataset.pessoa);});
+$('#stepUnits').addEventListener('click',async e=>{const u=e.target.closest('[data-unidade]');if(u){const un=u.dataset.unidade;UI.unid=un;UI.sel=null;renderLimpeza();return;}const b=e.target.closest('[data-pessoa]');if(!b)return;UI.sel=null;entrarPessoa(b.dataset.pessoa);});
 $('#stepper').addEventListener('click',async e=>{if(e.target.closest('[data-alterar-unid]')){if(!await leaveOk())return;UI.unid=null;UI.sel=null;UI.draft=null;UI.dirty=false;renderLimpeza();return;}if(e.target.closest('[data-alterar]')){if(await entrarLimpeza())render();}});
 $('#segStatus').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.stAmb=b.dataset.v;setSeg('segStatus',UI.stAmb);renderLimpeza();};
 $('#selTipo').onchange=e=>{UI.tipo=e.target.value;renderLimpeza();};
