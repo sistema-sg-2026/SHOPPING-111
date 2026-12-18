@@ -4,7 +4,7 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 - App em arquivo único (`index.html`), hospedado no GitHub Pages; dados no Supabase (projeto `sg-teresina-shopping`, tabelas `painel_sg_*`).
 - Nenhuma tabela é acessível pelo navegador: RLS ligado e sem permissões para `anon`. Todo acesso passa por funções RPC `SECURITY DEFINER` (`sg_*`), que validam o perfil no servidor.
-- Login: `sg_login(usuario, senha, codigo)` devolve um token de sessão aleatório (30 dias de validade, 14 dias sem uso; ver 'Atualização 14/12/2026'). As funções recebem o token, nunca a senha.
+- Login: `sg_login(usuario, senha, codigo)` devolve um token de sessão aleatório (vale até as 04:00 do dia seguinte, mínimo 8 h; ver 'Login uma vez por dia'). As funções recebem o token, nunca a senha.
 - Entrada: usuário `entrada` com senha compartilhada só leva à tela de cadastro (a pessoa cria usuário e senha e vira visitante; limite 5 cadastros/hora por rede; admin fecha ou troca a entrada). Supervisores são criados pelo admin (perfil não é escolhido por quem se cadastra).
 - Usuários fixos (admin, um por supervisor, visitante; admin cria novos visitantes). Senha inicial temporária de uso único, troca obrigatória no primeiro acesso (admin tem senha única definida pelo responsável).
 - Senhas: bcrypt (custo 8) em `painel_sg_config`, comparação sem diferenciar maiúsculas. Bloqueio de 15 min após 8 erros por endereço de rede. Senha temporária de uso único (`trocar=true`), troca obrigatória no primeiro acesso, mínimo 10 caracteres com letras e números.
@@ -138,3 +138,7 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Limite do navegador: `BarcodeDetector` existe no Chrome/Android; em iPhone/desktop o modal avisa e a pessoa usa a câmera do celular (abre o link) ou digita a tag. Se precisar ler dentro do painel nesses aparelhos, trazer jsQR (CDN com SRI; CSP já permite jsDelivr).
 - Servidor: tabela `painel_sg_qr_unidade` (unidade, hash SHA-256; RLS, sem grants). Os códigos reais NÃO estão no repositório (público); só o hash no banco; QR/PDF ficam com o responsável. Trocar: `update painel_sg_qr_unidade set codigo_hash = encode(digest('NOVO','sha256'),'hex'), trocado_em = now() where unidade='u2';` e reimprimir.
 - Limite aceito (QR fixo basta): a trava é no front; quem fotografar o QR de uma unidade pode usá-lo de longe.
+
+## Login uma vez por dia (migration 14, 18/12/2026)
+- Decisão do responsável: a sessão NÃO dura mais 30 dias. `sg_login` grava `expira = sg_sessao_fim()`: o próximo corte das 04:00 (America/Fortaleza), com no mínimo 8 horas de vida. Passado o corte, `sg_retomar` falha e o painel pede usuário e senha. A migration também encurtou as sessões já abertas. Substitui a regra de 14/12 (30 dias total / 14 dias sem uso; o limite de 14 dias sem uso continua valendo, mas o corte diário vem antes). "Sair"/"Trocar de conta" continuam encerrando na hora.
+- Para mudar o horário do corte ou o mínimo: editar só `sg_sessao_fim()` (uma função). Opção futura discutida: regra mais rígida só para administrador/auditor (ex.: 4 h).
