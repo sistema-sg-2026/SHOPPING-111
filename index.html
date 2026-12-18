@@ -1121,8 +1121,25 @@ const DML_DEF=[['DML 1 - PA 1'],['DML 2 - PA 2'],['DML 3 - DOCA 2'],['DML 4 - AT
 const MOTIVOS=['Falta de material no DML','Local interditado','Equipe reduzida','Equipamento quebrado','Outro'];
 
 function blankFields(){return {por:'',status:'pendente',data:null,motivo:null,mc:'',mt:'',tarefas:{},sug:'',sat:0,fotos:[],nf:0,inline:false};}
+/* ===== MODO TREINAMENTO (18/12/2026): checklist reduzido para o teste dos supervisores (Michalany e Maria). Para voltar ao checklist completo: MODO_TREINO=false ===== */
+const MODO_TREINO=true;
+const TR_FEM=['Espelhos limpos','Lixeiras vazias','Piso limpo','Ambiente sem odores'];
+const TR_BASE=[
+ ['tr-01','u2','Praça de Alimentação','Praças de Alimentação - PA1 e PA2',['Piso limpo','Lixeiras vazias','Cadeiras e mesas organizadas']],
+ ['tr-02','u5','Portarias e Fachada','Portarias - 01, 02, 04 e 05',['Piso limpo','Lixeiras vazias','Vidros limpos']],
+ ['tr-03','u1','Mall','Mall - Entradas 01 a 04',['Lixeiras vazias','Piso limpo','Bancos, floreiras e lounges limpos e organizados']],
+ ['tr-04','u1','Mall','Mall - Área da Revitalização',['Lixeiras vazias','Piso limpo','Bancos, floreiras e lounges limpos e organizados']],
+ ['tr-05','u1','Banheiros','WC Átrio Superior (Feminino)',TR_FEM],
+ ['tr-06','u2','Banheiros','WC PA2 (Feminino)',TR_FEM],
+ ['tr-07','u4','Banheiros','WC Doca 02 (Feminino)',TR_FEM],
+ ['tr-08','u2','Banheiros','WC PA1 (Feminino)',TR_FEM],
+ ['tr-09','u1','Banheiros','WC Átrio Térreo (Feminino)',TR_FEM],
+ ['tr-10','u1','Banheiros','WC Acesso ADX (Feminino)',TR_FEM],
+ ['tr-11','u1','Banheiros','WC Setor 17 (Feminino)',TR_FEM]];
+const TR_PLANO={};TR_BASE.forEach(t=>{TR_PLANO[t[0]]=t[4];});
 function blankAmb(){
   const out=[];
+  if(MODO_TREINO){TR_BASE.forEach(t=>out.push(Object.assign({id:t[0],unidadeId:t[1],tipo:t[2],nome:t[3],freq:'Diária',enc:['e1','e4']},blankFields())));return out;}
   UNIDADES.forEach(u=>AMB_BASE[u.id].forEach((b,i)=>out.push(Object.assign({id:u.id+'-a'+i,unidadeId:u.id,tipo:b[0],nome:b[1],freq:b[2]||'Diária',enc:defEnc(b[1])},blankFields()))));
   return out;
 }
@@ -1136,7 +1153,7 @@ const PLANO_BASE={
  'Portarias e Fachada':['Limpar vidros e portas','Varrer e passar pano na entrada','Limpar balcão e mobiliário','Tirar poeira de letreiros e fachada','Esvaziar as lixeiras'],
  'Geral e Supervisão':['Conferir o cumprimento do plano da equipe','Vistoriar as áreas e registrar ocorrências','Verificar disponibilidade de materiais e EPIs','Validar os checklists do turno','Registrar pendências para o próximo turno'],
  'Espaço Família':['Higienizar brinquedos e mobiliário','Limpar o piso','Limpar fraldário e bancadas','Esvaziar as lixeiras','Repor insumos']};
-function plano(a){return S.planos&&S.planos[a.id]?S.planos[a.id]:(PLANO_BASE[a.tipo]||[]).map((t,i)=>({id:'p'+i,t:t}));}
+function plano(a){return S.planos&&S.planos[a.id]?S.planos[a.id]:(TR_PLANO[a.id]||PLANO_BASE[a.tipo]||[]).map((t,i)=>({id:'p'+i,t:t}));}
 /* Painel limpo: todos os checklists Pendente, DMLs sem itens e sem histórico */
 /* Itens que existem em quase todos os DMLs (ideal 1 e atual 0 até a contagem física) */
 function baseItens(dmls){const out=[];dmls.forEach(d=>['Floral','Perox','Papel higiênico','Saco de lixo'].forEach((n,k)=>out.push({id:'b_'+d.id+'_'+k,dmlId:d.id,nome:n,ideal:1,atual:0})));return out;}
@@ -1180,6 +1197,9 @@ function clearFotos(){Object.keys(FOTO).forEach(k=>delete FOTO[k]);idb().then(db
 function commitDay(){
   const rec={};
   S.ambientes.forEach(a=>{if(a.status&&a.status!=='pendente'){const r={por:a.por||'',status:a.status,data:a.data,motivo:a.motivo||null,mc:a.mc||'',mt:a.mt||'',tarefas:a.tarefas||{},sug:a.sug||'',sat:a.sat||0,nf:a.nf||0};if(a.inline&&a.fotos.length)r.fotos=a.fotos;rec[a.id]=r;}});
+  const ids=new Set(S.ambientes.map(a=>a.id)),velho=S.dias[UI.dia]||{};
+  Object.keys(velho).forEach(id=>{if(!ids.has(id))rec[id]=velho[id];});
+  S.ambientes.forEach(a=>{if(a.clr&&a.status==='pendente'&&!rec[a.id])rec[a.id]={status:'pendente',data:a.clr};});
   if(Object.keys(rec).length)S.dias[UI.dia]=rec;else delete S.dias[UI.dia];
 }
 function applyDay(dia){
@@ -1305,6 +1325,7 @@ function load(){
       if(!S.dias)S.dias={};if(!S.planos)S.planos={};if(!S.base){const have=new Set(S.itens.map(i=>i.dmlId+'|'+norm(i.nome)));baseItens(S.dmls).forEach(b=>{if(!have.has(b.dmlId+'|'+norm(b.nome)))S.itens.push(b);});S.base=1;}
       if(!Array.isArray(S.mov))S.mov=[];if(!S.cfg||typeof S.cfg!=='object')S.cfg={};S.cfg.prazo=Number.isFinite(S.cfg.prazo)?S.cfg.prazo:3;S.cfg.cob=Number.isFinite(S.cfg.cob)?S.cfg.cob:7;if(!Array.isArray(S.coment))S.coment=[];if(!Array.isArray(S.ocorr))S.ocorr=[];if(!S.almox||!Array.isArray(S.almox.itens))S.almox=null;if(!S.avatars)S.avatars={};if(!Array.isArray(S.pins))S.pins=[];if(!Array.isArray(S.equip))S.equip=[];if(!Array.isArray(S.dedet))S.dedet=[];['resid','event','audit'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});
       {const base=blankAmb(),have=new Set(S.ambientes.map(a=>a.id));base.forEach(b=>{if(!have.has(b.id))S.ambientes.push(b);});
+       S.ambientes=S.ambientes.filter(a=>MODO_TREINO?!!TR_PLANO[a.id]:!TR_PLANO[a.id]);
        S.ambientes.forEach(a=>{if(!Array.isArray(a.enc))a.enc=defEnc(a.nome);});
        const ord={};base.forEach((b,i)=>ord[b.id]=i);S.ambientes.sort((x,y)=>(ord[x.id]===undefined?999:ord[x.id])-(ord[y.id]===undefined?999:ord[y.id]));}
       /* DMLs com o local: acrescenta DML 5 e 6 e dá o nome com o local aos que ainda têm o nome padrão */
@@ -1800,7 +1821,7 @@ $('#stepDetail').addEventListener('click',async e=>{
   if(e.target.closest('[data-save]')){await saveRegistro(a);return;}
   if(e.target.closest('[data-clear]')){
     if(!await askConfirm('Limpar o registro de "'+a.nome+'" neste dia? O checklist volta para Pendente e as fotos, o plano marcado, a satisfação e a sugestão são apagados.','Limpar registro'))return;
-    delFotos(UI.dia,a.id,a.nf);Object.assign(a,blankFields());logEv('info',uniNome(a.unidadeId)+': '+a.nome+' voltou para Pendente.');save();UI.draft=null;UI.dirty=false;render();return;}
+    delFotos(UI.dia,a.id,a.nf);Object.assign(a,blankFields());a.clr=Date.now();logEv('info',uniNome(a.unidadeId)+': '+a.nome+' voltou para Pendente.');save();UI.draft=null;UI.dirty=false;render();return;}
 });
 $('#stepDetail').addEventListener('input',e=>{
   const d=UI.draft;if(!d||soVer(selAmb()))return;

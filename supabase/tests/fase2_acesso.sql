@@ -99,11 +99,16 @@ begin
       'event','[{"id":"v1","nome":"Evento ficticio"}]'::jsonb,
       'equipe','{"f":[{"id":"f1","nome":"RENOMEADO","st":"falta","mot":"x"},{"id":"f9","nome":"novo"}],"h":[{"f":"f1","st":"falta","de":"2026-12-01","ate":"2026-12-01"}]}'::jsonb))) then
     raise exception 'supervisor não gravou'; end if;
+  -- dia mesclado por local: cópia atrasada não apaga o registro novo de outro; o mais recente vence; tombstone limpa
+  perform sg_gravar(tk_sup, jsonb_build_object('t',5,'S',jsonb_build_object('dias','{"2026-12-02":{"x1":{"status":"limpo","data":1000},"x2":{"status":"nao","data":1000}}}'::jsonb)));
+  perform sg_gravar(tk_sup, jsonb_build_object('t',6,'S',jsonb_build_object('dias','{"2026-12-02":{"x3":{"status":"limpo","data":2000},"x2":{"status":"limpo","data":500}}}'::jsonb)));
+  perform sg_gravar(tk_sup, jsonb_build_object('t',7,'S',jsonb_build_object('dias','{"2026-12-02":{"x1":{"status":"pendente","data":3000}}}'::jsonb)));
   perform sg_gravar(tk_sup, jsonb_build_object('t',5,'S',jsonb_build_object('fx','{"n":5,"cfg":{}}'::jsonb)));  -- 'ver': ignorado em silêncio (cópia local desatualizada não pode derrubar o salvamento)
   perform sg_gravar(tk_sup, jsonb_build_object('t',5,'S',jsonb_build_object('cartas','{"x":2}'::jsonb)));
   reset role;
   select dados->'S' into d from painel_sg_estado where id='principal';
   if d->'dias' ? '2026-12-01' is not true then raise exception 'dias do supervisor não gravados'; end if;
+  if d->'dias'->'2026-12-02'->'x3'->>'status' <> 'limpo' or d->'dias'->'2026-12-02'->'x2'->>'status' <> 'nao' or d->'dias'->'2026-12-02'->'x1'->>'status' <> 'pendente' then raise exception 'mescla do dia: %', d->'dias'->'2026-12-02'; end if;
   if (d->'itens'->0->>'atual')::int <> 7 then raise exception 'estoque do supervisor'; end if;
   if d->'equip'->0->>'est' <> 'manut' or d->'equip'->0->>'nome' <> 'Equip Ficticio' then raise exception 'equip: só o estado muda: %', d->'equip'; end if;
   if jsonb_array_length(d->'almox'->'aj') <> 1 or jsonb_array_length(d->'almox'->'itens') <> 0 then raise exception 'almox: só aj entra: %', d->'almox'; end if;
