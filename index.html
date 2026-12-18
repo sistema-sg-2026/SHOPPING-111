@@ -1125,6 +1125,7 @@ function blankFields(){return {por:'',status:'pendente',data:null,motivo:null,mc
 /* ===== MODO TREINAMENTO (18/12/2026): checklist reduzido para o teste dos supervisores (Michalany e Maria). Para voltar ao checklist completo: MODO_TREINO=false ===== */
 const MODO_TREINO=true;
 const TR_FEM=['Espelhos limpos','Lixeiras vazias','Piso limpo','Ambiente sem odores'];
+const TR_DML=['Limpo e organizado','Materiais armazenados corretamente','Sem excesso de materiais'];
 const TR_BASE=[
  ['tr-01','u2','Praça de Alimentação','Praças de Alimentação - PA1 e PA2',['Piso limpo','Lixeiras vazias','Cadeiras e mesas organizadas']],
  ['tr-02','u5','Portarias e Fachada','Portarias - 01, 02, 04 e 05',['Piso limpo','Lixeiras vazias','Vidros limpos']],
@@ -1136,11 +1137,31 @@ const TR_BASE=[
  ['tr-08','u2','Banheiros','WC PA1 (Feminino)',TR_FEM],
  ['tr-09','u1','Banheiros','WC Átrio Térreo (Feminino)',TR_FEM],
  ['tr-10','u1','Banheiros','WC Acesso ADX (Feminino)',TR_FEM],
- ['tr-11','u1','Banheiros','WC Setor 17 (Feminino)',TR_FEM]];
+ ['tr-11','u1','Banheiros','WC Setor 17 (Feminino)',TR_FEM],
+ /* Auridete (e2) e Wagno (e3) */
+ ['tr-12','u4','Docas e Serviços','DML - Doca 01',TR_DML,['e2','e3']],
+ ['tr-13','u4','Docas e Serviços','DML - Doca 02',TR_DML,['e2','e3']],
+ ['tr-14','u2','Docas e Serviços','DML - PA2',TR_DML,['e2','e3']],
+ ['tr-15','u1','Docas e Serviços','DML - Átrio Térreo',TR_DML,['e2','e3']],
+ ['tr-16','u1','Docas e Serviços','DML - Átrio Superior',TR_DML,['e2','e3']],
+ ['tr-17','u1','Docas e Serviços','DML - Setor 17',TR_DML,['e2','e3']],
+ ['tr-18','u3','Estacionamento e Jardins','Estacionamento',['Área limpa','Lixeiras vazias','Gelo Baiano organizado'],['e2','e3']],
+ ['tr-19','u3','Estacionamento e Jardins','Jardim',['Grama com corte realizado','Poda realizada','Área limpa e organizada'],['e2','e3']],
+ ['tr-20','u5','Portarias e Fachada','Portarias - 06, 07 e 09',['Piso limpo','Lixeiras vazias','Vidros limpos'],['e2','e3']],
+ ['tr-21','u1','Mall','Mall Superior e Passarela',['Lixeiras vazias','Piso limpo','Bancos, floreiras e lounges limpos e organizados'],['e2','e3']],
+ ['tr-22','u4','Docas e Serviços','Corredores de Serviços e Docas - 01, 02, 04 e 06',['Sem teias de aranha','Piso limpo','Pias e bebedouros limpos','Ambiente organizado','Ambiente sem odores'],['e2','e3']],
+ ['tr-23','u4','Docas e Serviços','DL - Depósito de Lixo',['Área organizada','Sem excesso de materiais','Ambiente limpo','Áreas de acesso sem obstrução'],['e2','e3']],
+ ['tr-24','u1','Banheiros','WC Átrio Superior (Masculino)',TR_FEM,['e2','e3']],
+ ['tr-25','u2','Banheiros','WC PA2 (Masculino)',TR_FEM,['e2','e3']],
+ ['tr-26','u4','Banheiros','WC Doca 02 (Masculino)',TR_FEM,['e2','e3']],
+ ['tr-27','u2','Banheiros','WC PA1 (Masculino)',TR_FEM,['e2','e3']],
+ ['tr-28','u1','Banheiros','WC Átrio Térreo (Masculino)',TR_FEM,['e2','e3']],
+ ['tr-29','u1','Banheiros','WC Acesso ADX (Masculino)',TR_FEM,['e2','e3']],
+ ['tr-30','u1','Banheiros','WC Setor 17 (Masculino)',TR_FEM,['e2','e3']]];
 const TR_PLANO={};TR_BASE.forEach(t=>{TR_PLANO[t[0]]=t[4];});
 function blankAmb(){
   const out=[];
-  if(MODO_TREINO){TR_BASE.forEach(t=>out.push(Object.assign({id:t[0],unidadeId:t[1],tipo:t[2],nome:t[3],freq:'Diária',enc:['e1','e4']},blankFields())));return out;}
+  if(MODO_TREINO){TR_BASE.forEach(t=>out.push(Object.assign({id:t[0],unidadeId:t[1],tipo:t[2],nome:t[3],freq:'Diária',enc:t[5]||['e1','e4']},blankFields())));return out;}
   UNIDADES.forEach(u=>AMB_BASE[u.id].forEach((b,i)=>out.push(Object.assign({id:u.id+'-a'+i,unidadeId:u.id,tipo:b[0],nome:b[1],freq:b[2]||'Diária',enc:defEnc(b[1])},blankFields()))));
   return out;
 }
