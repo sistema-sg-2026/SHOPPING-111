@@ -1622,8 +1622,10 @@ function satTxt(){const l=ambs().filter(a=>a.sat>0);if(!l.length)return '';retur
 const SAT_LB=['Sem avaliação','Muito insatisfeito','Insatisfeito','Regular','Satisfeito','Muito satisfeito'];
 function draftFrom(a){return {id:a.id,status:a.status==='pendente'?'':a.status,mc:a.mc||'',mt:a.mt||'',tarefas:Object.assign({},a.tarefas),sug:a.sug||'',sat:a.sat||0,fotos:a.fotos.slice()};}
 /* Aba do checklist: limpo ou não, plano de limpeza, fotos, satisfação e sugestão */
+/* Supervisor vê o checklist de todos os encarregados, mas só edita o que é do seu encarregado (ou sem encarregado) */
+const soVer=a=>UI.dia!==UI.hoje||!!(SB_PAPEL==='supervisor'&&SB_QUEM&&a&&a.enc&&a.enc.length&&a.enc.indexOf(SB_QUEM)<0);
 function renderDetail(a){
-  const ro=UI.dia!==UI.hoje;
+  const ro=soVer(a);
   if(!UI.draft||UI.draft.id!==a.id)UI.draft=draftFrom(a);
   const d=UI.draft,dis=ro?' disabled':'',editing=UI.editPlano&&!ro,pl=editing?UI.planoDraft:plano(a),sv=ST_LB[a.status],carregando=!a.inline&&a.fotos.length<a.nf;
   const list=ambs(),ix=list.findIndex(x=>x.id===a.id),nx=list.slice(ix+1).concat(list.slice(0,ix)).find(x=>x.status==='pendente');
@@ -1653,7 +1655,7 @@ function renderDetail(a){
 async function leaveOk(){return !UI.dirty||await askConfirm('Há alterações não salvas neste checklist. Descartar?','Descartar alterações');}
 async function saveRegistro(a){
   const d=UI.draft,err=$('#dErr');
-  if(UI.dia!==UI.hoje){err.textContent='Dias anteriores são somente leitura.';return;}
+  if(soVer(a)){err.textContent=UI.dia!==UI.hoje?'Dias anteriores são somente leitura.':'Este checklist é de outro encarregado: você só pode ver.';return;}
   if(!UI.user){err.textContent='Entre com o seu nome e senha para registrar.';return;}
   if(!d.status){err.textContent='Informe se a limpeza foi realizada: Sim, está limpo ou Não está limpo.';return;}
   if(d.status==='nao'){
@@ -1676,7 +1678,6 @@ function selAmb(){return S.ambientes.find(x=>x.id===UI.sel);}
 /* Janela por cima da lista: escolhe o encarregado e confirma a senha (primeiro nome + @20) */
 function pedirAcesso(a,fixo){
   if(SB_PAPEL==='supervisor'){
-    if(fixo&&fixo!==SB_QUEM){toast('Você só acessa os seus próprios checklists.','bad');return Promise.resolve(false);}
     UI.user=SB_QUEM;return Promise.resolve(true);
   }
   return new Promise(res=>{
@@ -1687,7 +1688,7 @@ function pedirAcesso(a,fixo){
       body.innerHTML='<p class="note" style="margin-bottom:12px">Escolha o seu nome para '+(a?'abrir <b>'+esc(a.nome)+'</b>':'entrar no <b>Checklist de Limpeza</b>')+'. Vai ser pedida a sua senha.</p><div class="encpick">'+ENC_DEF.map(e=>'<button type="button" class="encbtn" data-pick="'+esc(e.id)+'"><span class="av">'+esc(e.nome.charAt(0))+'</span><span class="nm">'+esc(e.nome)+(a&&a.enc.indexOf(e.id)>=0?'<small>Responsável por este checklist</small>':'<small>Encarregado</small>')+'</span>'+ic('chev')+'</button>').join('')+(a?'':'<button type="button" class="encbtn" data-pick="admin"><span class="av">T</span><span class="nm">Todos os encarregados<small>Administrador - vê o setor inteiro</small></span>'+ic('chev')+'</button>')+'</div>';
     }
     function senha(id){
-      if(SB_PAPEL==='admin'){UI.user=id;fim(true);closeModal();return;}
+      if(SB_PAPEL==='admin'||SB_PAPEL==='auditor'){UI.user=id;fim(true);closeModal();return;}
       body.innerHTML='<div class="encsel"><span class="av">'+esc(encNome(id).charAt(0))+'</span><b>'+esc(encNome(id))+'</b></div><div class="fld"><label for="acPw">Senha</label><input class="inp" id="acPw" type="password" autocomplete="off" style="width:100%" aria-describedby="acErr"></div><div class="err" id="acErr" role="alert"></div><div class="acts" style="margin-top:12px;display:flex;gap:8px">'+(fixo?'':'<button type="button" class="btn" id="acVolta">Voltar</button>')+'<button type="button" class="btn btn-p" id="acOk">Entrar</button></div>';
       const pw=$('#acPw',body);setTimeout(()=>pw.focus(),30);
       const tenta=()=>{if(senhaOk(id,pw.value)){UI.user=id;fim(true);closeModal();}else{$('#acErr',body).textContent='Senha incorreta. Tente de novo.';pw.value='';pw.focus();}};
@@ -1699,7 +1700,7 @@ function pedirAcesso(a,fixo){
   });
 }
 /* Escolher uma pessoa no passo 1 (ou no filtro do topo) pede a senha uma vez; Todos/Sem encarregado não pedem */
-async function entrarTodos(){return UI.user==='admin'||await pedirAcesso(null,'admin');}
+async function entrarTodos(){if(SB_PAPEL==='supervisor'){UI.user=SB_QUEM;return true;}return UI.user==='admin'||await pedirAcesso(null,'admin');}
 /* Menu Checklist de Limpeza: escolhe o nome + senha; pessoa vê a própria lista, Todos (administrador) vê tudo */
 async function entrarLimpeza(){
   if(UI.view==='limpeza'&&!await leaveOk())return false;
@@ -1708,14 +1709,14 @@ async function entrarLimpeza(){
 }
 async function entrarPessoa(id){
   if(id==='todas'){if(!await entrarTodos())return false;UI.etapa=2;setFiltro('todas');return true;}
-  if(id!=='sem'&&UI.user!==id&&UI.user!=='admin'){if(!await pedirAcesso(null,id))return false;}
+  if(id!=='sem'&&UI.user!==id&&UI.user!=='admin'&&SB_PAPEL!=='supervisor'){if(!await pedirAcesso(null,id))return false;}
   UI.etapa=2;setFiltro(id);return true;
 }
 function resetLimpeza(){UI.etapa=1;UI.unid=null;UI.user=null;UI.sel=null;UI.draft=null;UI.dirty=false;UI.editPlano=false;UI.filtro='todas';$('#gFilter').value='todas';}
 function abrirAmb(id){const a=S.ambientes.find(x=>x.id===id);qrGarante(id).then(ok=>{if(ok)abrirAmb0(id);});}
 function abrirAmb0(id){UI.sel=id;UI.draft=null;UI.dirty=false;UI.editPlano=false;renderLimpeza();window.scrollTo(0,0);}
 $('#stepDetail').addEventListener('click',async e=>{
-  const a=selAmb();if(!a)return;const d=UI.draft,ro=UI.dia!==UI.hoje;
+  const a=selAmb();if(!a)return;const d=UI.draft,ro=soVer(a);
   if(e.target.closest('[data-back]')){if(!await leaveOk())return;UI.sel=null;UI.draft=null;UI.dirty=false;UI.editPlano=false;renderLimpeza();return;}
   if(e.target.closest('[data-trocar]')){if(!await leaveOk())return;if(await pedirAcesso(a))renderLimpeza();return;}
   const enb=e.target.closest('[data-enc]');if(enb){const i=a.enc.indexOf(enb.dataset.enc);if(i>=0)a.enc.splice(i,1);else a.enc.push(enb.dataset.enc);a.enc.sort();save();renderLimpeza();return;}
@@ -1740,13 +1741,13 @@ $('#stepDetail').addEventListener('click',async e=>{
     delFotos(UI.dia,a.id,a.nf);Object.assign(a,blankFields());logEv('info',uniNome(a.unidadeId)+': '+a.nome+' voltou para Pendente.');save();UI.draft=null;UI.dirty=false;render();return;}
 });
 $('#stepDetail').addEventListener('input',e=>{
-  const d=UI.draft;if(!d||UI.dia!==UI.hoje)return;
+  const d=UI.draft;if(!d||soVer(selAmb()))return;
   if(e.target.id==='dTxt'){d.mt=e.target.value;UI.dirty=true;}
   else if(e.target.id==='dSug'){d.sug=e.target.value;UI.dirty=true;}
   else if(e.target.classList.contains('ptxt')){UI.planoDraft[Number(e.target.dataset.pi)].t=e.target.value;}
 });
 $('#stepDetail').addEventListener('change',async e=>{
-  const d=UI.draft;if(!d||UI.dia!==UI.hoje)return;
+  const d=UI.draft;if(!d||soVer(selAmb()))return;
   if(e.target.dataset.task){d.tarefas[e.target.dataset.task]=e.target.checked;UI.dirty=true;e.target.closest('.task').classList.toggle('done',e.target.checked);}
   else if(e.target.id==='dFotos'){
     const files=Array.from(e.target.files||[]).filter(f=>/^image\//.test(f.type)).slice(0,8-d.fotos.length);
@@ -1765,7 +1766,7 @@ $('#btnRodada').onclick=async()=>{
   if(UI.dia!==UI.hoje)return;
   const esc1=UI.filtro==='todas'?'todos os encarregados':filtroNome();
   if(!await askConfirm('Limpar os registros de hoje ('+fmtDia(UI.dia)+') de '+esc1+'? Os checklists voltam para Pendente e as fotos e justificativas de hoje são apagadas. Os outros dias não são afetados.','Limpar hoje'))return;
-  ambs().forEach(a=>{delFotos(UI.dia,a.id,a.nf);Object.assign(a,blankFields());});UI.draft=null;UI.dirty=false;
+  ambs().filter(a=>!soVer(a)).forEach(a=>{delFotos(UI.dia,a.id,a.nf);Object.assign(a,blankFields());});UI.draft=null;UI.dirty=false;
   logEv('info','Registros de hoje limpos ('+esc1+').');save();render();toast('Registros de hoje limpos.');
 };
 function renderDayBar(){
