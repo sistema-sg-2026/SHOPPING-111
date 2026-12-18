@@ -141,3 +141,7 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 ## Login uma vez por dia (migration 14, 18/12/2026)
 - Decisão do responsável: a sessão NÃO dura mais 30 dias. `sg_login` grava `expira = sg_sessao_fim()`: o próximo corte das 04:00 (America/Fortaleza), com no mínimo 8 horas de vida. Passado o corte, `sg_retomar` falha e o painel pede usuário e senha. A migration também encurtou as sessões já abertas. Substitui a regra de 14/12 (30 dias total / 14 dias sem uso; o limite de 14 dias sem uso continua valendo, mas o corte diário vem antes). "Sair"/"Trocar de conta" continuam encerrando na hora.
 - Para mudar o horário do corte ou o mínimo: editar só `sg_sessao_fim()` (uma função). Opção futura discutida: regra mais rígida só para administrador/auditor (ex.: 4 h).
+
+## Trilha só do auditor e exclusão de conta (migration 16, 18/12/2026)
+- Decisão do responsável: o ADMINISTRADOR não vê mais a aba "Auditoria & Usuários" nem a trilha (`sg_adm_auditoria` só responde ao auditor; `viewOk('adm')` só para auditor). Substitui as frases anteriores de que o admin lê a trilha.
+- Botão vermelho "Excluir conta" por usuário (só auditor): abre modal que pede a SENHA DO PRÓPRIO AUDITOR (`sg_aud_usuario_excluir(tk, chave, senha)`). Senha errada não exclui e fica na trilha (`exclusao_senha_errada`). Exclui definitivamente conta, permissões individuais e sessões; a trilha mantém os registros e ganha `usuario_excluido` com o nome. Não exclui a si mesmo, a conta `entrada` nem o último auditor/admin ativo. Irreversível (sem backup da conta).

@@ -1156,7 +1156,7 @@ let sbT=null,SB_PW=null,SB_PAPEL=null,SB_QUEM=null,SB_LAST=0,SB_NIV={};
 const nivelMod=m=>SB_PAPEL==='admin'?'editar':(SB_NIV&&SB_NIV[m])||'nenhum';
 const podeVer=m=>nivelMod(m)!=='nenhum',podeEd=m=>nivelMod(m)==='editar';
 const VIEW_MOD={geral:'visao',bi:'bi',limpeza:'checklist',audit:'checklist',resid:'resid',event:'event',coment:'coment',estoque:'estoque',almox:'almox',equip:'equip',os:'os',equipe:'equipe',cartas:'cartas',dedet:'cartas',proc:'proc',adm:'usuarios'};
-const viewOk=v=>v==='adm'?(SB_PAPEL==='admin'||SB_PAPEL==='auditor'):!VIEW_MOD[v]||podeVer(VIEW_MOD[v]);
+const viewOk=v=>v==='adm'?SB_PAPEL==='auditor':!VIEW_MOD[v]||podeVer(VIEW_MOD[v]);
 function navPerfil(){
   $$('#nav button[data-view]').forEach(b=>{b.hidden=!viewOk(b.dataset.view);});
   let g=null,n=0;$$('#nav > *').forEach(el=>{if(el.classList.contains('nav-grp')){if(g)g.hidden=!n;g=el;n=0;}else if(!el.hidden)n++;});if(g)g.hidden=!n;
@@ -1473,14 +1473,13 @@ function render(){
 const ADM_PERFIL={admin:'Administrador',supervisor:'Supervisor',operacional:'Operacional',visitante:'Visitante',auditor:'Auditor'};
 const ADM_MODS=[['usuarios','Usuários'],['checklist','Checklist de limpeza e auditorias'],['resid','Gestão de resíduos'],['event','Eventos e apoio operacional'],['coment','Comentários e ocorrências'],['estoque','Estoque e DMLs'],['almox','Almoxarifado'],['equip','Equipamentos'],['os','Preventivas e OS'],['equipe','Equipe'],['cartas','Cartas de dedetização'],['proc','Processos e planta'],['bi','BI / Dashboard'],['visao','Visão geral']];
 const ADM_NIVEL={nenhum:'Sem acesso',ver:'Só ver',editar:'Ver e editar'};
-const ADM_ACAO={login_ok:'Login',login_falha:'Login com falha',usuario_bloqueado:'Conta bloqueada',usuario_desbloqueado:'Conta desbloqueada',senha_resetada:'Senha redefinida',sessao_encerrada:'Sessão encerrada',permissao_alterada:'Permissão alterada',usuario_criado:'Usuário criado',convite_criado:'Convite criado',convite_cancelado:'Convite cancelado',usuario_ativado:'Usuário ativado',usuario_desativado:'Usuário desativado',edicao_dados:'Edição de dados',acesso_negado:'Acesso negado',checklist_qr:'QR do checklist lido',checklist_qr_invalido:'QR do checklist inválido',troca_senha:'Troca de senha',cadastro:'Autocadastro',gravar:'Gravação (admin)',exportar:'Exportação',importar:'Importação',zerar_painel:'Painel zerado',excluir_item:'Exclusão de item',privacidade:'Privacidade'};
+const ADM_ACAO={login_ok:'Login',login_falha:'Login com falha',usuario_bloqueado:'Conta bloqueada',usuario_desbloqueado:'Conta desbloqueada',senha_resetada:'Senha redefinida',sessao_encerrada:'Sessão encerrada',permissao_alterada:'Permissão alterada',usuario_criado:'Usuário criado',convite_criado:'Convite criado',convite_cancelado:'Convite cancelado',usuario_ativado:'Usuário ativado',usuario_desativado:'Usuário desativado',usuario_excluido:'Usuário excluído',exclusao_senha_errada:'Exclusão negada (senha errada)',edicao_dados:'Edição de dados',acesso_negado:'Acesso negado',checklist_qr:'QR do checklist lido',checklist_qr_invalido:'QR do checklist inválido',troca_senha:'Troca de senha',cadastro:'Autocadastro',gravar:'Gravação (admin)',exportar:'Exportação',importar:'Importação',zerar_painel:'Painel zerado',excluir_item:'Exclusão de item',privacidade:'Privacidade'};
 UI.adm={sub:'usr',aud:{u:'',a:'',m:'',de:'',ate:''},L:null,A:null};
-const admErro=r=>({permissao:'Sem permissão.',existe:'Já existe um usuário com esse nome.',nome:'Use 3 a 20 letras, números, ponto, hífen ou _.',perfil:'Perfil inválido.',limite:'Limite de contas atingido.',alvo:'Usuário não encontrado ou não pode ser alterado.',ultimo_admin:'É preciso manter ao menos um administrador ativo.',modulo:'Módulo inválido.',nivel:'Nível inválido.',encarregado:'Escolha o encarregado do supervisor.',use_convite:'Use o convite: a pessoa cria o próprio usuário e senha.',limite:'Limite de convites pendentes atingido.'}[r&&r.erro]||'Não foi possível concluir (sem resposta do servidor).');
+const admErro=r=>({senha:'Senha incorreta. Nada foi excluído.',permissao:'Sem permissão.',existe:'Já existe um usuário com esse nome.',nome:'Use 3 a 20 letras, números, ponto, hífen ou _.',perfil:'Perfil inválido.',limite:'Limite de contas atingido.',alvo:'Usuário não encontrado ou não pode ser alterado.',ultimo_admin:'É preciso manter ao menos um administrador ativo.',modulo:'Módulo inválido.',nivel:'Nível inválido.',encarregado:'Escolha o encarregado do supervisor.',use_convite:'Use o convite: a pessoa cria o próprio usuário e senha.',limite:'Limite de convites pendentes atingido.'}[r&&r.erro]||'Não foi possível concluir (sem resposta do servidor).');
 const admQuando=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
 function renderAdm(){
   const v=$('#v-adm'),U=UI.adm;if(!v)return;
-  if(SB_PAPEL!=='admin'&&SB_PAPEL!=='auditor'){v.innerHTML='<div class="card"><p class="note">Somente o auditor e o administrador acessam esta área.</p></div>';return;}
-  if(SB_PAPEL==='admin'){U.sub='aud';if(!$('#admBody',v))v.innerHTML='<div class="stack"><p class="note">Trilha de auditoria (somente leitura). Usuários, acessos e senhas são gerenciados pelo perfil Auditor.</p><div id="admBody"></div></div>';admAuditoria();return;}
+  if(SB_PAPEL!=='auditor'){v.innerHTML='<div class="card"><p class="note">Somente o auditor acessa esta área.</p></div>';return;}
   if(!$('#admSub',v)){
     v.innerHTML='<div class="stack"><div class="eq-bar"><div class="seg" id="admSub" role="group" aria-label="Seção"><button data-v="usr">Usuários e permissões</button><button data-v="aud">Trilha de auditoria</button></div></div><div id="admBody"></div></div>';
     $('#admSub',v).onclick=e=>{const b=e.target.closest('button');if(!b)return;U.sub=b.dataset.v;renderAdm();};
@@ -1496,11 +1495,12 @@ async function admUsuarios(){
   const sit=u=>!u.ativo?'<span class="badge b-neutral">Desativado</span>':u.bloqueado?'<span class="badge b-bad">Bloqueado até '+esc(admQuando(u.bloq_ate))+'</span>':u.trocar?'<span class="badge b-neutral">Senha temporária</span>':'<span class="badge b-ok">Ativo</span>';
   const linhas=r.usuarios.map(u=>{const ex=Object.keys(u.perm||{}).length,eu=u.chave===SB_CH;
     return '<tr><td><b>'+esc(u.usuario||u.chave)+'</b>'+(eu?' <span class="note">(você)</span>':'')+'</td><td>'+esc(ADM_PERFIL[u.papel]||u.papel||'—')+(ex?' <span class="badge b-neutral" title="Este usuário tem permissões diferentes do padrão do perfil">+'+ex+' ajuste'+(ex>1?'s':'')+'</span>':'')+'</td><td>'+sit(u)+'</td><td>'+esc(admQuando(u.ultimo))+'</td><td class="num">'+u.sessoes+'</td><td class="n" style="white-space:nowrap">'+(eu?'<span class="note">—</span>':
-      '<button class="btn btn-sm" data-adm="perm" data-k="'+esc(u.chave)+'">Perfil e módulos</button> <button class="btn btn-sm" data-adm="reset" data-k="'+esc(u.chave)+'">Redefinir senha</button> '+(u.bloqueado?'<button class="btn btn-sm btn-p" data-adm="unlock" data-k="'+esc(u.chave)+'">Desbloquear</button> ':'')+(u.sessoes?'<button class="btn btn-sm" data-adm="kill" data-k="'+esc(u.chave)+'">Encerrar sessões</button> ':'')+'<button class="btn btn-sm" data-adm="ativo" data-k="'+esc(u.chave)+'" style="color:'+(u.ativo?'#b91c1c':'#15803d')+'">'+(u.ativo?'Desativar':'Ativar')+'</button>')+'</td></tr>';}).join('');
+      '<button class="btn btn-sm" data-adm="perm" data-k="'+esc(u.chave)+'">Perfil e módulos</button> <button class="btn btn-sm" data-adm="reset" data-k="'+esc(u.chave)+'">Redefinir senha</button> '+(u.bloqueado?'<button class="btn btn-sm btn-p" data-adm="unlock" data-k="'+esc(u.chave)+'">Desbloquear</button> ':'')+(u.sessoes?'<button class="btn btn-sm" data-adm="kill" data-k="'+esc(u.chave)+'">Encerrar sessões</button> ':'')+'<button class="btn btn-sm" data-adm="ativo" data-k="'+esc(u.chave)+'" style="color:'+(u.ativo?'#b91c1c':'#15803d')+'">'+(u.ativo?'Desativar':'Ativar')+'</button> <button class="btn btn-sm" data-adm="del" data-k="'+esc(u.chave)+'" style="color:#fff;background:#b91c1c;border-color:#b91c1c">Excluir conta</button>')+'</td></tr>';}).join('');
   box.innerHTML='<div class="card"><div class="eq-bar"><b>Usuários ('+r.usuarios.length+')</b><span class="grow"></span><button class="btn btn-p" id="admNovo" type="button">'+ic('plus')+'Convidar novo usuário</button></div><div class="tbl-wrap"><table><thead><tr><th>Usuário</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th>Sessões</th><th></th></tr></thead><tbody>'+linhas+'</tbody></table></div><p class="note">Bloqueio automático: 5 senhas erradas seguidas bloqueiam a conta por 30 minutos (o administrador desbloqueia na hora). Mudar perfil ou módulos encerra as sessões do usuário, e a regra vale no próximo acesso. O servidor confere o perfil em toda gravação e leitura: esconder uma aba na tela não é a proteção.</p></div><div class="card" id="admConv"></div>';
   $('#admNovo').onclick=admNovoUsuario;admConvites();
   box.onclick=async e=>{const b=e.target.closest('[data-adm]');if(!b)return;const k=b.dataset.k,u=UI.adm.L.usuarios.find(x=>x.chave===k);if(!u)return;
     if(b.dataset.adm==='perm')return admPermissoes(u);
+    if(b.dataset.adm==='del')return admExcluir(u);
     if(b.dataset.adm==='reset'){if(!await askConfirm('Gerar uma senha temporária para "'+(u.usuario||k)+'"? A senha atual deixa de valer e as sessões dele são encerradas.','Redefinir'))return;
       let x;try{x=await sbCall('sg_redefinir',{p_tk:SB_PW,p_chave:k,p_nova:null});}catch(er){x=null;}
       if(!x||!x.ok){toast(admErro(x),'bad');return;}
@@ -1513,6 +1513,16 @@ async function admUsuarios(){
       if(ok===true){toast(u.ativo?'Usuário desativado.':'Usuário ativado.','ok');renderAdm();}else toast('Não foi possível alterar (mantenha ao menos um administrador ativo).','bad');return;}
     let x;try{x=await sbCall(fn,args);}catch(er){x=null;}
     if(x&&x.ok){toast(msg,'ok');renderAdm();}else toast(admErro(x),'bad');};
+}
+function admExcluir(u){
+  const nome=u.usuario||u.chave;
+  const m=openModal({title:'Excluir conta permanentemente',body:'<p>Você vai excluir <b>'+esc(nome)+'</b> ('+esc(ADM_PERFIL[u.papel]||u.papel||'—')+') <b>para sempre</b>. A pessoa perde o acesso na hora e a conta não pode ser recuperada. Os registros na trilha de auditoria continuam.</p><p style="margin:10px 0 6px">Para confirmar, digite a <b>sua senha de auditor</b>:</p><input class="inp" id="exSenha" type="password" autocomplete="current-password" style="width:100%" aria-label="Sua senha de auditor"><div id="exErr" role="alert" style="color:#b91c1c;font-size:14px;min-height:20px;margin-top:6px"></div>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn" id="exOk" style="color:#fff;background:#b91c1c;border-color:#b91c1c">Excluir para sempre</button>'});
+  let busy=false;
+  const go=async()=>{if(busy)return;const pw=$('#exSenha',m).value;if(!pw){$('#exErr',m).textContent='Digite a sua senha.';return;}
+    busy=true;let x;try{x=await sbCall('sg_aud_usuario_excluir',{p_tk:SB_PW,p_chave:u.chave,p_senha:pw});}catch(e){x=null;}busy=false;
+    if(x&&x.ok){closeModal();toast('Conta de '+nome+' excluída.','ok');renderAdm();return;}
+    $('#exErr',m).textContent=admErro(x);$('#exSenha',m).value='';$('#exSenha',m).focus();};
+  $('#exOk',m).onclick=go;$('#exSenha',m).addEventListener('keydown',e=>{if(e.key==='Enter')go();});
 }
 async function admConvites(){
   const box=$('#admConv');if(!box)return;let r;try{r=await sbCall('sg_aud_convites',{p_tk:SB_PW});}catch(e){r=null;}

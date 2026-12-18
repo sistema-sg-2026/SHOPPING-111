@@ -15,6 +15,7 @@ begin
     ('t_oper',   extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_oper',   'operacional', false, true),
     ('vis_t1',   extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_vis',    'visitante',   false, true),
     ('aud_t1',   extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_aud',    'auditor',     false, true),
+    ('del_t1',   extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_del',    'visitante',   false, true),
     ('entrada',  extensions.crypt(lower(senha), extensions.gen_salt('bf',8)), 't_entrada','entrada',     false, true);
 
   delete from painel_sg_estado where id = 'principal';
@@ -66,7 +67,8 @@ begin
   if (sg_adm_usuarios(tk_adm)->>'ok') <> 'false' or (sg_adm_permissoes(tk_adm,'t_oper','{"coment":"nenhum"}'::jsonb)->>'ok') <> 'false' or (sg_adm_desbloquear(tk_adm,'t_oper')->>'ok') <> 'false'
      or (sg_adm_encerrar(tk_adm,'t_oper')->>'ok') <> 'false' or (sg_aud_convite_criar(tk_adm,'operacional',null,'{}'::jsonb,'x')->>'ok') <> 'false' or (sg_redefinir(tk_adm,'t_oper')->>'ok') <> 'false'
      or sg_usuario_status(tk_adm,'t_oper',false) is not false or sg_usuarios(tk_adm) is not null then raise exception 'admin gerenciou usuários/acessos/senhas'; end if;
-  if (sg_adm_auditoria(tk_adm)->>'ok') <> 'true' then raise exception 'admin deve ler a trilha'; end if;
+  if (sg_adm_auditoria(tk_adm)->>'ok') <> 'false' then raise exception 'admin nao pode ler a trilha'; end if;
+  if (sg_adm_auditoria(tk_aud)->>'ok') <> 'true' then raise exception 'auditor deve ler a trilha'; end if;
 
   -- ===== escrita =====
   if sg_gravar(tk_vis, jsonb_build_object('t',2,'S',jsonb_build_object('coment','[{"id":"c1","t":1}]'::jsonb))) then raise exception 'visitante gravou'; end if;
@@ -118,6 +120,12 @@ begin
   if sg_auditoria_ler(tk_sup,10) is not null then raise exception 'supervisor leu auditoria'; end if;
   if (sg_adm_usuario_salvar(tk_aud,null,'novo.op','operacional')->>'erro') <> 'use_convite' then raise exception 'criação direta deveria exigir convite'; end if;
   if (sg_usuario_criar(tk_aud,'novo.op')->>'erro') <> 'use_convite' then raise exception 'sg_usuario_criar'; end if;
+  -- exclusão permanente: só auditor, com a própria senha
+  if (sg_aud_usuario_excluir(tk_adm,'del_t1',senha)->>'erro') <> 'permissao' or (sg_aud_usuario_excluir(tk_sup,'del_t1',senha)->>'erro') <> 'permissao' then raise exception 'nao-auditor excluiu'; end if;
+  if (sg_aud_usuario_excluir(tk_aud,'del_t1','senha-errada')->>'erro') <> 'senha' or (sg_aud_usuario_excluir(tk_aud,'del_t1','')->>'erro') <> 'senha' then raise exception 'exclusao com senha errada'; end if;
+  if (sg_aud_usuario_excluir(tk_aud,'aud_t1',senha)->>'erro') <> 'alvo' or (sg_aud_usuario_excluir(tk_aud,'entrada',senha)->>'erro') <> 'alvo' or (sg_aud_usuario_excluir(tk_aud,'nao_existe',senha)->>'erro') <> 'alvo' then raise exception 'exclusao de alvo proibido'; end if;
+  if (sg_aud_usuario_excluir(tk_aud,'del_t1',senha)->>'ok') <> 'true' then raise exception 'exclusao valida recusada'; end if;
+  if (sg_login('t_del',senha)->>'ok') <> 'false' then raise exception 'conta excluida ainda entra'; end if;
   if (sg_adm_usuario_salvar(tk_aud,'t_oper',null,'coordenador')->>'erro') <> 'perfil' then raise exception 'perfil inválido aceito'; end if;
   if (sg_aud_convite_criar(tk_sup,'visitante',null,'{}'::jsonb,'x')->>'ok') <> 'false' then raise exception 'supervisor criou convite'; end if;
   if (sg_aud_convite_criar(tk_aud,'supervisor',null,'{}'::jsonb,'x')->>'erro') <> 'encarregado' then raise exception 'supervisor sem encarregado aceito'; end if;
