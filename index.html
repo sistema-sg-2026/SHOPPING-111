@@ -378,6 +378,61 @@ body:has(#maisSheet.open) #iaBtn,body:has(#maisSheet.open) #iaBox{display:none!i
 html[data-tema="dark"] #maisSheet{background:var(--bg,#0b1220)}html[data-tema="dark"] #maisSheet .ms-t b,html[data-tema="dark"] #maisGrid button,html[data-tema="dark"] #maisSheet .ms-s input{color:var(--ink,#f8fafc)}
 html[data-tema="dark"] #maisGrid button,html[data-tema="dark"] #maisSheet .ms-s,html[data-tema="dark"] #maisSheet .ms-x{background:var(--surface,#16213a)}
 }
+
+/* Celular: modo preencher o checklist (18/12/2026) - só o local aberto, botões grandes, Salvar fixo embaixo */
+.mob-nome,.mob-only{display:none}
+.opc>summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
+@media(max-width:600px){
+ body.cl-det .topbar,body.cl-det .hero,body.cl-det #hello,body.cl-det #dayBar,body.cl-det #clProg,body.cl-det #stepper,body.cl-det #tabbar,body.cl-det .mob-x,body.cl-det .mob-h,body.cl-det [data-next],body.cl-det .fq-lin{display:none!important}
+ body.cl-det .main,body.cl-det main{padding-top:8px!important}
+ body.cl-det .detail-bar{position:sticky;top:0;z-index:30;background:var(--bg,#eef3fb);padding:8px 2px;margin:0 -2px;align-items:center;flex-wrap:nowrap}
+ body.cl-det #iaBtn{display:none!important}
+ body.cl-det .detail>.card{padding:14px 12px 96px}
+ body.cl-det .detail .hd{margin-bottom:6px}
+ body.cl-det .detail .hd h4{font-size:17px}
+ body.cl-det .detail .form-sec{margin-top:16px}
+ body.cl-det .detail .form-sec>.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:none;padding:0}
+ body.cl-det .detail .form-sec>.seg button{min-height:56px;font-size:16px;font-weight:700;border-radius:14px;border:2px solid var(--line);background:#fff}
+ body.cl-det .detail .form-sec>.seg button[data-st=limpo][aria-pressed=true]{background:#16a34a;border-color:#16a34a;color:#fff}
+ body.cl-det .detail .form-sec>.seg button[data-st=nao][aria-pressed=true]{background:#dc2626;border-color:#dc2626;color:#fff}
+ body.cl-det .task{min-height:54px;padding:12px;font-size:16px}
+ body.cl-det .task input{width:26px;height:26px}
+ body.cl-det .detail .drop{padding:22px 12px;font-size:16px}
+ body.cl-det .detail .acts{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface,#fff);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(15,60,130,.16);display:flex;gap:8px;margin:0}
+ body.cl-det .detail .acts .btn-p{flex:1;min-height:52px;font-size:17px}
+ body.cl-det .detail .acts [data-clear]{min-height:52px}
+}
+
+/* Celular: lista e unidades do checklist enxutas (18/12/2026) */
+@media(max-width:600px){
+ .m-no{display:none}
+ body.cl-lista .hero,body.cl-lista #hello,body.cl-lista #clProg .legend,body.cl-lista #clProg .note,body.cl-lista #stepper .stp:nth-child(2),body.cl-lista #selTipo,body.cl-lista #btnRodada,body.cl-lista #dayBar .dayrow>*:not(.daylbl):not([data-dprev]):not([data-dnext]),body.cl-lista .rowb .rt>span:not(.encl){display:none!important}
+ body.cl-lista #dayBar{padding:8px 10px}
+ body.cl-lista #dayBar .dayrow{flex-wrap:nowrap;gap:6px}
+ body.cl-lista .daylbl{min-width:0;flex:1;justify-content:center;font-size:14px}
+ body.cl-lista #clProg{padding:10px 12px}
+ body.cl-lista #clProg .head{margin-bottom:6px}
+ body.cl-lista #clProg .head h3{font-size:14px!important}
+ body.cl-lista #clProg .head b{font-size:20px}
+ body.cl-lista #clProg .bar{height:8px}
+ body.cl-lista #stepper{padding:6px 12px}
+ body.cl-lista #stepper .stp{padding:4px 0;border:0;font-size:13px;flex-wrap:wrap}
+ body.cl-lista .unit-grid{gap:8px}
+ body.cl-lista .ucard{padding:10px 12px;gap:4px}
+ body.cl-lista .ucard .uh b{font-size:16px}
+ body.cl-lista .ucard .us{font-size:13px;margin:0}
+ body.cl-lista .ucard .us:nth-of-type(3),body.cl-lista .ucard .go{display:none}
+ body.cl-lista .ucard .bar{height:6px;margin-top:2px!important}
+ body.cl-lista .toolbar{gap:8px}
+ body.cl-lista #qAmb{flex:1 1 100%;min-width:0}
+ body.cl-lista #segStatus{width:100%;overflow-x:auto}
+ body.cl-lista .rows{gap:8px}
+ body.cl-lista .rowb{padding:10px 12px;min-height:0}
+ body.cl-lista .rowb .ti{width:34px;height:34px}
+ body.cl-lista .rowb .rt b{font-size:15px;line-height:1.25}
+ body.cl-lista .rowb .encl{font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ body.cl-lista .rowb .badge{font-size:11px;padding:3px 8px}
+}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -1402,6 +1457,7 @@ function renderKpis(){
 }
 function setSeg(id,v){$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
 function setView(v){
+  document.body.classList.remove('cl-det','cl-lista');
   if(v!=='limpeza'&&UI.view==='limpeza'&&qrTem(UI.sel)){UI.sel=null;UI.qrAbre=null;}
   if(!viewOk(v))v=Object.keys(VIEW_MOD).find(viewOk)||'geral';
   UI.view=v;
@@ -1596,11 +1652,13 @@ function renderLimpeza(){
   if(UI.sel&&qrPrecisa(UI.sel)){UI.sel=null;UI.draft=null;UI.dirty=false;}
   const selA=UI.sel&&UI.user?S.ambientes.find(a=>a.id===UI.sel&&inF(a)):null;if(!selA)UI.sel=null;
   const e2=UI.etapa===2;
-  $('#stepper').innerHTML='<div class="stp">'+ic('pin')+'<span>Passo 1 de 2 - Encarregado: <b>'+esc(filtroNome())+'</b></span>'+(e2?'<span style="margin-left:auto;display:flex;gap:8px">'+(UI.filtro==='todas'&&UI.unid?'<button class="btn btn-sm" data-alterar-unid>Alterar unidade</button>':'')+'<button class="btn btn-sm" data-alterar>Alterar encarregado</button></span>':'')+'</div><div class="stp'+(e2?' done':'')+'">'+ic(e2?'check':'list')+'<span>Passo 2 de 2 - Selecione um checklist'+(selA?': <b>'+esc(selA.nome)+'</b>':'')+'</span></div>';
+  $('#stepper').innerHTML='<div class="stp">'+ic('pin')+'<span><i class="m-no" style="font-style:normal">Passo 1 de 2 - </i>Encarregado: <b>'+esc(filtroNome())+'</b></span>'+(e2?'<span style="margin-left:auto;display:flex;gap:8px">'+(UI.filtro==='todas'&&UI.unid?'<button class="btn btn-sm" data-alterar-unid>Alterar unidade</button>':'')+'<button class="btn btn-sm" data-alterar>Alterar encarregado</button></span>':'')+'</div><div class="stp'+(e2?' done':'')+'">'+ic(e2?'check':'list')+'<span>Passo 2 de 2 - Selecione um checklist'+(selA?': <b>'+esc(selA.nome)+'</b>':'')+'</span></div>';
   const needUnit=e2&&UI.filtro==='todas'&&!UI.unid&&!selA;
   $('#stepUnits').classList.toggle('hide',!(UI.etapa===1||needUnit));
   $('#stepList').classList.toggle('hide',!e2||!!selA||needUnit);
   $('#stepDetail').classList.toggle('hide',!(e2&&selA));
+  document.body.classList.toggle('cl-lista',!!(UI.view==='limpeza'&&!(e2&&selA)));
+  document.body.classList.toggle('cl-det',!!(e2&&selA&&UI.view==='limpeza'));
   if(UI.etapa===1){
     const all=S.ambientes,lAll=all.some(a=>a.status==='nao')?'bad':(all.some(a=>a.status==='pendente')?'warn':'ok'),dAll=UNIDADES.some(u=>dmlStatus(u.id)==='bad')?'bad':(UNIDADES.some(u=>dmlStatus(u.id)==='warn')?'warn':'ok');
     const cards=ENC_DEF.map(e=>({id:e.id,nome:e.nome,A:S.ambientes.filter(a=>a.enc.indexOf(e.id)>=0)}));
@@ -1630,15 +1688,15 @@ function renderDetail(a){
   const d=UI.draft,dis=ro?' disabled':'',editing=UI.editPlano&&!ro,pl=editing?UI.planoDraft:plano(a),sv=ST_LB[a.status],carregando=!a.inline&&a.fotos.length<a.nf;
   const list=ambs(),ix=list.findIndex(x=>x.id===a.id),nx=list.slice(ix+1).concat(list.slice(0,ix)).find(x=>x.status==='pendente');
   const feitas=pl.filter(t=>d.tarefas[t.id]).length;
-  let h='<div class="detail-bar"><button class="btn" data-back>&#8249; Voltar à lista</button>'+(nx&&!UI.dirty&&!qrPrecisa(nx.id)?'<button class="btn" data-next="'+esc(nx.id)+'">Próximo pendente'+ic('chev')+'</button>':'')+'</div>';
+  let h='<div class="detail-bar"><button class="btn" data-back>&#8249; Voltar<span class="mob-h"> à lista</span></button><b class="mob-nome">'+esc(a.nome)+'</b>'+(nx&&!UI.dirty&&!qrPrecisa(nx.id)?'<button class="btn" data-next="'+esc(nx.id)+'">Próximo pendente'+ic('chev')+'</button>':'')+'</div>';
   h+='<div class="detail"><article class="card amb s-'+a.status+'"><div class="hd"><div class="ti">'+ic(TIPO_IC[a.tipo]||'list')+'</div><div><h4>'+esc(a.nome)+'</h4><div class="es">'+esc(subAmb(a))+'</div>'+(a.data?'<div class="es">Último registro: '+fmtDT(a.data)+(a.por?' · por '+esc(encNome(a.por)):'')+'</div>':'')+fqLinhaArea(a)+'</div><span class="badge '+sv[1]+'">'+sv[0]+'</span></div>';
-  h+='<div class="whobar">'+ic('users')+'<span>Registrando como <b>'+esc(encNome(UI.user))+'</b></span><button type="button" class="btn btn-sm" data-trocar>Trocar</button></div>';
-  h+='<div class="form-sec"><h5>Encarregados deste checklist</h5><div class="chips encchips">'+ENC_DEF.map(e=>'<button type="button" data-enc="'+esc(e.id)+'" aria-pressed="'+(a.enc.indexOf(e.id)>=0)+'">'+esc(e.nome)+'</button>').join('')+'</div></div>';
+  h+='<div class="whobar mob-x">'+ic('users')+'<span>Registrando como <b>'+esc(encNome(UI.user))+'</b></span><button type="button" class="btn btn-sm" data-trocar>Trocar</button></div>';
+  h+='<div class="form-sec mob-x"><h5>Encarregados deste checklist</h5><div class="chips encchips">'+ENC_DEF.map(e=>'<button type="button" data-enc="'+esc(e.id)+'" aria-pressed="'+(a.enc.indexOf(e.id)>=0)+'">'+esc(e.nome)+'</button>').join('')+'</div></div>';
   if(ro)h+='<div class="alertbox" style="background:#fffbeb;border-color:#fde68a;color:#92400e">'+ic('clock')+'<div>'+(a.status==='pendente'?'Sem registro neste dia.':'Registro de '+fmtDia(UI.dia)+', somente leitura.')+'</div></div>';
   h+='<div class="form-sec"><h5>A limpeza foi realizada?</h5><div class="seg" role="group" aria-label="Situação da limpeza"><button type="button" data-st="limpo" aria-pressed="'+(d.status==='limpo')+'"'+dis+'>Sim, está limpo</button><button type="button" data-st="nao" aria-pressed="'+(d.status==='nao')+'"'+dis+'>Não está limpo</button></div>';
   if(d.status==='nao')h+='<h5 style="margin-top:14px">Por que não foi limpo? (obrigatório)</h5><div class="chips" id="chips">'+MOTIVOS.map(x=>'<button type="button" data-m="'+esc(x)+'" aria-pressed="'+(d.mc===x)+'"'+dis+'>'+esc(x)+'</button>').join('')+'</div><textarea class="inp" id="dTxt" style="margin-top:10px;width:100%" placeholder="Descreva o que impediu a limpeza (obrigatório se o motivo for Outro)"'+dis+'>'+esc(d.mt)+'</textarea>';
   h+='</div>';
-  h+='<div class="form-sec"><div class="sec-title" style="margin-bottom:8px"><h5 style="margin:0">Plano de limpeza <span class="note">('+feitas+' de '+pl.length+' tarefas feitas)</span></h5>'+(ro?'':'<button type="button" class="btn btn-sm" data-editplano>'+(editing?'Concluir edição':'Editar plano')+'</button>')+'</div>';
+  h+='<div class="form-sec"><div class="sec-title" style="margin-bottom:8px"><h5 style="margin:0">Plano de limpeza <span class="note">('+feitas+' de '+pl.length+' tarefas feitas)</span></h5>'+(ro?'':'<button type="button" class="btn btn-sm mob-x" data-editplano>'+(editing?'Concluir edição':'Editar plano')+'</button>')+'</div>';
   if(editing){
     h+='<p class="note" style="margin-bottom:8px">As mudanças valem para este checklist em todos os dias.</p>'+pl.map((t,k)=>'<div class="planedit"><input class="inp ptxt" data-pi="'+k+'" value="'+esc(t.t)+'" maxlength="90" aria-label="Tarefa '+(k+1)+'" style="flex:1"><button type="button" class="ibtn del" data-delp="'+k+'" aria-label="Remover tarefa">'+ic('x')+'</button></div>').join('')+'<div class="planedit"><input class="inp" id="pNew" placeholder="Nova tarefa" maxlength="90" style="flex:1"><button type="button" class="btn btn-sm" data-addp>'+ic('plus')+'Adicionar</button></div><button type="button" class="btn btn-sm" data-resetplano>Restaurar plano padrão</button>';
   }else h+=pl.length?'<div class="stack" style="gap:8px">'+pl.map(t=>'<label class="task'+(d.tarefas[t.id]?' done':'')+'"><input type="checkbox" data-task="'+esc(t.id)+'"'+(d.tarefas[t.id]?' checked':'')+dis+'> <span>'+esc(t.t)+'</span></label>').join('')+'</div>':'<p class="note">Nenhuma tarefa no plano. Use "Editar plano" para cadastrar.</p>';
@@ -1646,8 +1704,8 @@ function renderDetail(a){
   h+='<div class="form-sec"><h5>Fotos <span class="note">(obrigatório pelo menos 1, tanto para Limpo quanto para Não Limpo)</span></h5>'+
     (d.fotos.length?'<div class="photos">'+d.fotos.map((f,k)=>'<div class="ph"><img src="'+imgOk(f)+'" alt="Foto '+(k+1)+' de '+esc(a.nome)+'" data-zoom="'+k+'">'+(ro?'':'<button type="button" class="rm" data-rmfoto="'+k+'" aria-label="Remover foto '+(k+1)+'">'+ic('x')+'</button>')+'</div>').join('')+'</div>':(carregando?'<p class="note">Carregando fotos...</p>':'<p class="note">Nenhuma foto anexada.</p>'))+
     (ro||d.fotos.length>=8?'':'<label class="drop" for="dFotos" style="margin-top:10px">'+ic('cam')+' <b>Adicionar fotos ou tirar com a câmera</b><br><span class="note">Até 8 fotos. JPG, PNG ou WebP</span><input id="dFotos" type="file" accept="image/*" multiple></label>')+'</div>';
-  h+='<div class="form-sec"><h5>Satisfação com a limpeza</h5><div class="stars" role="group" aria-label="Satisfação de 1 a 5">'+[1,2,3,4,5].map(n=>'<button type="button" class="star'+(d.sat>=n?' on':'')+'" data-sat="'+n+'" aria-label="'+n+' de 5: '+SAT_LB[n]+'" aria-pressed="'+(d.sat===n)+'"'+dis+'>'+ic('star')+'</button>').join('')+'<span class="note" style="margin-left:8px">'+SAT_LB[d.sat]+'</span></div></div>';
-  h+='<div class="form-sec"><h5>Sugestão <span class="note">(opcional)</span></h5><textarea class="inp" id="dSug" style="width:100%" placeholder="Escreva uma sugestão de melhoria para este local"'+dis+'>'+esc(d.sug)+'</textarea></div>';
+  h+='<details class="form-sec opc"'+(window.matchMedia('(max-width:600px)').matches?'':' open')+'><summary>Satisfação e sugestão <span class="note">(opcional)</span></summary><h5 style="margin-top:10px">Satisfação com a limpeza</h5><div class="stars" role="group" aria-label="Satisfação de 1 a 5">'+[1,2,3,4,5].map(n=>'<button type="button" class="star'+(d.sat>=n?' on':'')+'" data-sat="'+n+'" aria-label="'+n+' de 5: '+SAT_LB[n]+'" aria-pressed="'+(d.sat===n)+'"'+dis+'>'+ic('star')+'</button>').join('')+'<span class="note" style="margin-left:8px">'+SAT_LB[d.sat]+'</span></div>';
+  h+='<h5 style="margin-top:14px">Sugestão</h5><textarea class="inp" id="dSug" style="width:100%" placeholder="Escreva uma sugestão de melhoria para este local"'+dis+'>'+esc(d.sug)+'</textarea></details>';
   h+='<div class="err" id="dErr" role="alert"></div>';
   if(!ro)h+='<div class="acts"><button type="button" class="btn btn-p" data-save'+(carregando?' disabled':'')+'>'+ic('check')+'Salvar registro</button>'+(a.status!=='pendente'?'<button type="button" class="btn" data-clear>'+ic('rot')+'Limpar registro</button>':'')+'</div>'+(UI.dirty?'<p class="note">Há alterações ainda não salvas.</p>':'');
   $('#stepDetail').innerHTML=h+'</article></div>';
