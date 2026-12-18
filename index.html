@@ -405,7 +405,7 @@ html[data-tema="dark"] #maisGrid button,html[data-tema="dark"] #maisSheet .ms-s,
 
 /* Celular: lista e unidades do checklist enxutas (18/12/2026) */
 @media(max-width:600px){
- .m-no{display:none}
+ .m-no,.grid2b.m-no{display:none!important}
  body.cl-lista .hero,body.cl-lista #hello,body.cl-lista #clProg .legend,body.cl-lista #clProg .note,body.cl-lista #stepper .stp:nth-child(2),body.cl-lista #selTipo,body.cl-lista #btnRodada,body.cl-lista #dayBar .dayrow>*:not(.daylbl):not([data-dprev]):not([data-dnext]),body.cl-lista .rowb .rt>span:not(.encl){display:none!important}
  body.cl-lista #dayBar{padding:8px 10px}
  body.cl-lista #dayBar .dayrow{flex-wrap:nowrap;gap:6px}
@@ -4474,8 +4474,8 @@ function renderGeral(){
    statCard('tone-purple','act',c.sId?pct(c.sAt,c.sId)+'%':'-','Cobertura do estoque','Soma atual sobre soma ideal',['Cobertura',Math.min(100,pct(c.sAt,c.sId)),'f-blue'])+'</div>'+
   '<div class="grid2"><div class="card"><div class="sec-title"><div><h3>Conformidade por encarregado</h3><p>Checklists de cada pessoa auditados como Limpo</p></div></div>'+rows+
    '<div class="mini4"><div class="mini tone-green">'+ic('check')+'<b>'+c.limpo+'</b><span>Limpos</span></div><div class="mini tone-blue">'+ic('clock')+'<b>'+c.pend+'</b><span>Pendentes</span></div><div class="mini tone-red">'+ic('alert')+'<b>'+c.nao+'</b><span>Não limpos</span></div><div class="mini tone-amber">'+ic('box')+'<b>'+(c.falta+c.baixo)+'</b><span>Itens com alerta</span></div></div></div>'+
-   '<div class="card"><div class="sec-title"><div><h3>Atividade ao vivo</h3><p>Últimos eventos do setor</p></div><span class="badge b-ok">● Ao vivo</span></div><ul class="feed">'+feed+'</ul></div></div>'+
-  '<div class="grid2b"><div class="card"><div class="sec-title"><div><h3>Ações rápidas</h3><p>Tarefas mais usadas</p></div></div><div class="qa">'+
+   '<div class="card m-no"><div class="sec-title"><div><h3>Atividade ao vivo</h3><p>Últimos eventos do setor</p></div><span class="badge b-ok">● Ao vivo</span></div><ul class="feed">'+feed+'</ul></div></div>'+
+  '<div class="grid2b m-no"><div class="card"><div class="sec-title"><div><h3>Ações rápidas</h3><p>Tarefas mais usadas</p></div></div><div class="qa">'+
    '<button class="q1" data-go="limpeza">'+ic('clip')+'Auditar limpeza<small>Abrir checklists</small></button>'+
    '<button class="q2" data-go="estoque">'+ic('box')+'Ajustar estoque<small>Entradas e saídas</small></button>'+
    '<button class="q3" data-go="estoque" data-imp="1">'+ic('down')+'Contagem física<small>Exportar ou importar CSV</small></button>'+
