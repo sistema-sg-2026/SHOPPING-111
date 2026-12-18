@@ -145,3 +145,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 ## Trilha só do auditor e exclusão de conta (migration 16, 18/12/2026)
 - Decisão do responsável: o ADMINISTRADOR não vê mais a aba "Auditoria & Usuários" nem a trilha (`sg_adm_auditoria` só responde ao auditor; `viewOk('adm')` só para auditor). Substitui as frases anteriores de que o admin lê a trilha.
 - Botão vermelho "Excluir conta" por usuário (só auditor): abre modal que pede a SENHA DO PRÓPRIO AUDITOR (`sg_aud_usuario_excluir(tk, chave, senha)`). Senha errada não exclui e fica na trilha (`exclusao_senha_errada`). Exclui definitivamente conta, permissões individuais e sessões; a trilha mantém os registros e ganha `usuario_excluido` com o nome. Não exclui a si mesmo, a conta `entrada` nem o último auditor/admin ativo. Irreversível (sem backup da conta).
+
+- **QR desligado temporariamente (18/12/2026)**: durante o teste do checklist pelos supervisores, a constante `QR_ATIVO=false` (perto de `qrPrecisa` no index.html) dispensa o QR/tag ao abrir os locais. Banco, tabela de hashes, modal e PDFs seguem prontos. Para religar: trocar para `true` e publicar.
