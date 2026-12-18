@@ -1402,6 +1402,7 @@ function renderKpis(){
 }
 function setSeg(id,v){$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
 function setView(v){
+  if(v!=='limpeza'&&UI.view==='limpeza'&&qrTem(UI.sel)){UI.sel=null;UI.qrAbre=null;}
   if(!viewOk(v))v=Object.keys(VIEW_MOD).find(viewOk)||'geral';
   UI.view=v;
   $$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));
@@ -1416,16 +1417,16 @@ function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').class
 function setFiltro(id){UI.filtro=id;UI.unid=null;UI.sel=null;UI.draft=null;UI.dirty=false;if(id!=='todas')UI.etapa=2;$('#gFilter').value=id;save();render();}
 /* ===== QR do checklist: encarregado/operacional só inicia o checklist do dia depois de ler o QR fixo ===== */
 try{const qp=new URLSearchParams(location.search).get('qr');if(qp){sessionStorage.setItem('pgsg_qr_pend',qp.slice(0,40));history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
-const qrLib=()=>{try{const o=JSON.parse(localStorage.getItem('pgsg_qr')||'null');return o&&o.k===SB_CH&&o.d===hojeStr()&&Array.isArray(o.u)?o.u:[];}catch(e){return[];}};
+/* A leitura do QR vale só para o local aberto agora (UI.qrAbre). Saiu do local, da aba ou do dia: pede o QR de novo. */
 /* confere o código no servidor; devolve a unidade (e a libera hoje) ou null */
 async function qrChecar(c){let un=null;try{un=await sbCall('sg_qr_validar',{p_tk:SB_PW,p_codigo:c});}catch(e){}
-  if(typeof un==='string'&&S.ambientes.some(x=>x.id===un)){const l=qrLib();if(!l.includes(un))l.push(un);try{localStorage.setItem('pgsg_qr',JSON.stringify({k:SB_CH,d:hojeStr(),u:l}));}catch(e){}return un;}
+  if(typeof un==='string'&&S.ambientes.some(x=>x.id===un)){UI.qrAbre=un;return un;}
   return null;}
 const qrCodigoDe=t=>{t=String(t||'').trim();try{const q=new URL(t).searchParams.get('qr');if(q)return q;}catch(e){}return t;};
 /* Quem registra o checklist de HOJE precisa ler o QR (ou digitar a tag) da unidade antes de começar as anotações */
 const qrTem=id=>/^u[0-9]{1,2}-a[0-9]{1,3}$/.test(id||'');
 const ambNome=id=>{const a=S.ambientes.find(x=>x.id===id);return a?a.nome:'este local';};
-const qrPrecisa=id=>qrTem(id)&&podeEd('checklist')&&UI.dia===hojeStr()&&!qrLib().includes(id);
+const qrPrecisa=id=>qrTem(id)&&podeEd('checklist')&&UI.dia===hojeStr()&&!(UI.qrAbre===id&&UI.sel===id);
 function qrGarante(un){
   if(!qrPrecisa(un))return Promise.resolve(true);
   return new Promise(res=>{
@@ -1590,6 +1591,7 @@ function renderLimpeza(){
    '<div class="bar" role="progressbar" aria-valuenow="'+L+'" aria-valuemin="0" aria-valuemax="100" aria-label="Conformidade da limpeza"><i class="f-green" style="width:'+L+'%"></i><i class="f-red" style="width:'+N+'%"></i><i class="f-gray" style="width:'+P+'%"></i></div>'+
    '<div class="legend"><span><i style="background:#16a34a"></i>Limpo: '+c.limpo+'</span><span><i style="background:#dc2626"></i>Não Limpo: '+c.nao+'</span><span><i style="background:#cbd5e1"></i>Pendente: '+c.pend+'</span><span>Total: '+c.tot+' checklists</span>'+satTxt()+'</div>';
   setSeg('segStatus',UI.stAmb);renderDayBar();
+  if(UI.sel&&qrPrecisa(UI.sel)){UI.sel=null;UI.draft=null;UI.dirty=false;}
   const selA=UI.sel&&UI.user?S.ambientes.find(a=>a.id===UI.sel&&inF(a)):null;if(!selA)UI.sel=null;
   const e2=UI.etapa===2;
   $('#stepper').innerHTML='<div class="stp">'+ic('pin')+'<span>Passo 1 de 2 - Encarregado: <b>'+esc(filtroNome())+'</b></span>'+(e2?'<span style="margin-left:auto;display:flex;gap:8px">'+(UI.filtro==='todas'&&UI.unid?'<button class="btn btn-sm" data-alterar-unid>Alterar unidade</button>':'')+'<button class="btn btn-sm" data-alterar>Alterar encarregado</button></span>':'')+'</div><div class="stp'+(e2?' done':'')+'">'+ic(e2?'check':'list')+'<span>Passo 2 de 2 - Selecione um checklist'+(selA?': <b>'+esc(selA.nome)+'</b>':'')+'</span></div>';
@@ -1624,7 +1626,7 @@ function renderDetail(a){
   const d=UI.draft,dis=ro?' disabled':'',editing=UI.editPlano&&!ro,pl=editing?UI.planoDraft:plano(a),sv=ST_LB[a.status],carregando=!a.inline&&a.fotos.length<a.nf;
   const list=ambs(),ix=list.findIndex(x=>x.id===a.id),nx=list.slice(ix+1).concat(list.slice(0,ix)).find(x=>x.status==='pendente');
   const feitas=pl.filter(t=>d.tarefas[t.id]).length;
-  let h='<div class="detail-bar"><button class="btn" data-back>&#8249; Voltar à lista</button>'+(nx&&!UI.dirty?'<button class="btn" data-next="'+esc(nx.id)+'">Próximo pendente'+ic('chev')+'</button>':'')+'</div>';
+  let h='<div class="detail-bar"><button class="btn" data-back>&#8249; Voltar à lista</button>'+(nx&&!UI.dirty&&!qrPrecisa(nx.id)?'<button class="btn" data-next="'+esc(nx.id)+'">Próximo pendente'+ic('chev')+'</button>':'')+'</div>';
   h+='<div class="detail"><article class="card amb s-'+a.status+'"><div class="hd"><div class="ti">'+ic(TIPO_IC[a.tipo]||'list')+'</div><div><h4>'+esc(a.nome)+'</h4><div class="es">'+esc(subAmb(a))+'</div>'+(a.data?'<div class="es">Último registro: '+fmtDT(a.data)+(a.por?' · por '+esc(encNome(a.por)):'')+'</div>':'')+fqLinhaArea(a)+'</div><span class="badge '+sv[1]+'">'+sv[0]+'</span></div>';
   h+='<div class="whobar">'+ic('users')+'<span>Registrando como <b>'+esc(encNome(UI.user))+'</b></span><button type="button" class="btn btn-sm" data-trocar>Trocar</button></div>';
   h+='<div class="form-sec"><h5>Encarregados deste checklist</h5><div class="chips encchips">'+ENC_DEF.map(e=>'<button type="button" data-enc="'+esc(e.id)+'" aria-pressed="'+(a.enc.indexOf(e.id)>=0)+'">'+esc(e.nome)+'</button>').join('')+'</div></div>';
