@@ -410,6 +410,10 @@ html[data-tema="dark"] #maisGrid button,html[data-tema="dark"] #maisSheet .ms-s,
  body.cl-lista #dayBar{padding:8px 10px}
  body.cl-lista #dayBar .dayrow{flex-wrap:nowrap;gap:6px}
  body.cl-lista .daylbl{min-width:0;flex:1;justify-content:center;font-size:14px}
+ body.cl-lista #clProg,body.cl-lista #stepper:not(:has(button)){display:none!important}
+ body.cl-lista #stepper .stp:first-child>svg,body.cl-lista #stepper .stp:first-child>span:first-of-type{display:none}
+ body.cl-lista #stepper .stp:first-child>span:last-child{margin:0!important;width:100%}
+ body.cl-lista #stepper .stp:first-child>span:last-child .btn{flex:1}
  body.cl-lista #clProg{padding:10px 12px}
  body.cl-lista #clProg .head{margin-bottom:6px}
  body.cl-lista #clProg .head h3{font-size:14px!important}
