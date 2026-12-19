@@ -440,6 +440,43 @@ html[data-tema="dark"] #maisGrid button,html[data-tema="dark"] #maisSheet .ms-s,
  body.cl-lista .rowb .encl{font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
  body.cl-lista .rowb .badge{font-size:11px;padding:3px 8px}
 }
+/* Mobile: paleta mais rica (só celular, tema claro; o escuro mantém o seu) */
+@media(max-width:600px){
+ html:not([data-tema="dark"]) body{background:linear-gradient(180deg,#dbe9ff 0%,#eef3fc 38%,#fdf1e6 100%) fixed}
+ html:not([data-tema="dark"]) .hero{background:linear-gradient(135deg,#2563eb 0%,#1d3f94 55%,#6d28d9 120%)!important;box-shadow:0 14px 30px rgba(37,99,235,.35)!important}
+ .stat .ico{color:#fff!important;box-shadow:0 6px 14px rgba(0,0,0,.16)}
+ .stat .ico.tone-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8)!important}
+ .stat .ico.tone-green{background:linear-gradient(135deg,#22c55e,#15803d)!important}
+ .stat .ico.tone-red{background:linear-gradient(135deg,#f87171,#dc2626)!important}
+ .stat .ico.tone-amber{background:linear-gradient(135deg,#fbbf24,#ea7a0a)!important}
+ .stat .ico.tone-purple{background:linear-gradient(135deg,#a78bfa,#7c3aed)!important}
+ html:not([data-tema="dark"]) .card.stat:has(.tone-blue){background:linear-gradient(160deg,#fff 40%,#e3eeff);border-top:3px solid #3b82f6}
+ html:not([data-tema="dark"]) .card.stat:has(.tone-green){background:linear-gradient(160deg,#fff 40%,#dcf8e6);border-top:3px solid #22c55e}
+ html:not([data-tema="dark"]) .card.stat:has(.tone-red){background:linear-gradient(160deg,#fff 40%,#ffe3e1);border-top:3px solid #ef4444}
+ html:not([data-tema="dark"]) .card.stat:has(.tone-amber){background:linear-gradient(160deg,#fff 40%,#ffefcf);border-top:3px solid #f59e0b}
+ html:not([data-tema="dark"]) .card.stat:has(.tone-purple){background:linear-gradient(160deg,#fff 40%,#efe6ff);border-top:3px solid #8b5cf6}
+ html:not([data-tema="dark"]) .card.stat:has(.tone-blue) .big{color:#1d4ed8}
+ html:not([data-tema="dark"]) .card.stat:has(.tone-green) .big{color:#15803d}
+ html:not([data-tema="dark"]) .card.stat:has(.tone-red) .big{color:#dc2626}
+ html:not([data-tema="dark"]) .card.stat:has(.tone-amber) .big{color:#c2650a}
+ html:not([data-tema="dark"]) .card.stat:has(.tone-purple) .big{color:#6d28d9}
+ /* listas (locais, unidades) com faixa colorida */
+ html:not([data-tema="dark"]) .rowb,html:not([data-tema="dark"]) .ucard{border-left:5px solid #3b82f6;background:linear-gradient(90deg,#f0f6ff,#fff 45%)}
+ .rowb .ti{background:linear-gradient(135deg,#3b82f6,#1d4ed8)!important;color:#fff!important}
+ /* selos mais vivos */
+ .badge.b-ok{background:#16a34a!important;color:#fff!important}
+ .badge.b-bad{background:#e11d48!important;color:#fff!important}
+ .badge.b-warn{background:#f59e0b!important;color:#3b2300!important}
+ .badge.b-neutral{background:#e0e7ff!important;color:#3730a3!important}
+ /* barra inferior */
+ #tabbar{background:linear-gradient(180deg,#fff,#eef4ff)}
+ #tabbar button[aria-current="page"]{background:linear-gradient(135deg,#2563eb,#1d4ed8)!important;color:#fff!important;box-shadow:0 6px 14px rgba(37,99,235,.4)}
+ #tabbar button:not([aria-current="page"]) .ic{color:#3b6fd0}
+ /* barras de progresso */
+ .bar i{background:linear-gradient(90deg,#22c55e,#10b981)}
+ .bar i.warn{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+ .bar i.bad{background:linear-gradient(90deg,#f87171,#e11d48)}
+}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
