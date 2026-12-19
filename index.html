@@ -735,6 +735,7 @@ td.n,th.n{text-align:right}
 .drop{border:2px dashed #93c5fd;background:#eff6ff;border-radius:12px;padding:18px;text-align:center;color:#1e3a8a;cursor:pointer;display:block}
 .drop:hover{background:#dbeafe}
 .drop input{display:none}
+.fotoBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.fotoBtns .drop{padding:14px 8px}
 .prev{display:none;max-height:240px;max-width:100%;border-radius:10px;margin:0 auto;border:1px solid var(--line)}
 .err{color:var(--bad);font-size:12px;font-weight:600;min-height:16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -1789,7 +1790,7 @@ function renderDetail(a){
   h+='</div>';
   h+='<div class="form-sec"><h5>Fotos <span class="note">(obrigatório pelo menos 1, tanto para Limpo quanto para Não Limpo)</span></h5>'+
     (d.fotos.length?'<div class="photos">'+d.fotos.map((f,k)=>'<div class="ph"><img src="'+imgOk(f)+'" alt="Foto '+(k+1)+' de '+esc(a.nome)+'" data-zoom="'+k+'">'+(ro?'':'<button type="button" class="rm" data-rmfoto="'+k+'" aria-label="Remover foto '+(k+1)+'">'+ic('x')+'</button>')+'</div>').join('')+'</div>':(carregando?'<p class="note">Carregando fotos...</p>':'<p class="note">Nenhuma foto anexada.</p>'))+
-    (ro||d.fotos.length>=8?'':'<label class="drop" for="dFotos" style="margin-top:10px">'+ic('cam')+' <b>Adicionar fotos ou tirar com a câmera</b><br><span class="note">Até 8 fotos. JPG, PNG ou WebP</span><input id="dFotos" type="file" accept="image/*" multiple></label>')+'</div>';
+    (ro||d.fotos.length>=8?'':'<div class="fotoBtns"><label class="drop" for="dFotos">'+ic('cam')+' <b>Tirar foto</b><br><span class="note">Abre a câmera</span><input id="dFotos" type="file" accept="image/*" capture="environment"></label><label class="drop" for="dFotosG">'+ic('up')+' <b>Escolher da galeria</b><br><span class="note">Até 8 fotos no total</span><input id="dFotosG" type="file" accept="image/*" multiple></label></div>')+'</div>';
   h+='<details class="form-sec opc"'+(window.matchMedia('(max-width:600px)').matches?'':' open')+'><summary>Satisfação e sugestão <span class="note">(opcional)</span></summary><h5 style="margin-top:10px">Satisfação com a limpeza</h5><div class="stars" role="group" aria-label="Satisfação de 1 a 5">'+[1,2,3,4,5].map(n=>'<button type="button" class="star'+(d.sat>=n?' on':'')+'" data-sat="'+n+'" aria-label="'+n+' de 5: '+SAT_LB[n]+'" aria-pressed="'+(d.sat===n)+'"'+dis+'>'+ic('star')+'</button>').join('')+'<span class="note" style="margin-left:8px">'+SAT_LB[d.sat]+'</span></div>';
   h+='<h5 style="margin-top:14px">Sugestão</h5><textarea class="inp" id="dSug" style="width:100%" placeholder="Escreva uma sugestão de melhoria para este local"'+dis+'>'+esc(d.sug)+'</textarea></details>';
   h+='<div class="err" id="dErr" role="alert"></div>';
@@ -1893,7 +1894,7 @@ $('#stepDetail').addEventListener('input',e=>{
 $('#stepDetail').addEventListener('change',async e=>{
   const d=UI.draft;if(!d||soVer(selAmb()))return;
   if(e.target.dataset.task){d.tarefas[e.target.dataset.task]=e.target.checked;UI.dirty=true;e.target.closest('.task').classList.toggle('done',e.target.checked);}
-  else if(e.target.id==='dFotos'){
+  else if(e.target.id==='dFotos'||e.target.id==='dFotosG'){
     const files=Array.from(e.target.files||[]).filter(f=>/^image\//.test(f.type)).slice(0,8-d.fotos.length);
     e.target.value='';let falhou=0;
     for(const f of files){try{d.fotos.push(await readImage(f));}catch(err){falhou++;}}
