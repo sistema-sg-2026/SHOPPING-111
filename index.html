@@ -440,42 +440,40 @@ html[data-tema="dark"] #maisGrid button,html[data-tema="dark"] #maisSheet .ms-s,
  body.cl-lista .rowb .encl{font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
  body.cl-lista .rowb .badge{font-size:11px;padding:3px 8px}
 }
-/* Mobile: paleta mais rica (só celular, tema claro; o escuro mantém o seu) */
+/* Mobile: visual limpo, um azul vivo como cor da marca; cor extra só para status (tema claro) */
 @media(max-width:600px){
- html:not([data-tema="dark"]) body{background:linear-gradient(180deg,#dbe9ff 0%,#eef3fc 38%,#fdf1e6 100%) fixed}
- html:not([data-tema="dark"]) .hero{background:linear-gradient(135deg,#2563eb 0%,#1d3f94 55%,#6d28d9 120%)!important;box-shadow:0 14px 30px rgba(37,99,235,.35)!important}
- .stat .ico{color:#fff!important;box-shadow:0 6px 14px rgba(0,0,0,.16)}
- .stat .ico.tone-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8)!important}
- .stat .ico.tone-green{background:linear-gradient(135deg,#22c55e,#15803d)!important}
- .stat .ico.tone-red{background:linear-gradient(135deg,#f87171,#dc2626)!important}
- .stat .ico.tone-amber{background:linear-gradient(135deg,#fbbf24,#ea7a0a)!important}
- .stat .ico.tone-purple{background:linear-gradient(135deg,#a78bfa,#7c3aed)!important}
- html:not([data-tema="dark"]) .card.stat:has(.tone-blue){background:linear-gradient(160deg,#fff 40%,#e3eeff);border-top:3px solid #3b82f6}
- html:not([data-tema="dark"]) .card.stat:has(.tone-green){background:linear-gradient(160deg,#fff 40%,#dcf8e6);border-top:3px solid #22c55e}
- html:not([data-tema="dark"]) .card.stat:has(.tone-red){background:linear-gradient(160deg,#fff 40%,#ffe3e1);border-top:3px solid #ef4444}
- html:not([data-tema="dark"]) .card.stat:has(.tone-amber){background:linear-gradient(160deg,#fff 40%,#ffefcf);border-top:3px solid #f59e0b}
- html:not([data-tema="dark"]) .card.stat:has(.tone-purple){background:linear-gradient(160deg,#fff 40%,#efe6ff);border-top:3px solid #8b5cf6}
- html:not([data-tema="dark"]) .card.stat:has(.tone-blue) .big{color:#1d4ed8}
- html:not([data-tema="dark"]) .card.stat:has(.tone-green) .big{color:#15803d}
- html:not([data-tema="dark"]) .card.stat:has(.tone-red) .big{color:#dc2626}
- html:not([data-tema="dark"]) .card.stat:has(.tone-amber) .big{color:#c2650a}
- html:not([data-tema="dark"]) .card.stat:has(.tone-purple) .big{color:#6d28d9}
- /* listas (locais, unidades) com faixa colorida */
- html:not([data-tema="dark"]) .rowb,html:not([data-tema="dark"]) .ucard{border-left:5px solid #3b82f6;background:linear-gradient(90deg,#f0f6ff,#fff 45%)}
- .rowb .ti{background:linear-gradient(135deg,#3b82f6,#1d4ed8)!important;color:#fff!important}
- /* selos mais vivos */
- .badge.b-ok{background:#16a34a!important;color:#fff!important}
- .badge.b-bad{background:#e11d48!important;color:#fff!important}
- .badge.b-warn{background:#f59e0b!important;color:#3b2300!important}
- .badge.b-neutral{background:#e0e7ff!important;color:#3730a3!important}
- /* barra inferior */
- #tabbar{background:linear-gradient(180deg,#fff,#eef4ff)}
- #tabbar button[aria-current="page"]{background:linear-gradient(135deg,#2563eb,#1d4ed8)!important;color:#fff!important;box-shadow:0 6px 14px rgba(37,99,235,.4)}
- #tabbar button:not([aria-current="page"]) .ic{color:#3b6fd0}
- /* barras de progresso */
- .bar i{background:linear-gradient(90deg,#22c55e,#10b981)}
+ html:not([data-tema="dark"]) body{background:linear-gradient(180deg,#e4eeff 0%,#f1f6fd 45%,#f7f9fd 100%) fixed}
+ html:not([data-tema="dark"]) .topbar{background:rgba(255,255,255,.92)}
+ html:not([data-tema="dark"]) .hero{background:linear-gradient(135deg,#3b82f6 0%,#1d5bd6 60%,#1746a8 100%)!important;border-radius:24px!important;box-shadow:0 14px 28px rgba(29,91,214,.30)!important}
+ /* cartões brancos, cantos grandes, sombra suave */
+ html:not([data-tema="dark"]) .card,html:not([data-tema="dark"]) .rowb,html:not([data-tema="dark"]) .ucard{background:#fff;border:0;border-radius:20px;box-shadow:0 6px 18px rgba(30,80,170,.10)}
+ html:not([data-tema="dark"]) .rowb,html:not([data-tema="dark"]) .ucard{border-left:0}
+ /* ícones: círculo claro com ícone na cor do tom */
+ .stat .ico{border-radius:50%!important;box-shadow:none}
+ .stat .ico.tone-blue{background:#e1ecff!important;color:#1d5bd6!important}
+ .stat .ico.tone-green{background:#dcf5e7!important;color:#12935a!important}
+ .stat .ico.tone-red{background:#ffe4e4!important;color:#e0393e!important}
+ .stat .ico.tone-amber{background:#fff0d2!important;color:#d98200!important}
+ .stat .ico.tone-purple{background:#ece7ff!important;color:#6a45e0!important}
+ html:not([data-tema="dark"]) .card.stat .big{color:#102a5c}
+ .rowb .ti{background:#e1ecff!important;color:#1d5bd6!important;border-radius:50%!important}
+ /* selos suaves (como "Confirmed") */
+ .badge.b-ok{background:#dcf5e7!important;color:#0e7a49!important}
+ .badge.b-bad{background:#ffe4e4!important;color:#c92a30!important}
+ .badge.b-warn{background:#fff0d2!important;color:#a35f00!important}
+ .badge.b-neutral{background:#e1ecff!important;color:#1d4fb8!important}
+ /* barra inferior branca, aba ativa em azul */
+ #tabbar{background:#fff;box-shadow:0 -8px 24px rgba(30,80,170,.12)}
+ #tabbar button{color:#7d8ba6}
+ #tabbar button[aria-current="page"]{background:#e8f0ff!important;color:#1d5bd6!important;box-shadow:none}
+ /* progresso em azul; verde/amarelo/vermelho só quando o status pede */
+ .bar{background:#e3ebf8}
+ .bar i{background:linear-gradient(90deg,#4f8df7,#1d5bd6)}
  .bar i.warn{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
  .bar i.bad{background:linear-gradient(90deg,#f87171,#e11d48)}
+ .bar i.ok{background:linear-gradient(90deg,#34d399,#10b981)}
+ /* campos em pílula branca */
+ html:not([data-tema="dark"]) .filter{background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(30,80,170,.08)}
 }
 </style>
 <style>

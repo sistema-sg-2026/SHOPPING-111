@@ -162,3 +162,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Cores no celular (19/12):** bloco `@media(max-width:600px)` no fim do 1º `<style>` com paleta mais rica só no tema claro: fundo em degradê, hero azul→roxo, cards `.stat` tingidos por tom (`:has(.tone-*)`) com ícone em degradê, faixa azul nas listas de locais/unidades (cor única, sem significado de status), selos vivos, aba ativa azul. Tema escuro e desktop inalterados.
 
 - **Fotos do checklist (19/12):** dois botões lado a lado: "Tirar foto" (`#dFotos`, `capture="environment"`, abre a câmera) e "Escolher da galeria" (`#dFotosG`, múltiplas). Mesmo tratamento no handler; antes um único campo abria só a galeria em alguns celulares.
+
+- **Cores no celular, revisão (19/12):** a 1ª versão (cards multicoloridos, fundo pêssego, hero roxo) foi trocada por um visual limpo inspirado em referências do usuário: um azul vivo como marca, cartões brancos com cantos grandes e sombra suave, ícones em círculo claro, selos suaves, aba ativa azul-claro; verde/vermelho/amarelo só para status.
