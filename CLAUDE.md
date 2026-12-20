@@ -166,3 +166,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Cores no celular, revisão (19/12):** a 1ª versão (cards multicoloridos, fundo pêssego, hero roxo) foi trocada por um visual limpo inspirado em referências do usuário: um azul vivo como marca, cartões brancos com cantos grandes e sombra suave, ícones em círculo claro, selos suaves, aba ativa azul-claro; verde/vermelho/amarelo só para status.
 
 - **Celular, cabeçalho azul-marinho (19/12):** topbar em degradê marinho (igual à lateral do desktop) com cantos inferiores arredondados e título branco; cartão do topo no mesmo marinho/azul do desktop; marca d'água `#wm` escondida no celular (aparecia por cima dos cartões e deixava o fundo "sujo").
+
+- **Celular estilo aplicativo (20/12):** cabeçalho enxuto, cartões compactos (números 22px, ícones 34px), barra inferior colada na base com indicador dourado (#f2b705, cor da logo) na aba ativa, títulos de seção com filete dourado. Escolha do usuário: "parecido com apps"; incômodos: cores, tamanho, aparência genérica.

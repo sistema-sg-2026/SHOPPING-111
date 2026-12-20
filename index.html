@@ -480,6 +480,36 @@ html[data-tema="dark"] #maisGrid button,html[data-tema="dark"] #maisSheet .ms-s,
  /* campos em pílula branca */
  html:not([data-tema="dark"]) .filter{background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(30,80,170,.08)}
 }
+/* Mobile estilo aplicativo: compacto, barra inferior colada, acento dourado do shopping */
+@media(max-width:600px){
+ html:not([data-tema="dark"]) body{background:#f2f5fa}
+ /* cabeçalho enxuto */
+ html:not([data-tema="dark"]) .topbar{padding:10px 14px 12px!important;gap:8px!important;border-radius:0 0 22px 22px}
+ html:not([data-tema="dark"]) .topbar h1{font-size:17px;font-weight:700}
+ .topbar .menu-btn,.topbar .bell,.topbar .top-right button:not(.avbtn){width:38px;height:38px;min-width:38px;border-radius:12px}
+ .topbar .filter{min-height:40px;font-size:14px;border-radius:12px}
+ .topbar .filter select{font-size:14px}
+ /* saudação menor */
+ #hello .t,.hello .t{font-size:13px}
+ #hello h2,.hello h2,#hello b{font-size:20px}
+ /* cartões de números compactos */
+ .card.stat{padding:12px 12px 10px!important;border-radius:16px!important}
+ .card.stat .ico{width:34px!important;height:34px!important;font-size:17px!important}
+ .card.stat .big{font-size:22px!important;margin-top:0!important}
+ .card.stat .lbl{font-size:12.5px!important;font-weight:600}
+ .card.stat .prog{margin-top:6px}.card.stat .prog .t{font-size:11px}
+ html:not([data-tema="dark"]) .card,html:not([data-tema="dark"]) .rowb,html:not([data-tema="dark"]) .ucard{border-radius:16px;box-shadow:0 2px 8px rgba(13,42,82,.07)}
+ html:not([data-tema="dark"]) .hero{border-radius:20px!important;padding:14px!important}
+ /* barra inferior estilo app: colada, plana, indicador dourado */
+ #tabbar{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;background:#fff!important;box-shadow:0 -1px 0 #e3e9f3,0 -6px 18px rgba(13,42,82,.06)!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;gap:0!important}
+ #tabbar button{border-radius:0!important;padding:8px 0 6px!important;font-size:10.5px}
+ #tabbar button[aria-current="page"]{background:none!important;color:#14398a!important;box-shadow:none!important;font-weight:700}
+ #tabbar button[aria-current="page"]::before{content:"";position:absolute;top:-6px;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:#f2b705}
+ #tabbar button[aria-current="page"] .ic{color:#14398a}
+ .kpi3{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}.kpi3 .card.stat{padding:10px 8px!important;text-align:center}.kpi3 .card.stat .row1{display:none}.kpi3 .card.stat .big{font-size:24px!important}.kpi3 .card.stat .lbl{font-size:11.5px!important}.kpi3 .card.stat .hint{display:none}
+ /* acento dourado nos títulos de seção */
+ .view .card>h3:first-child,.view .sec-title h2{border-left:4px solid #f2b705;padding-left:8px}
+}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
