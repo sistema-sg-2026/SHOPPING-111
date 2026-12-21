@@ -186,3 +186,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Fichas do Painel Geral (21/12):** cards "Pendências" (`.pend .pc`) e resumo (`.mini`) redesenhados no tema claro: fundo branco, faixa colorida no topo, ícone em círculo com anel, número grande na cor do tom, botão vazado com seta; mini-cards com número colorido e barra na base. CSS no fim do 1º `<style>`; escuro e celular inalterados.
 
 - **Abas (21/12):** `.seg` (abas/segmentados) no tema claro viram abas com linha-guia e sublinhado em degradê azul→dourado na ativa; rolam na horizontal se não couberem. Exceção: `.form-sec>.seg` (Sim/Não do checklist) mantém o estilo antigo.
+
+- **Fundo (21/12):** marca d'água `#wm` (logo grande transparente no fundo) removida em todas as telas, desktop e celular; fica só a logo da lateral.
