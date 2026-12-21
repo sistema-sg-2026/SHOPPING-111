@@ -28,5 +28,14 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "id": "./",
+ "display_override": [
+  "standalone"
+ ],
+ "prefer_related_applications": false,
+ "categories": [
+  "business",
+  "productivity"
  ]
 }
