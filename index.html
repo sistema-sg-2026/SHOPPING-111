@@ -542,6 +542,51 @@ html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button.on::after,html:not(
 .nav.has-ind button .ic{transition:background .25s,color .25s,transform .3s cubic-bezier(.34,1.56,.64,1)}
 .nav.has-ind button[aria-current="page"] .ic{transform:scale(1.08)}
 @media(prefers-reduced-motion:reduce){#navInd,.nav.has-ind button,.nav.has-ind button .ic{transition:none}}
+
+/* ===== Identidade v2: Marinho + Flor (verde e laranja da logo) ===== */
+:root{--navy:#0c2750;--flor-verde:#5fa317;--flor-laranja:#f5871f;--spring:cubic-bezier(.34,1.45,.55,1);--ease:cubic-bezier(.22,.8,.3,1)}
+::selection{background:#f5871f;color:#fff}
+html{scroll-behavior:smooth}
+:focus-visible{outline:3px solid rgba(245,135,31,.55)!important;outline-offset:2px;border-radius:10px}
+/* troca de tela: a tela entra com leve subida (só no contêiner, sem repetir a cada atualização) */
+.view.active{animation:vIn .45s var(--ease) both}
+@keyframes vIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* cartão de entrada do herói com flor da marca em movimento lento */
+html:not([data-tema="dark"]) .hero{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Cg%20fill%3D%22%239ad24a%22%20fill-opacity%3D%22.11%22%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2246%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%22147%22%20cy%3D%2273%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%22147%22%20cy%3D%22127%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22154%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%22127%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%2273%22%20r%3D%2234%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2222%22%20fill%3D%22%23f5871f%22%20fill-opacity%3D%22.28%22/%3E%3C/svg%3E") no-repeat right -150px top -150px/300px,radial-gradient(120% 140% at 0% 0%,#2a6bd8 0%,#123c8c 45%,#0c2750 100%)!important;animation:flor 60s ease-in-out infinite}
+@keyframes flor{0%{background-position:right -150px top -150px,0 0}50%{background-position:right -125px top -135px,0 0}100%{background-position:right -150px top -150px,0 0}}
+/* cartões: toque de vida */
+html:not([data-tema="dark"]) .card.stat,html:not([data-tema="dark"]) .rowb,html:not([data-tema="dark"]) .ucard,html:not([data-tema="dark"]) .pend .pc{transition:transform .3s var(--spring),box-shadow .3s var(--ease)}
+html:not([data-tema="dark"]) .card.stat:hover,html:not([data-tema="dark"]) .rowb:hover,html:not([data-tema="dark"]) .ucard:hover,html:not([data-tema="dark"]) .pend .pc:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(12,39,80,.14)!important}
+.rowb:active,.ucard:active{transform:scale(.985)!important}
+/* botões */
+html:not([data-tema="dark"]) .btn-p{background:linear-gradient(135deg,#2a6bd8,#123c8c)!important;border:0!important;color:#fff!important;box-shadow:0 8px 20px rgba(18,60,140,.32)!important;transition:transform .2s var(--spring),box-shadow .2s var(--ease),filter .2s}
+html:not([data-tema="dark"]) .btn-p:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(18,60,140,.4)!important;filter:brightness(1.06)}
+.btn:active{transform:scale(.97)!important}
+html:not([data-tema="dark"]) .btn:not(.btn-p){transition:background .2s,border-color .2s,transform .15s,box-shadow .2s}
+html:not([data-tema="dark"]) .btn:not(.btn-p):hover{border-color:#9db8ea;box-shadow:0 6px 14px rgba(12,39,80,.08)}
+/* menu lateral: detalhe laranja no destaque */
+#navInd::before{content:"";position:absolute;left:-1px;top:50%;width:4px;height:18px;margin-top:-9px;border-radius:0 4px 4px 0;background:var(--flor-laranja)}
+/* abas: sublinhado azul -> laranja da flor */
+html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button.on::after,html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button[aria-pressed="true"]::after{background:linear-gradient(90deg,#2a6bd8,var(--flor-laranja))}
+#tabbar button[aria-current="page"]::before{background:var(--flor-laranja)!important}
+/* barras de progresso: verde-flor para "limpo/ok", azul para o resto, entrada suave de largura */
+.bar i{transition:width .8s var(--ease)}
+.bar i.f-green,.bar i.ok{background:linear-gradient(90deg,#9ad24a,#4aa21c)!important}
+/* sinais de vida */
+.badge.b-ok{position:relative}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(95,163,23,.5)}70%{box-shadow:0 0 0 8px rgba(95,163,23,0)}100%{box-shadow:0 0 0 0 rgba(95,163,23,0)}}
+.live-tag i{animation:pulso 2s infinite}
+@keyframes pulsoR{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.bell .dot{animation:pulsoR 2.4s infinite}
+/* janelas e avisos entram com mola */
+.overlay .modal{animation:pop .35s var(--spring) both}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+#toasts>*{animation:toastIn .4s var(--spring) both}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+/* barra de rolagem discreta */
+*{scrollbar-width:thin;scrollbar-color:#b9c8e2 transparent}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+html:not([data-tema="dark"]) .stat .ico.tone-purple,html:not([data-tema="dark"]) .mini.tone-purple{background:#e3ebf8!important;color:#0c2750!important}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
