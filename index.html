@@ -1805,7 +1805,11 @@ const SAT_LB=['Sem avaliação','Muito insatisfeito','Insatisfeito','Regular','S
 function draftFrom(a){return {id:a.id,status:a.status==='pendente'?'':a.status,mc:a.mc||'',mt:a.mt||'',tarefas:Object.assign({},a.tarefas),sug:a.sug||'',sat:a.sat||0,fotos:a.fotos.slice()};}
 /* Aba do checklist: limpo ou não, plano de limpeza, fotos, satisfação e sugestão */
 /* Supervisor vê o checklist de todos os encarregados, mas só edita o que é do seu encarregado (ou sem encarregado) */
-const soVer=a=>UI.dia!==UI.hoje||!!(SB_PAPEL==='supervisor'&&SB_QUEM&&a&&a.enc&&a.enc.length&&a.enc.indexOf(SB_QUEM)<0);
+const ESCALA_DUPLAS=[['e4','e2'],['e1','e3']];/* 21/12/2026 = Maria e Auridete; dia seguinte = Michalany e Wagno; alterna todo dia */
+function duplaDoDia(dia){const d=Math.round((Date.UTC(+dia.slice(0,4),+dia.slice(5,7)-1,+dia.slice(8,10))-Date.UTC(2026,11,21))/864e5);return ESCALA_DUPLAS[((d%2)+2)%2];}
+const duplaTxt=dia=>duplaDoDia(dia).map(i=>encNome(i).split(' ')[0]).join(' e ');
+const foraEscala=dia=>!!(SB_PAPEL==='supervisor'&&SB_QUEM&&duplaDoDia(dia).indexOf(SB_QUEM)<0);
+const soVer=a=>UI.dia!==UI.hoje||foraEscala(UI.dia)||!!(SB_PAPEL==='supervisor'&&SB_QUEM&&a&&a.enc&&a.enc.length&&a.enc.indexOf(SB_QUEM)<0);
 function renderDetail(a){
   const ro=soVer(a);
   if(!UI.draft||UI.draft.id!==a.id)UI.draft=draftFrom(a);
@@ -1954,7 +1958,7 @@ $('#btnRodada').onclick=async()=>{
 function renderDayBar(){
   const past=UI.dia!==UI.hoje;
   $('#dayBar').innerHTML='<div class="dayrow"><button class="btn btn-sm" data-dprev aria-label="Dia anterior">&#8249;</button><div class="daylbl"><b>'+esc(diaSem(UI.dia))+', '+fmtDia(UI.dia)+'</b><span class="badge '+(past?'b-warn':'b-ok')+'">'+(past?'Dia anterior':'Hoje')+'</span></div><button class="btn btn-sm" data-dnext aria-label="Próximo dia"'+(past?'':' disabled')+'>&#8250;</button><input class="inp" type="date" id="dayInp" value="'+UI.dia+'" max="'+UI.hoje+'" aria-label="Escolher o dia"><button class="btn btn-sm" data-dhoje'+(past?'':' disabled')+'>Hoje</button><button class="btn" data-hist style="margin-left:auto">'+ic('list')+'Histórico de dias</button></div>'+
-    (past?'<div class="alertbox" style="margin-top:12px;background:#fffbeb;border-color:#fde68a;color:#92400e">'+ic('clock')+'<div>Você está vendo um dia anterior, somente leitura. Cada dia começa zerado e fica salvo automaticamente.</div></div>':'');
+    (past?'<div class="alertbox" style="margin-top:12px;background:#fffbeb;border-color:#fde68a;color:#92400e">'+ic('clock')+'<div>Você está vendo um dia anterior, somente leitura. Cada dia começa zerado e fica salvo automaticamente.</div></div>':'')+'<div class="alertbox" style="margin-top:10px;background:'+(foraEscala(UI.dia)?'#fffbeb;border-color:#fde68a;color:#92400e':'#eff6ff;border-color:#bfdbfe;color:#1e3a8a')+'">'+ic('users')+'<div><b>Dupla do dia: '+esc(duplaTxt(UI.dia))+'</b>'+(foraEscala(UI.dia)?' · você está de folga e só pode visualizar.':'')+'</div></div>';
   $('#btnRodada').classList.toggle('hide',past);
 }
 function modalHistorico(){

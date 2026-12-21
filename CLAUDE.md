@@ -176,3 +176,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Instalação (PWA) (21/12):** o painel já é instalável (manifest, ícones 192/512/maskable, `sw.js` com fetch, servidos pelo GitHub Pages). Cor da barra do app (`theme_color`) trocada de verde para azul-marinho #0d2a52 para combinar com o cabeçalho do celular.
 
 - **Manifesto (21/12):** adicionados `id`, `display_override`, `prefer_related_applications:false` e `categories` para tentar destravar a instalação (WebAPK) num celular que mostra "Não é possível instalar o app". Causa real não confirmada (checagem do Chrome não acusa erro).
+
+- **Escala dos supervisores (21/12):** rodízio automático por dia, alternando todo dia corrido: 21/12/2026 = Maria (e4) e Auridete (e2); 22/12 = Michalany (e1) e Wagno (e3); e assim por diante (`ESCALA_DUPLAS`, `duplaDoDia`, `foraEscala`). Supervisor fora da dupla do dia vê tudo mas só visualiza (campos desabilitados, não salva); faixa "Dupla do dia" na barra do dia. Admin e auditor não são afetados. Regra só no front (o servidor não checa escala). Para mudar a âncora/duplas, editar `ESCALA_DUPLAS` e a data 2026-12-21 em `duplaDoDia`.
