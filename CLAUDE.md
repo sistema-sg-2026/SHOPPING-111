@@ -172,3 +172,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Painel Geral no celular (20/12):** card "Pendências" também escondido no celular (`m-no`), além de Ações rápidas, Maiores faltas e Atividade ao vivo.
 
 - **Inatividade (21/12):** após 5 h sem uso (`INATIV_MS`), o painel encerra a sessão e pede senha de novo. Controle no navegador: `localStorage pgsg_act` atualizado a cada interação (no máx. a cada 30 s); verificado ao abrir, ao voltar à aba e a cada minuto; `sairPorInatividade()` chama `sg_sair`. Não há checagem no servidor (a sessão no servidor segue a regra de migração 14).
+
+- **Instalação (PWA) (21/12):** o painel já é instalável (manifest, ícones 192/512/maskable, `sw.js` com fetch, servidos pelo GitHub Pages). Cor da barra do app (`theme_color`) trocada de verde para azul-marinho #0d2a52 para combinar com o cabeçalho do celular.
