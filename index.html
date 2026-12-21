@@ -526,6 +526,13 @@ html:not([data-tema="dark"]) body .mini.tone-green{--mc:#15803d}html:not([data-t
 html:not([data-tema="dark"]) body .mini::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--mc)}
 html:not([data-tema="dark"]) body .mini b{color:var(--mc)!important;font-size:26px;letter-spacing:-.03em}
 html:not([data-tema="dark"]) body .mini .ic{color:var(--mc)!important}
+/* Abas: texto com linha-guia e sublinhado em degradê na ativa (tema claro); Sim/Não do checklist ficam como estavam */
+html:not([data-tema="dark"]) .seg:not(.form-sec>.seg){background:none!important;padding:0!important;gap:4px!important;border-radius:0!important;border-bottom:2px solid #dfe7f3;box-shadow:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+html:not([data-tema="dark"]) .seg:not(.form-sec>.seg)::-webkit-scrollbar{display:none}
+html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button{background:none!important;box-shadow:none!important;border-radius:10px 10px 0 0!important;color:#6b7a93!important;font-weight:600;padding:10px 16px!important;position:relative;white-space:nowrap;margin-bottom:-2px;border:0}
+html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button:hover{background:#f1f6ff!important;color:#1d4ed8!important}
+html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button.on,html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button[aria-pressed="true"],html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button[aria-selected="true"]{color:#14398a!important;font-weight:800;background:linear-gradient(180deg,rgba(37,99,235,0) 40%,rgba(37,99,235,.09))!important}
+html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button.on::after,html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button[aria-pressed="true"]::after,html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#2563eb,#f2b705)}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
