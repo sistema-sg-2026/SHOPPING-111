@@ -182,3 +182,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Painel Geral (21/12):** "Conformidade por encarregado" lista só a dupla do dia (`duplaDoDia(UI.hoje)`).
 
 - **Painel Geral (21/12):** card "Ações rápidas" removido (desktop e celular); "Maiores faltas" ocupa a linha inteira.
+
+- **Fichas do Painel Geral (21/12):** cards "Pendências" (`.pend .pc`) e resumo (`.mini`) redesenhados no tema claro: fundo branco, faixa colorida no topo, ícone em círculo com anel, número grande na cor do tom, botão vazado com seta; mini-cards com número colorido e barra na base. CSS no fim do 1º `<style>`; escuro e celular inalterados.
