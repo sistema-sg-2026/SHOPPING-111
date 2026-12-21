@@ -533,6 +533,15 @@ html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button:hover{background:#f
 html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button.on,html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button[aria-pressed="true"],html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button[aria-selected="true"]{color:#14398a!important;font-weight:800;background:linear-gradient(180deg,rgba(37,99,235,0) 40%,rgba(37,99,235,.09))!important}
 html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button.on::after,html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button[aria-pressed="true"]::after,html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#2563eb,#f2b705)}
 #wm{display:none!important}
+/* Menu lateral: o destaque branco desliza de uma aba para a outra, com leve "mola" */
+.nav{position:relative}
+.nav.has-ind button{position:relative;z-index:1;transition:color .25s ease}
+.nav.has-ind button[aria-current="page"]{background:transparent!important;box-shadow:none!important;transition:color .2s ease .18s}
+#navInd{position:absolute;z-index:0;top:0;left:0;width:0;height:0;border-radius:16px;background:#fff;box-shadow:0 8px 18px rgba(0,30,80,.28);transform:translateY(0);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.34,1.45,.55,1),height .5s cubic-bezier(.34,1.45,.55,1),opacity .2s}
+#navInd.on{opacity:1}
+.nav.has-ind button .ic{transition:background .25s,color .25s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.nav.has-ind button[aria-current="page"] .ic{transform:scale(1.08)}
+@media(prefers-reduced-motion:reduce){#navInd,.nav.has-ind button,.nav.has-ind button .ic{transition:none}}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -5262,5 +5271,13 @@ sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','
   document.getElementById('iaForm').onsubmit=function(e){e.preventDefault();var t=inp.value;inp.value='';ask(t);};
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script></body>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script><script>(function(){var nav=document.getElementById('nav');if(!nav)return;var ind=document.createElement('div');ind.id='navInd';ind.setAttribute('aria-hidden','true');nav.insertBefore(ind,nav.firstChild);var raf=0,first=true;
+function mv(){raf=0;var b=nav.querySelector('button[aria-current="page"]');if(!b||!b.offsetHeight){ind.classList.remove('on');nav.classList.remove('has-ind');return;}
+nav.classList.add('has-ind');if(first){ind.style.transition='none';}
+ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px';ind.style.height=b.offsetHeight+'px';ind.style.transform='translateY('+b.offsetTop+'px)';ind.classList.add('on');
+if(first){first=false;void ind.offsetHeight;ind.style.transition='';}}
+function q(){if(!raf)raf=requestAnimationFrame(mv);}
+new MutationObserver(q).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-current','hidden','style','class'],childList:true});
+if(window.ResizeObserver)new ResizeObserver(q).observe(nav);addEventListener('resize',q);q();})();</script>
+</body>
 </html>

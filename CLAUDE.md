@@ -188,3 +188,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Abas (21/12):** `.seg` (abas/segmentados) no tema claro viram abas com linha-guia e sublinhado em degradê azul→dourado na ativa; rolam na horizontal se não couberem. Exceção: `.form-sec>.seg` (Sim/Não do checklist) mantém o estilo antigo.
 
 - **Fundo (21/12):** marca d'água `#wm` (logo grande transparente no fundo) removida em todas as telas, desktop e celular; fica só a logo da lateral.
+
+- **Menu lateral animado (21/12):** destaque branco `#navInd` desliza entre as abas do menu (mola, `cubic-bezier(.34,1.45,.55,1)`), posição calculada por JS (script no fim do body, MutationObserver + ResizeObserver); respeita `prefers-reduced-motion`. Só no menu lateral; a barra inferior do celular não desliza.
