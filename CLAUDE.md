@@ -170,3 +170,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Celular estilo aplicativo (20/12):** cabeçalho enxuto, cartões compactos (números 22px, ícones 34px), barra inferior colada na base com indicador dourado (#f2b705, cor da logo) na aba ativa, títulos de seção com filete dourado. Escolha do usuário: "parecido com apps"; incômodos: cores, tamanho, aparência genérica.
 
 - **Painel Geral no celular (20/12):** card "Pendências" também escondido no celular (`m-no`), além de Ações rápidas, Maiores faltas e Atividade ao vivo.
+
+- **Inatividade (21/12):** após 5 h sem uso (`INATIV_MS`), o painel encerra a sessão e pede senha de novo. Controle no navegador: `localStorage pgsg_act` atualizado a cada interação (no máx. a cada 30 s); verificado ao abrir, ao voltar à aba e a cada minuto; `sairPorInatividade()` chama `sg_sair`. Não há checagem no servidor (a sessão no servidor segue a regra de migração 14).
