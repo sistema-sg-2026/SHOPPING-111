@@ -587,6 +587,45 @@ html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button.on::after,html:not(
 *{scrollbar-width:thin;scrollbar-color:#b9c8e2 transparent}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 html:not([data-tema="dark"]) .stat .ico.tone-purple,html:not([data-tema="dark"]) .mini.tone-purple{background:#e3ebf8!important;color:#0c2750!important}
+/* ===== Identidade v3 "Arquitetônica": cantos retos, papel quente, ícones quadrados e traço anguloso ===== */
+:root{--paper:#f4f0e8;--paper-line:#e6dfd2;--ink:#0b1f3f;--tijolo:#c8402b}
+html body :is(.card,.kpi,.pc,.cm-head,.ucard,.rowb,.stat,.mini,.alertbox,.oc,.task,.amb,.lg-card,.dd,.drop,.legend,.eq-form,.kpi3 .card,.cl-card,.pcard):not(#_){border-radius:10px!important}
+html body :is(.hero):not(#_){border-radius:12px!important}
+html body :is(.btn,.btn-p,.inp,select,input[type=text],input[type=date],input[type=search],input[type=number],input[type=password],textarea,.filter,.seg button,.nav button,#navInd,.badge,.chip,.pill,.tag,.cnt,.toast,#toasts>*):not(#_){border-radius:8px!important}
+html body :is(.modal,.overlay .modal):not(#_){border-radius:12px!important}
+html body :is(.sidebar,.topbar):not(#_){border-radius:12px!important}
+html body :is(.ico,.nav button .ic,.pend .pc .ico,.rowb .ti,.stat .ico):not(#_){border-radius:8px!important}
+html:not([data-tema="dark"]) body:not(#_){background:var(--paper)!important}
+html:not([data-tema="dark"]) body :is(.card,.rowb,.ucard,.stat,.pc,.mini):not(#_){border:1px solid var(--paper-line)!important;box-shadow:0 1px 0 rgba(11,31,63,.04),0 8px 20px rgba(11,31,63,.05)!important}
+html:not([data-tema="dark"]) body :is(.card.stat,.rowb,.ucard,.pend .pc):not(#_):hover{box-shadow:0 1px 0 rgba(11,31,63,.04),0 14px 28px rgba(11,31,63,.11)!important;border-color:#d8cfbd!important}
+/* ícones de métrica: quadrados sólidos, glifo branco */
+html:not([data-tema="dark"]) .stat .ico,html:not([data-tema="dark"]) .rowb .ti{box-shadow:none!important;color:#fff!important}
+html:not([data-tema="dark"]) .stat .ico.tone-blue,html:not([data-tema="dark"]) .rowb .ti{background:#0c2750!important}
+html:not([data-tema="dark"]) .stat .ico.tone-green{background:#5fa317!important}
+html:not([data-tema="dark"]) .stat .ico.tone-red{background:#c8402b!important}
+html:not([data-tema="dark"]) .stat .ico.tone-amber{background:#f5871f!important}
+html:not([data-tema="dark"]) .stat .ico.tone-purple{background:#0f6b6b!important;color:#fff!important}
+html:not([data-tema="dark"]) .pend .pc .ico{background:var(--pcc)!important;color:#fff!important;box-shadow:none!important;width:42px;height:42px}
+html:not([data-tema="dark"]) .pend .pc::before{height:4px}
+/* traço dos ícones: anguloso e um pouco mais firme */
+.ic,.ic *{stroke-linecap:square!important;stroke-linejoin:miter!important}
+svg.ic{stroke-width:1.9}
+/* títulos de seção com marcador quadrado laranja */
+html body .card>.sec-title h3::before,html body .view>.sec-title h3::before{content:"";display:inline-block;width:9px;height:9px;margin-right:9px;background:var(--flor-laranja);border-radius:2px;vertical-align:1px}
+/* cartão do topo com canto cortado */
+html:not([data-tema="dark"]) .hero{clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%);box-shadow:none!important}
+/* selos: retangulares, texto firme */
+html body .badge{font-weight:700;letter-spacing:.01em}
+/* barra de progresso: trilho reto */
+html body :is(.bar,.bar i,.prog .bar):not(#_){border-radius:3px!important}
+@media(max-width:600px){
+ html:not([data-tema="dark"]) .topbar:not(#_){border-radius:0 0 14px 14px!important}
+ html body :is(.card,.rowb,.ucard,.stat):not(#_){border-radius:10px!important}
+ #tabbar{border-radius:0!important}
+ html:not([data-tema="dark"]) .hero{clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%)}
+}
+html body :is(.bell,.menu-btn,#btnTema,.avbtn,.avatar-btn,.top-right>button,.live-tag,.hero-top>*,.hero .kpi,.hero .kpi *,.seg,.dayrow .btn,.daylbl .badge):not(#_){border-radius:8px!important}
+html body .av{border-radius:10px!important}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
