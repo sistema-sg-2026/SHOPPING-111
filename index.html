@@ -4583,7 +4583,7 @@ function plVerPonto(id){
 const FEED_IC={ok:['tone-green','check'],bad:['tone-red','alert'],warn:['tone-amber','alert'],info:['tone-blue','act']};
 function renderGeral(){
   const c=counts();
-  const gente=ENC_DEF.map(e=>({nome:e.nome,A:S.ambientes.filter(a=>a.enc.indexOf(e.id)>=0)})),semE=S.ambientes.filter(a=>!a.enc.length);if(semE.length)gente.push({nome:'Sem encarregado',A:semE});
+  const gente=ENC_DEF.filter(e=>duplaDoDia(UI.hoje).indexOf(e.id)>=0).map(e=>({nome:e.nome,A:S.ambientes.filter(a=>a.enc.indexOf(e.id)>=0)})),semE=S.ambientes.filter(a=>!a.enc.length);if(semE.length)gente.push({nome:'Sem encarregado',A:semE});
   const rows=gente.map(g=>{const A=g.A,e=g,l=A.filter(a=>a.status==='limpo').length,p=pct(l,A.length);
     return '<div class="an-row"><div class="h"><b>'+esc(e.nome)+'</b><span>'+l+' de '+A.length+' checklists limpos</span><span class="badge '+(p>=80?'b-ok':p>=50?'b-warn':'b-bad')+'">'+p+'%</span></div><div class="bigbar"><i class="'+(p>=80?'':p>=50?'w':'r')+'" style="width:'+Math.max(p,6)+'%">'+p+'%</i></div></div>';}).join('');
   const feed=S.log.length?S.log.slice(0,8).map(x=>{const f=FEED_IC[x.tipo]||FEED_IC.info;return '<li><div class="fi '+f[0]+'">'+ic(f[1])+'</div><div><div class="ft">'+esc(x.texto)+'</div><div class="tm">'+rel(x.t)+'</div></div></li>';}).join(''):'<li><div class="empty" style="width:100%">Nenhum evento ainda. As auditorias e as movimentações de estoque aparecem aqui.</div></li>';
