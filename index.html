@@ -592,6 +592,11 @@ html:not([data-tema="dark"]) .stat .ico.tone-purple,html:not([data-tema="dark"])
 html body .sb-head{justify-content:center!important}
 html body .sb-head .sb-logo{background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;border-radius:0!important}
 html body .sb-head .sb-logo img{height:78px;width:auto}
+
+.doc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:11px 14px;border:1px solid #e3e8f0;border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.doc-row:hover{border-color:#9db8e8;background:#f6f9ff}
+.doc-txt{max-height:62vh;overflow:auto;line-height:1.55;font-size:14px;white-space:normal}
+html[data-tema="dark"] .doc-row{background:#16233d;border-color:#2a3b5c}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -1123,6 +1128,12 @@ td.n,th.n{text-align:right}
         <div class="sec-title"><div><h3 id="fxRunsT">Chamados</h3><p>Cada chamado percorre as etapas do fluxo, com responsável, evidências, prazo e histórico.</p></div>
           <div class="eq-chips"><select class="sel" id="fxSt" aria-label="Situação"><option value="todos">Todos</option><option value="abertos">Em andamento</option><option value="concl">Concluídos</option></select><button class="btn btn-p so-adm" id="fxNovo" type="button">Novo chamado</button></div></div>
         <div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Chamado</th><th>Prioridade</th><th>Etapa atual</th><th>Abertura</th><th>SLA</th></tr></thead><tbody id="fxRunsBody"></tbody></table></div>
+      </div>
+      <div class="card" id="docCard">
+        <div class="sec-title"><div><h3>Documentos e manuais</h3><p>Regimento, instruções de limpeza e conservação e outros documentos de consulta do setor.</p></div>
+          <div class="eq-chips"><button class="btn btn-sm btn-p" id="docNovo" type="button">+ Adicionar documento</button></div></div>
+        <div class="eq-bar"><input class="inp grow" id="docQ" type="search" placeholder="Buscar documento..." aria-label="Buscar documento"><div class="seg" id="docCat" role="group" aria-label="Categoria do documento"></div></div>
+        <div id="docLista" class="stack" style="margin-top:10px"></div>
       </div>
       <!-- ===== MAPA DO SHOPPING: um card só, com botões para alternar entre Planta (CAD) e Maquete 3D ===== -->
       <div class="card" id="mapaCard">
@@ -4546,13 +4557,47 @@ function fxXls(){
   docXls('fluxo-'+k,docCab('FLUXO OPERACIONAL — '+P.nome.toUpperCase(),fxResumoTxt(k)).concat([['Nº','Raia','Tipo','Etapa','Execução','Aprovação','SLA','Tempo estimado','Evidências obrigatórias','Procedimento']]).concat(L).concat([[]]).concat(ch),[6,26,10,32,28,28,18,14,40,70]);
 }
 function fxSelect(k){UI.proc=k;UI.step=null;renderProc();}
+
+/* ===== Documentos e manuais (Processos e Planta): guardados em S.fx.docs (só o administrador grava) ===== */
+const DOC_CATS=[['norma','Regimento e normas'],['limpeza','Limpeza e conservação'],['equip','Equipamentos'],['outro','Outros']];
+const docLista=()=>{const F=fxD();if(!Array.isArray(F.docs))F.docs=[];return F.docs;};
+UI.doc={q:'',cat:'todas'};
+function renderDocs(){
+  const L=docLista(),U=UI.doc,q=norm(U.q.trim()),adm=SB_PAPEL==='admin';
+  const nov=$('#docNovo');if(nov){nov.style.display=adm?'':'none';nov.onclick=()=>docForm(null);}
+  const qi=$('#docQ');if(qi&&!qi.dataset.ok){qi.dataset.ok=1;qi.oninput=e=>{U.q=e.target.value;renderDocs();};}
+  const dc=$('#docCat');dc.innerHTML='<button data-v="todas" aria-pressed="'+(U.cat==='todas')+'">Todos</button>'+DOC_CATS.map(c=>'<button data-v="'+c[0]+'" aria-pressed="'+(U.cat===c[0])+'">'+esc(c[1])+'</button>').join('');
+  dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;U.cat=b.dataset.v;renderDocs();};
+  const F=L.filter(d=>(U.cat==='todas'||d.cat===U.cat)&&(!q||norm(d.tit+' '+d.txt).includes(q))).sort((a,b)=>a.tit.localeCompare(b.tit,'pt-BR'));
+  const box=$('#docLista');
+  box.innerHTML=F.length?F.map(d=>{const c=(DOC_CATS.find(x=>x[0]===d.cat)||DOC_CATS[3])[1];return '<button type="button" class="doc-row" data-doc="'+esc(d.id)+'"><b>'+esc(d.tit)+'</b><span class="badge b-neutral">'+esc(c)+'</span></button>';}).join(''):'<p class="note">'+(L.length?'Nenhum documento encontrado.':'Nenhum documento cadastrado ainda.')+'</p>';
+  box.onclick=e=>{const b=e.target.closest('[data-doc]');if(b)docVer(b.dataset.doc);};
+}
+function docVer(id){
+  const d=docLista().find(x=>x.id===id);if(!d)return;
+  const adm=SB_PAPEL==='admin';
+  const m=openModal({title:d.tit,body:'<div class="doc-txt">'+esc(d.txt).replace(/\n/g,'<br>')+'</div>',foot:(adm?'<button class="btn" id="docEd">Editar</button><button class="btn" id="docDel" style="color:#b42318">Excluir</button>':'')+'<button class="btn btn-p" data-close>Fechar</button>'});
+  if(adm){$('#docEd',m).onclick=()=>{closeModal();docForm(id);};$('#docDel',m).onclick=async()=>{closeModal();if(!await askConfirm('Excluir o documento "'+d.tit+'"? Não dá para desfazer.','Excluir'))return;fxD().docs=docLista().filter(x=>x.id!==id);logEv('info','Documento excluído: '+d.tit+'.');save();render();toast('Documento excluído.','ok');};}
+}
+function docForm(id){
+  if(SB_PAPEL!=='admin')return;
+  const L=docLista(),cur=id?L.find(x=>x.id===id):null;if(id&&!cur)return;
+  const m=openModal({title:cur?'Editar documento':'Adicionar documento',body:'<div class="eq-form"><div class="fld w"><label for="dcT">Título *</label><input class="inp" id="dcT" maxlength="120" value="'+esc(cur?cur.tit:'')+'"></div><div class="fld"><label for="dcC">Categoria</label><select class="sel" id="dcC" style="width:100%">'+DOC_CATS.map(c=>'<option value="'+c[0]+'"'+((cur?cur.cat:'outro')===c[0]?' selected':'')+'>'+esc(c[1])+'</option>').join('')+'</select></div><div class="fld w"><label for="dcX">Texto do documento *</label><textarea class="inp" id="dcX" rows="12" maxlength="20000" style="width:100%;font:inherit">'+esc(cur?cur.txt:'')+'</textarea></div></div><p class="err" id="dcErr" style="min-height:18px"></p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="dcOk">'+(cur?'Salvar':'Adicionar')+'</button>'});
+  $('#dcOk',m).onclick=()=>{
+    const t=$('#dcT',m).value.trim().replace(/\s+/g,' '),x=$('#dcX',m).value.trim(),er=$('#dcErr',m);
+    if(!t){er.textContent='Digite o título.';return;}if(!x){er.textContent='Digite o texto do documento.';return;}
+    const d={tit:t,cat:$('#dcC',m).value,txt:x};
+    if(cur){Object.assign(cur,d,{t:Date.now()});logEv('info','Documento editado: '+t+'.');}else{L.push(Object.assign({id:'dc'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now()},d));logEv('info','Documento cadastrado: '+t+'.');}
+    save();closeModal();render();toast(cur?'Documento atualizado.':'Documento adicionado.','ok');
+  };
+}
 function renderProc(){
   const cat=UI.fxCat||'todas',ord=fxOrd().filter(k=>cat==='todas'||PROCS[k].cat===cat);
   if(!PROCS[UI.proc]||(ord.length&&ord.indexOf(UI.proc)<0)){UI.proc=ord[0]||'manut';UI.step=null;}
   $('#fxCat').innerHTML='<button data-v="todas" aria-pressed="'+(cat==='todas')+'">Todos</button>'+FX_CATS.map(c=>'<button data-v="'+c[0]+'" aria-pressed="'+(cat===c[0])+'">'+esc(c[1])+'</button>').join('');
   $('#fxSel').innerHTML=(cat==='todas'?FX_CATS.map(c=>'<optgroup label="'+esc(c[1])+'">'+ord.filter(k=>PROCS[k].cat===c[0]).map(k=>'<option value="'+k+'"'+(k===UI.proc?' selected':'')+'>'+esc(PROCS[k].nome)+(PROCS[k].tpl?' (modelo)':'')+'</option>').join('')+'</optgroup>').join(''):ord.map(k=>'<option value="'+k+'"'+(k===UI.proc?' selected':'')+'>'+esc(PROCS[k].nome)+(PROCS[k].tpl?' (modelo)':'')+'</option>').join(''));
   $('#fxSt').value=UI.fxSt||'todos';
-  $('#bpmn').innerHTML=bpmnSvg(UI.proc);renderDrawer();fxKpis();fxRuns();renderMap();renderPlanta();
+  $('#bpmn').innerHTML=bpmnSvg(UI.proc);renderDrawer();fxKpis();fxRuns();renderMap();renderPlanta();renderDocs();
 }
 $('#fxCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.fxCat=b.dataset.v;renderProc();};
 $('#fxSel').onchange=e=>fxSelect(e.target.value);
