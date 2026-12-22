@@ -622,10 +622,10 @@ html body .cal-d.hoje{box-shadow:none;background:rgba(245,135,31,.18)}html body 
 .bi-k{position:relative;background:var(--surface,#fff);border-radius:16px;padding:16px 18px 14px 22px;box-shadow:0 6px 22px rgba(12,39,80,.07);overflow:hidden}
 .bi-k:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--bc)}
 .bi-kt{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.bi-kv{font-size:34px;font-weight:800;line-height:1.15;margin:6px 0 4px;color:var(--ink)}
-.bi-kd{font-size:12px;color:var(--muted);line-height:1.35}
+.bi-kv.sm{font-size:26px;padding-top:6px}.bi-kd{font-size:12px;color:var(--muted);line-height:1.35}
 .bi-k.tn-red .bi-kv{color:#dc2626}.bi-k.tn-green .bi-kv{color:#15803d}.bi-k.tn-amber .bi-kv{color:#b45309}
 .bi-card{position:relative;overflow:hidden;padding-top:22px}.bi-bar{position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#1f5fbf,#f5871f)}
-.bi-vazio{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:28px 12px;color:var(--muted)}.bi-vazio svg{width:30px;height:30px;opacity:.55}.bi-vazio b{color:var(--ink);font-size:14px}.bi-vazio span{font-size:12.5px;max-width:300px}
+.bi-vazio{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px 12px 8px;color:var(--muted)}.bi-vazio svg{width:24px;height:24px;opacity:.55}.bi-vazio b{color:var(--ink);font-size:14px}.bi-vazio span{font-size:12.5px;max-width:300px}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -4094,7 +4094,7 @@ function renderBI(){
   const GM={alx:['box','#1f5fbf'],est:['list','#0891b2'],dd:['cal2','#16a34a'],eq:['wrench','#7c3aed'],eqp:['users','#f5871f'],ck:['clip','#0c2750']};
   $('#biKpis').innerHTML=BI_MOD.map(m=>{const L=K.filter(k=>k.mod===m[0]);if(!L.length)return '';const g=GM[m[0]]||['box','#1f5fbf'];
     return '<section class="bi-grp" style="--bc:'+g[1]+'"><div class="bi-gh"><span class="bi-gi">'+ic(g[0])+'</span><h3>'+esc(m[1])+'</h3><span class="bi-gn">'+L.length+' indicador'+(L.length>1?'es':'')+'</span></div><div class="bi-kg">'+
-      L.map(k=>'<div class="bi-k tn-'+k.tone+'"><div class="bi-kt">'+esc(k.t)+'</div><div class="bi-kv num">'+String(k.v(D)).replace(/\u00a0/g,' ')+'</div><div class="bi-kd">'+esc(k.d(D))+'</div></div>').join('')+'</div></section>';}).join('');
+      L.map(k=>'<div class="bi-k tn-'+k.tone+'"><div class="bi-kt">'+esc(k.t)+'</div><div class="bi-kv num'+(String(k.v(D)).length>9?' sm':'')+'">'+String(k.v(D)).replace(/\u00a0/g,' ')+'</div><div class="bi-kd">'+esc(k.d(D))+'</div></div>').join('')+'</div></section>';}).join('');
   const C=BI_CHARTS.filter(c=>biOn(c.id));
   $('#biGraf').innerHTML=C.length?C.map(c=>'<div class="card bi-card"><div class="bi-bar"></div><div class="sec-title"><div><h3>'+esc(c.t)+'</h3></div><select class="sel bi-tp" data-bitp="'+c.id+'" aria-label="Tipo de gráfico">'+BI_TP.filter(t=>c.tipos.indexOf(t[0])>=0).map(t=>'<option value="'+t[0]+'"'+(biTipo(c)===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div>'+biGrafico(c,D,biTipo(c))+'</div>').join(''):(K.length?'':'<div class="card"><p class="note" style="text-align:center;padding:24px">Nada selecionado. Use <b>Personalizar</b> para escolher os indicadores e gráficos.</p></div>');
 }
