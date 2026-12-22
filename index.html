@@ -4747,7 +4747,8 @@ const FEED_IC={ok:['tone-green','check'],bad:['tone-red','alert'],warn:['tone-am
 /* ===== Calendário e lembretes (Visão Geral) ===== */
 const CAL_MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],CAL_DS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 UI.cal={y:null,m:null,sel:null};
-const calPode=()=>SB_PAPEL==='admin'||SB_PAPEL==='auditor';
+const calPode=()=>['admin','auditor','supervisor','operacional'].indexOf(SB_PAPEL)>=0;
+const calExc=()=>SB_PAPEL==='admin'||SB_PAPEL==='auditor';
 const calL=()=>{if(!S.cfg||typeof S.cfg!=='object')S.cfg={};if(!Array.isArray(S.cfg.lemb))S.cfg.lemb=[];return S.cfg.lemb;};
 function calHtml(lado){
   const U=UI.cal,h=UI.hoje.split('-');if(U.y==null){U.y=+h[0];U.m=+h[1]-1;}
@@ -4761,12 +4762,12 @@ function calHtml(lado){
 }
 function calDia(k){
   const pode=calPode(),L=calL().filter(x=>x.dia===k).sort((a,b)=>(a.hora||'99:99').localeCompare(b.hora||'99:99'));
-  const li=x=>'<li class="cal-it'+(x.ok?' ok':'')+'"><button type="button" class="cal-ck" '+(pode?'data-caltg="'+esc(x.id)+'" aria-label="Marcar como feito"':'disabled')+'>'+(x.ok?ic('check'):'')+'</button><div class="cal-tx"><b>'+esc(x.txt)+'</b><span>'+(x.hora?esc(x.hora):'dia todo')+'</span></div>'+(pode?'<button type="button" class="cal-x" data-caldel="'+esc(x.id)+'" aria-label="Excluir lembrete">×</button>':'')+'</li>';
+  const li=x=>'<li class="cal-it'+(x.ok?' ok':'')+'"><button type="button" class="cal-ck" '+(pode?'data-caltg="'+esc(x.id)+'" aria-label="Marcar como feito"':'disabled')+'>'+(x.ok?ic('check'):'')+'</button><div class="cal-tx"><b>'+esc(x.txt)+'</b><span>'+(x.hora?esc(x.hora):'dia todo')+'</span></div>'+(calExc()?'<button type="button" class="cal-x" data-caldel="'+esc(x.id)+'" aria-label="Excluir lembrete">×</button>':'')+'</li>';
   const m=openModal({title:'Lembretes de '+fmtDia(k)+(k===UI.hoje?' (hoje)':''),body:'<ul class="cal-ls">'+(L.map(li).join('')||'<li class="note">Nenhum lembrete neste dia.</li>')+'</ul>'+(pode?'<div class="eq-form" style="margin-top:14px;row-gap:14px"><div class="fld w"><label for="lbTx">Novo lembrete</label><input class="inp" id="lbTx" maxlength="120" placeholder="Ex.: Vistoria nas docas"></div><div class="fld"><label for="lbHo">Hora (opcional)</label><input class="inp" id="lbHo" type="time"></div></div><div class="note" id="lbErr" style="color:#b91c1c;min-height:18px"></div>':''),foot:'<button class="btn" data-close>Fechar</button>'+(pode?'<button class="btn btn-p" id="lbOk">Adicionar lembrete</button>':'')});
   const reabre=()=>{closeModal();renderGeral();calDia(k);};
   m.onclick=e=>{if(e.target.closest('[data-close]')){closeModal();return;}const b=e.target.closest('[data-caltg],[data-caldel]');if(!b||!pode)return;
     if(b.dataset.caltg){const x=calL().find(r=>r.id===b.dataset.caltg);if(x){x.ok=x.ok?0:1;save();reabre();}}
-    else{const A=calL(),i=A.findIndex(r=>r.id===b.dataset.caldel);if(i>=0){A.splice(i,1);save();reabre();}}};
+    else if(calExc()){const A=calL(),i=A.findIndex(r=>r.id===b.dataset.caldel);if(i>=0){A.splice(i,1);save();reabre();}}};
   if(pode)$('#lbOk',m).onclick=()=>{const t=$('#lbTx',m).value.trim().replace(/\s+/g,' ');if(!t){$('#lbErr',m).textContent='Escreva o lembrete.';return;}
     calL().push({id:mdId('lb'),dia:k,hora:$('#lbHo',m).value||'',txt:t,ok:0});save();reabre();toast('Lembrete salvo.','ok');};
 }
