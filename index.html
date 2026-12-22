@@ -3768,7 +3768,7 @@ const RS_AREAS=['Praça de Alimentação','Mall','Lojas','Doca Principal','Doca 
 const rsTp=k=>RS_TP.find(x=>x[0]===k)||RS_TP[3];
 const rsSt=k=>RS_ST.find(x=>x[0]===k)||RS_ST[0];
 const rsD=()=>{if(!S.rs||typeof S.rs!=='object'||Array.isArray(S.rs))S.rs={};if(!Array.isArray(S.rs.l))S.rs.l=[];return S.rs;};
-UI.rs={dia:'',turno:'todos',tp:'todos',area:'todos',un:'kg'};
+UI.rs={mes:'',un:'kg'};
 const rsTurnoDe=h=>{h=parseInt(String(h).slice(0,2),10);return h<12?'Manhã':h<18?'Tarde':'Noite';};
 const rsKey=r=>(r.dia||'')+' '+(r.hora||'00:00');
 const rsNivel=r=>{const n=r.niv;return n!==''&&n!=null&&Number.isFinite(+n)?Math.max(0,Math.min(100,+n)):rsSt(r.st)[3];};
@@ -3789,7 +3789,7 @@ function rsKpis(){
 function rsNavCnt(){const n=document.getElementById('navCntR');if(!n)return;const c=rsCacambas().filter(rsCritica).length;n.textContent=c;n.classList.toggle('zero',!c);}
 function rsLista(){
   const U=UI.rs;
-  return rsD().l.filter(r=>(!U.dia||r.dia===U.dia)&&(U.turno==='todos'||r.turno===U.turno)&&(U.tp==='todos'||r.tp===U.tp)&&(U.area==='todos'||r.area===U.area))
+  return rsD().l.filter(r=>!U.mes||(r.dia||'').slice(0,7)===U.mes)
     .sort((a,b)=>rsKey(b).localeCompare(rsKey(a))||(b.t||0)-(a.t||0));
 }
 function rsForm(id,pre){
@@ -3803,7 +3803,6 @@ function rsForm(id,pre){
     '<div class="fld"><label for="rsHo">Hora *</label><input class="inp" id="rsHo" type="time" value="'+v('hora',hh)+'"></div>'+
     '<div class="fld"><label for="rsTu">Turno *</label><select class="sel" id="rsTu" style="width:100%">'+mdOpt(RS_TURNOS,cur?cur.turno:rsTurnoDe(hh))+'</select></div>'+
     '<div class="fld"><label for="rsAr">Área / doca *</label><input class="inp" id="rsAr" list="rsArdl" maxlength="60" placeholder="Ex.: Doca Principal" value="'+v('area')+'"><datalist id="rsArdl">'+areas.map(a=>'<option value="'+esc(a)+'"></option>').join('')+'</datalist></div>'+
-    '<div class="fld"><label for="rsTp">Tipo de resíduo *</label><select class="sel" id="rsTp" style="width:100%">'+mdOpt(RS_TP,cur?cur.tp:(pre&&pre.tp)||'org')+'</select></div>'+
     '<div class="fld"><label for="rsKg">Peso (kg) *</label><input class="inp" id="rsKg" type="number" min="0" step="any" inputmode="decimal" placeholder="Ex.: 120,5" value="'+v('kg')+'"></div>'+
     '<div class="fld"><label for="rsVo">Volumes / MTR (opcional)</label><input class="inp" id="rsVo" maxlength="60" placeholder="Ex.: 4 sacos · MTR 1234" value="'+v('vol')+'"></div>'+
     '<div class="fld"><label for="rsSt">Status da caçamba / coleta *</label><select class="sel" id="rsSt" style="width:100%">'+mdOpt(RS_ST,cur?cur.st:'uso')+'</select></div>'+
@@ -3818,7 +3817,7 @@ function rsForm(id,pre){
     if(!area){er.textContent='Informe a área / doca.';return;}
     if(!(kg>=0)||kg>1e6||(!(kg>0)&&st!=='colet')){er.textContent='Digite o peso em kg (maior que zero).';return;}
     if(nv!==''&&!(+nv>=0&&+nv<=100)){er.textContent='O nível deve ficar entre 0 e 100.';return;}
-    const d={dia:dia,hora:hora,turno:$('#rsTu',m).value,area:area,tp:$('#rsTp',m).value,kg:Math.round(kg*100)/100,vol:$('#rsVo',m).value.trim(),st:st,niv:nv===''?'':+nv,resp:$('#rsRe',m).value.trim()};
+    const d={dia:dia,hora:hora,turno:$('#rsTu',m).value,area:area,tp:cur?cur.tp:'rej',kg:Math.round(kg*100)/100,vol:$('#rsVo',m).value.trim(),st:st,niv:nv===''?'':+nv,resp:$('#rsRe',m).value.trim()};
     if(cur){Object.assign(cur,d);logEv('info','Registro de resíduo editado: '+area+' · '+rsTp(d.tp)[1]+'.');}
     else{D.l.push(Object.assign({id:mdId('rs'),t:Date.now()},d));logEv('info','Resíduo registrado: '+rsFmtKg(d.kg)+' kg de '+rsTp(d.tp)[1].toLowerCase()+' em '+area+' ('+rsSt(st)[1].toLowerCase()+').');}
     save();closeModal();render();toast(cur?'Registro atualizado.':'Registro salvo.','ok');
@@ -3835,19 +3834,19 @@ async function rsExcluir(id){
   if(!await askConfirm('Excluir o registro de '+r.area+' ('+rsTp(r.tp)[1]+', '+fmtDia(r.dia)+')? Não dá para desfazer (só pelo backup).','Excluir'))return;
   D.l=D.l.filter(x=>x.id!==id);logEv('info','Registro de resíduo excluído: '+r.area+'.');save();render();toast('Registro excluído.','ok');
 }
-function rsFiltTxt(){const U=UI.rs;return 'Data: '+(U.dia?fmtDia(U.dia):'todas')+' · Turno: '+(U.turno==='todos'?'todos':U.turno)+' · Tipo: '+(U.tp==='todos'?'todos':rsTp(U.tp)[1])+' · Área: '+(U.area==='todos'?'todas':U.area);}
+function rsFiltTxt(){const U=UI.rs;return 'Mês: '+(U.mes?U.mes.slice(5,7)+'/'+U.mes.slice(0,4):'todos');}
 function rsResumoTxt(){const K=rsKpis(),F=rsLista(),t=F.reduce((s,r)=>s+(+r.kg||0),0);return 'Hoje: '+rsPeso(K.kg,'kg')+' ('+rsPeso(K.kg,'t')+') · Reaproveitável: '+K.pr+'% · Caçambas críticas/cheias: '+K.crit.length+' · No filtro: '+rsPeso(t,'kg');}
-const rsLinhas=()=>rsLista().map(r=>[fmtDia(r.dia),r.hora||'',r.turno||'',r.area,rsTp(r.tp)[1],r.kg?rsFmtKg(r.kg):'0',r.vol||'',rsSt(r.st)[1],rsNivel(r)+'%',r.resp||'']);
+const rsLinhas=()=>rsLista().map(r=>[fmtDia(r.dia),r.hora||'',r.turno||'',r.area,r.kg?rsFmtKg(r.kg):'0',r.vol||'',rsSt(r.st)[1],rsNivel(r)+'%',r.resp||'']);
 function rsPdf(){
   const L=rsLinhas();if(!L.length){toast('Não há registros para exportar com esses filtros.','bad');return;}
   const C=rsCacambas().filter(rsCritica);
   docImprimir('Gestão de Resíduos — Serviços Gerais','<p class="dp-p"><b>'+esc(rsFiltTxt())+'</b><br>'+esc(rsResumoTxt())+'</p>'+
     (C.length?'<h3>Retirada imediata</h3><table class="dp-t"><thead><tr><th>Área / doca</th><th>Tipo</th><th>Status</th><th>Nível</th></tr></thead><tbody>'+C.map(r=>'<tr style="background:#fef2f2"><td><b>'+esc(r.area)+'</b></td><td>'+esc(rsTp(r.tp)[1])+'</td><td>'+esc(rsSt(r.st)[1])+'</td><td>'+rsNivel(r)+'%</td></tr>').join('')+'</tbody></table>':'')+
-    '<h3>Histórico</h3><table class="dp-t"><thead><tr><th>Data</th><th>Hora</th><th>Turno</th><th>Área / doca</th><th>Tipo</th><th>Peso (kg)</th><th>Volumes / MTR</th><th>Status</th><th>Nível</th><th>Responsável</th></tr></thead><tbody>'+L.map(r=>'<tr'+(r[7].indexOf('crítico')>=0||r[7].indexOf('Cheia')===0?' style="background:#fef2f2"':'')+'>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>');
+    '<h3>Histórico</h3><table class="dp-t"><thead><tr><th>Data</th><th>Hora</th><th>Turno</th><th>Área / doca</th><th>Peso (kg)</th><th>Volumes / MTR</th><th>Status</th><th>Nível</th><th>Responsável</th></tr></thead><tbody>'+L.map(r=>'<tr'+(r[6].indexOf('crítico')>=0||r[6].indexOf('Cheia')===0?' style="background:#fef2f2"':'')+'>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>');
 }
 function rsXls(){
   const L=rsLinhas();if(!L.length){toast('Não há registros para exportar com esses filtros.','bad');return;}
-  docXls('residuos-'+UI.hoje,docCab('GESTÃO DE RESÍDUOS — SERVIÇOS GERAIS',rsFiltTxt()+' · '+rsResumoTxt()).concat([['Data','Hora','Turno','Área / doca','Tipo','Peso (kg)','Volumes / MTR','Status','Nível','Responsável']],L),[12,8,10,24,16,12,22,28,8,24]);
+  docXls('residuos-'+UI.hoje,docCab('GESTÃO DE RESÍDUOS — SERVIÇOS GERAIS',rsFiltTxt()+' · '+rsResumoTxt()).concat([['Data','Hora','Turno','Área / doca','Peso (kg)','Volumes / MTR','Status','Nível','Responsável']],L),[12,8,10,24,12,22,28,8,24]);
 }
 function renderResid(){
   const v=$('#v-resid'),U=UI.rs,adm=podeEd('resid');
@@ -3856,12 +3855,11 @@ function renderResid(){
      '<div class="card rs-alert" id="rsAlert" hidden></div>'+
      '<div class="card"><div class="sec-title"><div><h3>Evolução mensal</h3><p>Toneladas coletadas por mês, com a média mensal.</p></div></div><div id="rsEvo"></div></div>'+
      '<div class="card" style="display:none"><div class="sec-title"><div><h3>Caçambas e contentores</h3><p>Situação atual de cada área / tipo, pelo último registro.</p></div></div><div class="tbl-wrap"><table><thead><tr><th>Área / doca</th><th>Tipo</th><th>Capacidade</th><th>Status</th><th>Último registro</th><th class="so-adm"></th></tr></thead><tbody id="rsCac"></tbody></table></div></div>'+
-     '<div class="card"><div class="eq-bar"><input class="inp" id="rsFd" type="date" aria-label="Data" style="max-width:170px"><select class="sel" id="rsFt" aria-label="Turno"></select><select class="sel" id="rsFp" aria-label="Tipo de resíduo"></select><select class="sel" id="rsFa" aria-label="Área"></select><button class="btn" id="rsLimpa" type="button">Limpar filtros</button></div>'+
+     '<div class="card"><div class="eq-bar"><select class="sel" id="rsFm" aria-label="Mês"></select></div>'+
      '<div class="eq-chips" id="rsChips" style="margin-top:10px"></div><div class="eq-bar" style="margin:12px 0"><span class="note" id="rsCnt"></span><span style="flex:1"></span><button class="btn btn-p so-adm" id="rsNovo" type="button">'+ic('plus')+'Adicionar pesagem</button><button class="btn" id="rsPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn" id="rsXls" type="button">'+ic('down')+'Exportar Excel</button></div>'+
-     '<div class="tbl-wrap"><table><thead><tr><th>Data / hora</th><th>Turno</th><th>Área / doca</th><th>Tipo</th><th class="n">Peso (kg)</th><th>Volumes / MTR</th><th>Caçamba</th><th>Responsável</th><th class="so-adm"></th></tr></thead><tbody id="rsBody"></tbody></table></div></div></div>';
+     '<div class="tbl-wrap"><table><thead><tr><th>Data / hora</th><th>Turno</th><th>Área / doca</th><th class="n">Peso (kg)</th><th>Volumes / MTR</th><th>Caçamba</th><th>Responsável</th><th class="so-adm"></th></tr></thead><tbody id="rsBody"></tbody></table></div></div></div>';
     $('#rsUn').onclick=e=>{const b=e.target.closest('button');if(b){U.un=b.dataset.u;renderResid();}};
-    $('#rsFd').onchange=e=>{U.dia=e.target.value;renderResid();};$('#rsFt').onchange=e=>{U.turno=e.target.value;renderResid();};$('#rsFp').onchange=e=>{U.tp=e.target.value;renderResid();};$('#rsFa').onchange=e=>{U.area=e.target.value;renderResid();};
-    $('#rsLimpa').onclick=()=>{U.dia='';U.turno='todos';U.tp='todos';U.area='todos';renderResid();};
+    $('#rsFm').onchange=e=>{U.mes=e.target.value;renderResid();};
     $('#rsNovo').onclick=()=>rsForm(null);$('#rsPdf').onclick=rsPdf;$('#rsXls').onclick=rsXls;
     v.addEventListener('click',e=>{const b=e.target.closest('[data-rsed],[data-rsdel],[data-rscol],[data-rsnew]');if(!b||!podeEd('resid'))return;
       if(b.dataset.rsed)rsForm(b.dataset.rsed);else if(b.dataset.rsdel)rsExcluir(b.dataset.rsdel);
@@ -3891,16 +3889,13 @@ function renderResid(){
     h+='</div><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#475569;margin-top:10px"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#f5871f"></i> Maior mês</span><span><i style="display:inline-block;width:18px;border-top:2px dashed #94a3b8;vertical-align:middle"></i> Média mensal</span><span>Valores em toneladas</span></div>';
     if(ult>0){const a=M[ult].r+M[ult].j,b=M[ult-1].r+M[ult-1].j;if(b>0){const v=Math.round((a-b)*100/b);h+='<p class="note" style="margin-top:8px">'+MN[ult]+' em relação a '+MN[ult-1]+': <b style="color:'+(v>0?'#dc2626':'#16a34a')+'">'+(v>0?'+':'')+v+'%</b> ('+rsFmtKg(a)+' kg contra '+rsFmtKg(b)+' kg).</p>';}}
     e.innerHTML=h;})();
-  $('#rsFd').value=U.dia;
-  $('#rsFt').innerHTML='<option value="todos">Todos os turnos</option>'+mdOpt(RS_TURNOS,U.turno);$('#rsFt').value=U.turno;
-  $('#rsFp').innerHTML='<option value="todos">Todos os tipos</option>'+mdOpt(RS_TP,U.tp);$('#rsFp').value=U.tp;
-  if(U.area!=='todos'&&!areas.includes(U.area))U.area='todos';
-  $('#rsFa').innerHTML='<option value="todos">Todas as áreas</option>'+mdOpt(areas,U.area);$('#rsFa').value=U.area;
+  {const MX=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],ms=[...new Set(rsD().l.map(r=>(r.dia||'').slice(0,7)).filter(Boolean))].sort().reverse();
+   $('#rsFm').innerHTML='<option value="">Todos os meses</option>'+ms.map(m=>'<option value="'+m+'">'+MX[+m.slice(5,7)-1]+' de '+m.slice(0,4)+'</option>').join('');$('#rsFm').value=U.mes;}
   const F=rsLista(),cur=new Set(K.C.map(r=>r.id)),tot=F.reduce((s,r)=>s+(+r.kg||0),0);
-  $('#rsChips').innerHTML='<span class="badge b-neutral">Total no filtro: '+rsPeso(tot,'kg')+'</span>'+RS_TP.map(t=>{const x=F.filter(r=>r.tp===t[0]).reduce((s,r)=>s+(+r.kg||0),0);return x?'<span class="badge '+t[2]+'">'+t[1]+': '+rsFmtKg(x)+' kg</span>':'';}).join('');
+  $('#rsChips').innerHTML='<span class="badge b-neutral">Total '+(U.mes?'do mês':'geral')+': '+rsPeso(tot,'kg')+'</span>';
   $('#rsCnt').textContent=F.length+' de '+rsD().l.length+' registro'+(rsD().l.length===1?'':'s');
   $('#rsBody').innerHTML=F.length?F.map(r=>{const n=rsNivel(r),s=rsSt(r.st),cor=n>=100?'#dc2626':n>=85?'#f59e0b':'#16a34a';
-    const vivo=rsCritica(r)&&cur.has(r.id);return '<tr class="'+(vivo?'os-r-crit':'')+'"><td>'+esc(fmtDia(r.dia))+'<div class="note">'+esc(r.hora||'')+'</div></td><td>'+esc(r.turno||'')+'</td><td><b>'+esc(r.area)+'</b></td><td>'+osBadge(rsTp(r.tp)[2],rsTp(r.tp)[1])+'</td><td class="n num"><b>'+(r.kg?rsFmtKg(r.kg):'—')+'</b></td><td>'+esc(r.vol||'')+'</td><td style="min-width:150px"><div class="rs-bar" title="'+n+'%"><i style="width:'+n+'%;background:'+cor+'"></i></div><div>'+osBadge(s[2],s[1])+(vivo?' '+osBadge('b-bad','RETIRAR AGORA'):'')+'</div></td><td>'+(r.resp?esc(r.resp):'<span class="note">—</span>')+'</td><td class="n so-adm" style="white-space:nowrap"><button class="btn btn-sm" data-rsed="'+esc(r.id)+'">Editar</button> <button class="btn btn-sm" data-rsdel="'+esc(r.id)+'" style="color:#b91c1c">Excluir</button></td></tr>';}).join(''):'<tr><td colspan="9" class="empty">'+(rsD().l.length?'Nenhum registro com esses filtros.':'Nenhum registro ainda.')+'</td></tr>';
+    const vivo=rsCritica(r)&&cur.has(r.id);return '<tr class="'+(vivo?'os-r-crit':'')+'"><td>'+esc(fmtDia(r.dia))+'<div class="note">'+esc(r.hora||'')+'</div></td><td>'+esc(r.turno||'')+'</td><td><b>'+esc(r.area)+'</b></td><td class="n num"><b>'+(r.kg?rsFmtKg(r.kg):'—')+'</b></td><td>'+esc(r.vol||'')+'</td><td style="min-width:150px"><div class="rs-bar" title="'+n+'%"><i style="width:'+n+'%;background:'+cor+'"></i></div><div>'+osBadge(s[2],s[1])+(vivo?' '+osBadge('b-bad','RETIRAR AGORA'):'')+'</div></td><td>'+(r.resp?esc(r.resp):'<span class="note">—</span>')+'</td><td class="n so-adm" style="white-space:nowrap"><button class="btn btn-sm" data-rsed="'+esc(r.id)+'">Editar</button> <button class="btn btn-sm" data-rsdel="'+esc(r.id)+'" style="color:#b91c1c">Excluir</button></td></tr>';}).join(''):'<tr><td colspan="9" class="empty">'+(rsD().l.length?'Nenhum registro com esses filtros.':'Nenhum registro ainda.')+'</td></tr>';
   rsNavCnt();
 }
 

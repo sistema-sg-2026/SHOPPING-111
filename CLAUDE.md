@@ -222,3 +222,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Resíduos sem Orgânico/Rejeito nos indicadores (22/12, a pedido do usuário):** o tipo atribuído às pesagens era suposição (nenhum documento diz orgânico ou rejeito). Cards: Total do ano, Pesagens do ano (e média por pesagem), Média por mês, Caçambas críticas; gráfico mensal em uma cor só (maior mês em laranja, linha tracejada da média). O campo de tipo continua nos registros e no formulário, só não entra mais nos indicadores.
 
 - **Resíduos (22/12):** card "Caçambas críticas / cheias" removido dos cards do topo a pedido do usuário (o alerta vermelho de retirada imediata continua).
+
+- **Resíduos, filtro e tipo (22/12, a pedido do usuário):** a barra de filtros (data, turno, tipo, área) virou um único seletor de mês ("Todos os meses" ou um mês com pesagem; `UI.rs.mes`) com o total do mês/geral. A coluna e o campo "Tipo" saíram da tabela, do formulário e dos PDF/Excel; o registro novo grava `tp:rej` por padrão e o editado mantém o que tinha (os 218 tickets ainda têm o tipo suposto no banco, sem uso na tela).
