@@ -216,3 +216,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Resíduos, cards do topo (22/12):** passaram de "hoje" para acompanhamento geral: Total coletado no ano (com mês atual e hoje), Reaproveitável/rejeito do ano, Média por mês (com maior mês) e Caçambas críticas. "Coletas pendentes no turno" saiu dos cards (continua o alerta de retirada). Dados: 218 tickets `rsimp*` (jan–nov) + 9 MTRs de dezembro `rsmtr*` com 0 kg aguardando peso.
 
 - **Equipamentos/Resíduos (22/12):** clicar na miniatura do equipamento abre a foto ampliada (modal); botão da aba Resíduos passou a "Adicionar pesagem" (formulário com data, hora, turno, área, tipo, peso, volumes/MTR, status, nível e responsável). "Adicionar equipamento" já aceitava foto.
+
+- **Resíduos, evolução mensal (22/12):** o card "Caçambas e contentores" foi escondido (display:none, código mantido; o alerta de retirada continua) e no lugar entrou "Evolução mensal" (`#rsEvo`): barras de jan a dez do ano, em toneladas, divididas em reaproveitável (verde) e rejeito (vermelho), com a variação do último mês contra o anterior.
