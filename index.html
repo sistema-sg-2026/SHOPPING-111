@@ -614,6 +614,18 @@ html body .cal-d.hoje{box-shadow:none;background:rgba(245,135,31,.18)}html body 
 .cal-tx{flex:1;min-width:0;display:flex;flex-direction:column}.cal-tx b{font-size:13px;overflow-wrap:anywhere}.cal-tx span{font-size:11px;color:var(--muted)}.cal-it.ok .cal-tx b{text-decoration:line-through;opacity:.6}
 .cal-x{border:0;background:transparent;color:#b91c1c;font-size:20px;line-height:1;cursor:pointer}
 @media(max-width:900px){.cal-row{grid-template-columns:1fr}}
+
+/* BI: indicadores agrupados e gráficos */
+.bi-grp{margin:0 0 18px}.bi-gh{display:flex;align-items:center;gap:10px;margin:0 0 10px}.bi-gh h3{margin:0;font-size:16px}.bi-gn{margin-left:auto;font-size:12px;color:var(--muted)}
+.bi-gi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--bc)}.bi-gi svg{width:18px;height:18px}
+.bi-kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.bi-k{position:relative;background:var(--surface,#fff);border-radius:16px;padding:16px 18px 14px 22px;box-shadow:0 6px 22px rgba(12,39,80,.07);overflow:hidden}
+.bi-k:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--bc)}
+.bi-kt{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.bi-kv{font-size:34px;font-weight:800;line-height:1.15;margin:6px 0 4px;color:var(--ink)}
+.bi-kd{font-size:12px;color:var(--muted);line-height:1.35}
+.bi-k.tn-red .bi-kv{color:#dc2626}.bi-k.tn-green .bi-kv{color:#15803d}.bi-k.tn-amber .bi-kv{color:#b45309}
+.bi-card{position:relative;overflow:hidden;padding-top:22px}.bi-bar{position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#1f5fbf,#f5871f)}
+.bi-vazio{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:28px 12px;color:var(--muted)}.bi-vazio svg{width:30px;height:30px;opacity:.55}.bi-vazio b{color:var(--ink);font-size:14px}.bi-vazio span{font-size:12.5px;max-width:300px}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -4049,7 +4061,7 @@ function biPizza(d,mo){
 function biGrafico(c,D,tipo){
   const d=c.g(D),mo=!!c.money;
   const vazio=!d.cats.length||(tipo==='pie'?!(d.pie?d.pie.some(x=>x.v>0):d.series[0].v.some(v=>v>0)):!biTot(d));
-  if(vazio)return '<p class="note" style="text-align:center;padding:34px 8px">Sem dados para mostrar com esses filtros.</p>';
+  if(vazio)return '<div class="bi-vazio">'+ic('clock')+'<b>Ainda sem dados</b><span>Os números aparecem aqui quando houver registros neste período.</span></div>';
   return tipo==='pie'?biPizza(d,mo):tipo==='line'?biLinha(d,mo):biBarra(d,mo);
 }
 /* ---- tela ---- */
@@ -4057,7 +4069,7 @@ function biFiltroTxt(){const P=biPref();return [(P.de||P.ate)?mdPer(P.de,P.ate):
 function renderBI(){
   const v=$('#v-bi'),P=biPref();
   if(!v.dataset.ok){v.dataset.ok=1;
-    v.innerHTML='<div class="stack"><div class="card"><div class="eq-bar"><label class="note">De <input class="inp" type="date" id="biDe"></label><label class="note">Até <input class="inp" type="date" id="biAte"></label><select class="sel" id="biEnc" aria-label="Encarregado"></select><select class="sel" id="biUni" aria-label="Setor"></select><span class="grow"></span><button class="btn" id="biCfgBtn" type="button">'+ic('menu')+'Personalizar</button><button class="btn btn-sm" id="biPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="biXls" type="button">'+ic('down')+'Exportar Excel</button></div><p class="note" id="biNota" style="margin-top:8px"></p></div><div class="card" id="biCfg"></div><div class="cards4" id="biKpis" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"></div><div id="biGraf" class="bi-grid"></div></div>';
+    v.innerHTML='<div class="stack"><div class="card"><div class="eq-bar"><label class="note">De <input class="inp" type="date" id="biDe"></label><label class="note">Até <input class="inp" type="date" id="biAte"></label><select class="sel" id="biEnc" aria-label="Encarregado"></select><select class="sel" id="biUni" aria-label="Setor"></select><span class="grow"></span><button class="btn" id="biCfgBtn" type="button">'+ic('menu')+'Personalizar</button><button class="btn btn-sm" id="biPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="biXls" type="button">'+ic('down')+'Exportar Excel</button></div><p class="note" id="biNota" style="margin-top:8px"></p></div><div class="card" id="biCfg"></div><div class="cards4" id="biKpis" style="display:block"></div><div id="biGraf" class="bi-grid"></div></div>';
     $('#biEnc').innerHTML='<option value="todos">Todos os encarregados</option>'+ENC_DEF.map(e=>'<option value="'+e.id+'">'+esc(e.nome)+'</option>').join('');
     $('#biUni').innerHTML='<option value="todas">Todos os setores</option>'+UNIDADES.map(u=>'<option value="'+u.id+'">'+esc(u.nome)+'</option>').join('');
     v.addEventListener('change',e=>{const t=e.target,P=biPref();
@@ -4079,9 +4091,12 @@ function renderBI(){
     return '<fieldset class="bi-fs"><legend><label><input type="checkbox" data-bimod="'+m[0]+'"'+(all?' checked':'')+'> <b>'+esc(m[1])+'</b></label></legend>'+L.map(b=>'<label class="bi-ck"><input type="checkbox" data-bion="'+b.id+'"'+(biOn(b.id)?' checked':'')+'> '+esc(b.t)+(b.id.charAt(0)==='c'?' <span class="note">(gráfico)</span>':'')+'</label>').join('')+'</fieldset>';}).join('')+'</div>';}
   const D=biDados();
   const K=BI_KPIS.filter(k=>biOn(k.id));
-  $('#biKpis').innerHTML=K.map(k=>statCard('tone-'+k.tone,k.ic,k.v(D),k.t,k.d(D))).join('');
+  const GM={alx:['box','#1f5fbf'],est:['list','#0891b2'],dd:['cal2','#16a34a'],eq:['wrench','#7c3aed'],eqp:['users','#f5871f'],ck:['clip','#0c2750']};
+  $('#biKpis').innerHTML=BI_MOD.map(m=>{const L=K.filter(k=>k.mod===m[0]);if(!L.length)return '';const g=GM[m[0]]||['box','#1f5fbf'];
+    return '<section class="bi-grp" style="--bc:'+g[1]+'"><div class="bi-gh"><span class="bi-gi">'+ic(g[0])+'</span><h3>'+esc(m[1])+'</h3><span class="bi-gn">'+L.length+' indicador'+(L.length>1?'es':'')+'</span></div><div class="bi-kg">'+
+      L.map(k=>'<div class="bi-k tn-'+k.tone+'"><div class="bi-kt">'+esc(k.t)+'</div><div class="bi-kv num">'+String(k.v(D)).replace(/\u00a0/g,' ')+'</div><div class="bi-kd">'+esc(k.d(D))+'</div></div>').join('')+'</div></section>';}).join('');
   const C=BI_CHARTS.filter(c=>biOn(c.id));
-  $('#biGraf').innerHTML=C.length?C.map(c=>'<div class="card bi-card"><div class="sec-title"><div><h3>'+esc(c.t)+'</h3></div><select class="sel bi-tp" data-bitp="'+c.id+'" aria-label="Tipo de gráfico">'+BI_TP.filter(t=>c.tipos.indexOf(t[0])>=0).map(t=>'<option value="'+t[0]+'"'+(biTipo(c)===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div>'+biGrafico(c,D,biTipo(c))+'</div>').join(''):(K.length?'':'<div class="card"><p class="note" style="text-align:center;padding:24px">Nada selecionado. Use <b>Personalizar</b> para escolher os indicadores e gráficos.</p></div>');
+  $('#biGraf').innerHTML=C.length?C.map(c=>'<div class="card bi-card"><div class="bi-bar"></div><div class="sec-title"><div><h3>'+esc(c.t)+'</h3></div><select class="sel bi-tp" data-bitp="'+c.id+'" aria-label="Tipo de gráfico">'+BI_TP.filter(t=>c.tipos.indexOf(t[0])>=0).map(t=>'<option value="'+t[0]+'"'+(biTipo(c)===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div>'+biGrafico(c,D,biTipo(c))+'</div>').join(''):(K.length?'':'<div class="card"><p class="note" style="text-align:center;padding:24px">Nada selecionado. Use <b>Personalizar</b> para escolher os indicadores e gráficos.</p></div>');
 }
 /* ---- exportação ---- */
 function biPdf(){
