@@ -661,6 +661,15 @@ tr.dml-gh td{background:linear-gradient(90deg,rgba(31,95,191,.10),rgba(31,95,191
 .dml-gh-in{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dml-gn{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--ink)}.dml-gn svg{width:16px;height:16px;color:#1f5fbf}
 .dml-gc{font-size:12px;color:var(--muted)}.dml-bar{margin-left:auto;width:120px;height:7px;border-radius:9px;background:rgba(100,116,139,.2);overflow:hidden}.dml-bar i{display:block;height:100%;background:#16a34a}
 .dml-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f5fbf;opacity:.45;margin-left:4px}
+
+/* BI em seções (estilo painel) */
+.bi-sec{background:var(--surface,#fff);border-radius:18px;padding:14px 16px 16px;margin:0 0 16px;box-shadow:0 6px 22px rgba(12,39,80,.07)}
+.bi-sh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px}.bi-sh h3{margin:0;font-size:16px}
+.bi-sh .bi-gi{background:var(--bc);border-radius:50%;width:34px;height:34px}
+.bi-sm{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);justify-content:flex-end}.bi-sm b{font-size:16px;color:var(--ink);margin-left:3px}.bi-sm b.tn-red{color:#dc2626}.bi-sm b.tn-green{color:#15803d}.bi-sm b.tn-amber{color:#b45309}
+.bi-sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.bi-sb .bi-card{box-shadow:none;border:1px solid var(--line,#e2e8f0);border-radius:14px}
+.bi-gc{text-align:center}.bi-gauge{width:100%;max-width:260px;margin:6px auto 0;display:block;color:var(--ink)}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -4144,12 +4153,16 @@ function renderBI(){
     return '<fieldset class="bi-fs"><legend><label><input type="checkbox" data-bimod="'+m[0]+'"'+(all?' checked':'')+'> <b>'+esc(m[1])+'</b></label></legend>'+L.map(b=>'<label class="bi-ck"><input type="checkbox" data-bion="'+b.id+'"'+(biOn(b.id)?' checked':'')+'> '+esc(b.t)+(b.id.charAt(0)==='c'?' <span class="note">(gráfico)</span>':'')+'</label>').join('')+'</fieldset>';}).join('')+'</div>';}
   const D=biDados();
   const K=BI_KPIS.filter(k=>biOn(k.id));
-  const GM={alx:['box','#1f5fbf'],est:['list','#0891b2'],dd:['cal2','#16a34a'],eq:['wrench','#7c3aed'],eqp:['users','#f5871f'],ck:['clip','#0c2750']};
-  $('#biKpis').innerHTML=BI_MOD.map(m=>{const L=K.filter(k=>k.mod===m[0]);if(!L.length)return '';const g=GM[m[0]]||['box','#1f5fbf'];
-    return '<section class="bi-grp" style="--bc:'+g[1]+'"><div class="bi-gh"><span class="bi-gi">'+ic(g[0])+'</span><h3>'+esc(m[1])+'</h3><span class="bi-gn">'+L.length+' indicador'+(L.length>1?'es':'')+'</span></div><div class="bi-kg">'+
-      L.map(k=>'<div class="bi-k tn-'+k.tone+'"><div class="bi-kt">'+esc(k.t)+'</div><div class="bi-kv num'+(String(k.v(D)).length>9?' sm':'')+'">'+String(k.v(D)).replace(/\u00a0/g,' ')+'</div><div class="bi-kd">'+esc(k.d(D))+'</div></div>').join('')+'</div></section>';}).join('');
   const C=BI_CHARTS.filter(c=>biOn(c.id));
-  $('#biGraf').innerHTML=C.length?C.map(c=>'<div class="card bi-card"><div class="bi-bar"></div><div class="sec-title"><div><h3>'+esc(c.t)+'</h3></div><select class="sel bi-tp" data-bitp="'+c.id+'" aria-label="Tipo de gráfico">'+BI_TP.filter(t=>c.tipos.indexOf(t[0])>=0).map(t=>'<option value="'+t[0]+'"'+(biTipo(c)===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div>'+biGrafico(c,D,biTipo(c))+'</div>').join(''):(K.length?'':'<div class="card"><p class="note" style="text-align:center;padding:24px">Nada selecionado. Use <b>Personalizar</b> para escolher os indicadores e gráficos.</p></div>');
+  const GM={alx:['box','#1f5fbf'],est:['list','#0891b2'],dd:['cal2','#16a34a'],eq:['wrench','#7c3aed'],eqp:['users','#f5871f'],ck:['clip','#0c2750']};
+  const GG={est:['k_est_cob','Cobertura do estoque',D=>D.est.cob],dd:['k_dd_ok','Dedetizações realizadas',D=>D.dd.pctOk],ck:['k_ck_ord','Checklists em ordem',D=>biPct(D.ck.limpo,D.ck.reg)],eqp:['k_eqp_pres','Equipe trabalhando hoje',D=>biPct(D.eqp.pres,D.eqp.n)],eq:['k_eq_bom','Equipamentos em bom estado',D=>biPct(D.eq.bom,D.eq.n)]};
+  const gauge=(t,v)=>{v=Math.max(0,Math.min(100,Math.round(+v||0)));const R=80,L=Math.PI*R;return '<div class="card bi-card bi-gc"><div class="bi-bar"></div><div class="sec-title"><div><h3>'+esc(t)+'</h3></div></div><svg viewBox="0 0 200 118" class="bi-gauge" role="img" aria-label="'+esc(t)+': '+v+'%"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e2e8f0" stroke-width="18" stroke-linecap="round"/>'+(v>0?'<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="'+(v>=80?'#16a34a':v>=50?'#f5871f':'#dc2626')+'" stroke-width="18" stroke-linecap="round" stroke-dasharray="'+(L*v/100).toFixed(1)+' '+L.toFixed(1)+'"/>':'')+'<text x="100" y="92" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor">'+v+'%</text></svg></div>';};
+  const grafCard=c=>'<div class="card bi-card"><div class="bi-bar"></div><div class="sec-title"><div><h3>'+esc(c.t)+'</h3></div><select class="sel bi-tp" data-bitp="'+c.id+'" aria-label="Tipo de gráfico">'+BI_TP.filter(t=>c.tipos.indexOf(t[0])>=0).map(t=>'<option value="'+t[0]+'"'+(biTipo(c)===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div>'+biGrafico(c,D,biTipo(c))+'</div>';
+  const secs=BI_MOD.map(m=>{const L=K.filter(k=>k.mod===m[0]),CH=C.filter(c=>c.mod===m[0]),g=GG[m[0]],gv=g&&biOn(g[0]);if(!L.length&&!CH.length)return '';const ic0=GM[m[0]]||['box','#1f5fbf'];
+    return '<section class="bi-sec" style="--bc:'+ic0[1]+'"><div class="bi-sh"><span class="bi-gi">'+ic(ic0[0])+'</span><h3>'+esc(m[1])+'</h3><div class="bi-sm">'+L.map(k=>'<span title="'+esc(k.d(D))+'">'+esc(k.t)+' <b class="tn-'+k.tone+'">'+String(k.v(D)).replace(/\u00a0/g,' ')+'</b></span>').join('')+'</div></div>'+
+      ((gv||CH.length)?'<div class="bi-sb">'+(gv?gauge(g[1],g[2](D)):'')+CH.map(grafCard).join('')+'</div>':'')+'</section>';}).join('');
+  $('#biKpis').innerHTML=secs||'<div class="card"><p class="note" style="text-align:center;padding:24px">Nada selecionado. Use <b>Personalizar</b> para escolher os indicadores e gráficos.</p></div>';
+  $('#biGraf').innerHTML='';
 }
 /* ---- exportação ---- */
 function biPdf(){

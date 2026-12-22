@@ -248,3 +248,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Processos (22/12):** card "Chamados" oculto (`hidden`, código mantido); "Documentos e manuais" movido para baixo do Mapa. **Estoque e DMLs:** tabela de itens agrupada por DML (cabeçalho com contagem, chips falta/baixo/ok e barra de itens OK) na visão "Todos os DMLs".
 
 - **BI (22/12):** filtros de encarregado e setor removidos da tela (forçados a "todos"); PDF/Excel mostram só o período.
+
+- **BI reconstruído (22/12) no estilo de painel de referência:** uma seção por módulo (ícone redondo, título e totais em linha à direita) com medidor semicircular de % (cobertura, dedetização, checklists, presença, equipamentos em bom estado) e gráficos em cartões lado a lado. PDF/Excel e Personalizar inalterados.
