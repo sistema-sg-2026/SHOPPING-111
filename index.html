@@ -601,11 +601,11 @@ html[data-tema="dark"] .doc-row{background:#16233d;border-color:#2a3b5c}
 .eq-nm{display:flex;align-items:center;gap:10px}.eq-foto{cursor:zoom-in;width:76px;height:58px;object-fit:contain;padding:2px;border-radius:8px;border:1px solid #e3e8f0;background:#fff;flex:0 0 auto}
 
 /* Calendário e lembretes */
-.cal-row{display:grid;grid-template-columns:minmax(300px,1fr) minmax(300px,1fr);gap:16px;margin:16px 0}
+.cal-row{display:block;margin:16px 0}
 .cal-hd{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}.cal-hd b{font-size:15px}
 .cal-nv{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
 .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal-g em{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);padding:4px 0}
-html body .cal-d{padding:0;min-width:0;min-height:0;display:grid;place-items:center;box-sizing:border-box;transform:none;filter:none;position:relative;width:38px;height:38px;justify-self:center;border:0;border-radius:50%;background:transparent;color:var(--ink);font:600 13px inherit;cursor:pointer}.cal-d:hover{background:rgba(31,95,191,.1);transform:none}
+html body .cal-d{padding:0;min-width:0;min-height:0;display:grid;place-items:center;box-sizing:border-box;transform:none;filter:none;position:relative;width:44px;height:44px;justify-self:center;border:0;border-radius:50%;background:transparent;color:var(--ink);font:600 13px inherit;cursor:pointer}.cal-d:hover{background:rgba(31,95,191,.1);transform:none}
 html body .cal-d.hoje{box-shadow:inset 0 0 0 2px #f5871f}html body .cal-d.sel{background:#1f5fbf;color:#fff}
 .cal-d i{position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#f5871f}.cal-d.sel i{background:#fff}
 .cal-ls{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.cal-h4{margin:16px 0 0;font-size:13px;color:var(--muted)}
@@ -4750,37 +4750,29 @@ UI.cal={y:null,m:null,sel:null};
 const calPode=()=>SB_PAPEL==='admin'||SB_PAPEL==='auditor';
 const calL=()=>{if(!S.cfg||typeof S.cfg!=='object')S.cfg={};if(!Array.isArray(S.cfg.lemb))S.cfg.lemb=[];return S.cfg.lemb;};
 function calHtml(){
-  const U=UI.cal,h=UI.hoje.split('-');if(U.y==null){U.y=+h[0];U.m=+h[1]-1;}if(!U.sel)U.sel=UI.hoje;
-  const L=calL(),off=(new Date(U.y,U.m,1).getDay()+6)%7,nd=new Date(U.y,U.m+1,0).getDate(),pode=calPode();
+  const U=UI.cal,h=UI.hoje.split('-');if(U.y==null){U.y=+h[0];U.m=+h[1]-1;}
+  const L=calL(),off=(new Date(U.y,U.m,1).getDay()+6)%7,nd=new Date(U.y,U.m+1,0).getDate();
   let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
   for(let d=1;d<=nd;d++){const k=U.y+'-'+p2(U.m+1)+'-'+p2(d),n=L.filter(x=>x.dia===k&&!x.ok).length;
-    cells+='<button type="button" class="cal-d'+(k===UI.hoje?' hoje':'')+(k===U.sel?' sel':'')+'" data-caldia="'+k+'" aria-label="'+d+' de '+CAL_MES[U.m]+(n?', '+n+' lembrete'+(n>1?'s':''):'')+'">'+d+(n?'<i></i>':'')+'</button>';}
-  const ord=(a,b)=>(a.dia+(a.hora||'99:99')).localeCompare(b.dia+(b.hora||'99:99'));
-  const item=(x,dt)=>'<li class="cal-it'+(x.ok?' ok':'')+'"><button type="button" class="cal-ck" '+(pode?'data-caltg="'+esc(x.id)+'" aria-label="Marcar como feito"':'disabled')+'>'+(x.ok?ic('check'):'')+'</button><div class="cal-tx"><b>'+esc(x.txt)+'</b><span>'+(dt?esc(fmtDia(x.dia))+' · ':'')+(x.hora?esc(x.hora):'dia todo')+'</span></div>'+(pode?'<button type="button" class="cal-x" data-caldel="'+esc(x.id)+'" aria-label="Excluir lembrete">×</button>':'')+'</li>';
-  const doDia=L.filter(x=>x.dia===U.sel).sort(ord),prox=L.filter(x=>!x.ok&&x.dia>=UI.hoje).sort(ord).slice(0,6);
-  return '<div class="cal-row"><div class="card cal"><div class="sec-title"><div><h3>Calendário</h3><p>Toque em um dia para ver ou criar lembretes</p></div></div>'+
+    cells+='<button type="button" class="cal-d'+(k===UI.hoje?' hoje':'')+(n?' tem':'')+'" data-caldia="'+k+'" aria-label="'+d+' de '+CAL_MES[U.m]+(n?', '+n+' lembrete'+(n>1?'s':''):'')+'">'+d+(n?'<i></i>':'')+'</button>';}
+  return '<div class="cal-row"><div class="card cal"><div class="sec-title"><div><h3>Calendário</h3><p>Clique em um dia para ver'+(calPode()?' ou criar':'')+' lembretes. O ponto laranja marca os dias com lembrete.</p></div></div>'+
     '<div class="cal-hd"><button type="button" class="cal-nv" data-calnav="-1" aria-label="Mês anterior">‹</button><b>'+CAL_MES[U.m]+' de '+U.y+'</b><button type="button" class="cal-nv" data-calnav="1" aria-label="Próximo mês">›</button></div>'+
-    '<div class="cal-g">'+CAL_DS.map(d=>'<em>'+d+'</em>').join('')+cells+'</div></div>'+
-    '<div class="card cal"><div class="sec-title"><div><h3>Lembretes de '+esc(fmtDia(U.sel))+(U.sel===UI.hoje?' (hoje)':'')+'</h3><p>'+(doDia.length?doDia.length+' neste dia':'Nada marcado para este dia')+'</p></div>'+(pode?'<button class="btn btn-p btn-sm" type="button" data-caladd="1">'+ic('plus')+'Lembrete</button>':'')+'</div>'+
-    '<ul class="cal-ls">'+(doDia.map(x=>item(x,false)).join('')||'<li class="note">Sem lembretes.</li>')+'</ul>'+
-    '<h4 class="cal-h4">Próximos lembretes</h4><ul class="cal-ls">'+(prox.map(x=>item(x,true)).join('')||'<li class="note">Nenhum lembrete pela frente.</li>')+'</ul></div></div>';
+    '<div class="cal-g">'+CAL_DS.map(d=>'<em>'+d+'</em>').join('')+cells+'</div></div></div>';
 }
-function calForm(dia){
-  if(!calPode())return;
-  const m=openModal({title:'Novo lembrete',body:'<div class="eq-form"><div class="fld"><label for="lbDia">Data *</label><input class="inp" id="lbDia" type="date" value="'+esc(dia||UI.hoje)+'"></div><div class="fld"><label for="lbHo">Hora (opcional)</label><input class="inp" id="lbHo" type="time"></div><div class="fld w"><label for="lbTx">Lembrete *</label><input class="inp" id="lbTx" maxlength="120" placeholder="Ex.: Reunião com a limpeza, vistoria, pedido de material"></div></div><div class="note" id="lbErr" style="color:#b91c1c;min-height:18px"></div>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="lbOk">Salvar</button>'});
-  $('#lbOk',m).onclick=()=>{const d=$('#lbDia',m).value,t=$('#lbTx',m).value.trim().replace(/\s+/g,' '),hr=$('#lbHo',m).value;
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$('#lbErr',m).textContent='Informe a data.';return;}
-    if(!t){$('#lbErr',m).textContent='Escreva o lembrete.';return;}
-    calL().push({id:mdId('lb'),dia:d,hora:hr||'',txt:t,ok:0});UI.cal.sel=d;UI.cal.y=+d.slice(0,4);UI.cal.m=+d.slice(5,7)-1;
-    save();closeModal();renderGeral();toast('Lembrete salvo.','ok');};
+function calDia(k){
+  const pode=calPode(),L=calL().filter(x=>x.dia===k).sort((a,b)=>(a.hora||'99:99').localeCompare(b.hora||'99:99'));
+  const li=x=>'<li class="cal-it'+(x.ok?' ok':'')+'"><button type="button" class="cal-ck" '+(pode?'data-caltg="'+esc(x.id)+'" aria-label="Marcar como feito"':'disabled')+'>'+(x.ok?ic('check'):'')+'</button><div class="cal-tx"><b>'+esc(x.txt)+'</b><span>'+(x.hora?esc(x.hora):'dia todo')+'</span></div>'+(pode?'<button type="button" class="cal-x" data-caldel="'+esc(x.id)+'" aria-label="Excluir lembrete">×</button>':'')+'</li>';
+  const m=openModal({title:'Lembretes de '+fmtDia(k)+(k===UI.hoje?' (hoje)':''),body:'<ul class="cal-ls">'+(L.map(li).join('')||'<li class="note">Nenhum lembrete neste dia.</li>')+'</ul>'+(pode?'<div class="eq-form" style="margin-top:14px;row-gap:14px"><div class="fld w"><label for="lbTx">Novo lembrete</label><input class="inp" id="lbTx" maxlength="120" placeholder="Ex.: Vistoria nas docas"></div><div class="fld"><label for="lbHo">Hora (opcional)</label><input class="inp" id="lbHo" type="time"></div></div><div class="note" id="lbErr" style="color:#b91c1c;min-height:18px"></div>':''),foot:'<button class="btn" data-close>Fechar</button>'+(pode?'<button class="btn btn-p" id="lbOk">Adicionar lembrete</button>':'')});
+  const reabre=()=>{closeModal();renderGeral();calDia(k);};
+  m.onclick=e=>{if(e.target.closest('[data-close]')){closeModal();return;}const b=e.target.closest('[data-caltg],[data-caldel]');if(!b||!pode)return;
+    if(b.dataset.caltg){const x=calL().find(r=>r.id===b.dataset.caltg);if(x){x.ok=x.ok?0:1;save();reabre();}}
+    else{const A=calL(),i=A.findIndex(r=>r.id===b.dataset.caldel);if(i>=0){A.splice(i,1);save();reabre();}}};
+  if(pode)$('#lbOk',m).onclick=()=>{const t=$('#lbTx',m).value.trim().replace(/\s+/g,' ');if(!t){$('#lbErr',m).textContent='Escreva o lembrete.';return;}
+    calL().push({id:mdId('lb'),dia:k,hora:$('#lbHo',m).value||'',txt:t,ok:0});save();reabre();toast('Lembrete salvo.','ok');};
 }
-$('#v-geral').addEventListener('click',e=>{const b=e.target.closest('[data-caldia],[data-calnav],[data-caladd],[data-caltg],[data-caldel]');if(!b)return;const U=UI.cal;
-  if(b.dataset.caldia){U.sel=b.dataset.caldia;renderGeral();}
-  else if(b.dataset.calnav){U.m+=+b.dataset.calnav;if(U.m<0){U.m=11;U.y--;}if(U.m>11){U.m=0;U.y++;}renderGeral();}
-  else if(b.dataset.caladd){calForm(U.sel);}
-  else if(!calPode())return;
-  else if(b.dataset.caltg){const x=calL().find(r=>r.id===b.dataset.caltg);if(x){x.ok=x.ok?0:1;save();renderGeral();}}
-  else if(b.dataset.caldel){const L=calL(),i=L.findIndex(r=>r.id===b.dataset.caldel);if(i>=0){L.splice(i,1);save();renderGeral();}}});
+$('#v-geral').addEventListener('click',e=>{const b=e.target.closest('[data-caldia],[data-calnav]');if(!b)return;const U=UI.cal;
+  if(b.dataset.caldia)calDia(b.dataset.caldia);
+  else{U.m+=+b.dataset.calnav;if(U.m<0){U.m=11;U.y--;}if(U.m>11){U.m=0;U.y++;}renderGeral();}});
 function renderGeral(){
   const c=counts();
   const gente=ENC_DEF.filter(e=>duplaDoDia(UI.hoje).indexOf(e.id)>=0).map(e=>({nome:e.nome,A:S.ambientes.filter(a=>a.enc.indexOf(e.id)>=0)})),semE=S.ambientes.filter(a=>!a.enc.length);if(semE.length)gente.push({nome:'Sem encarregado',A:semE});
@@ -4800,8 +4792,6 @@ function renderGeral(){
   '<div class="grid2"><div class="card"><div class="sec-title"><div><h3>Conformidade por encarregado</h3><p>Checklists de cada pessoa auditados como Limpo</p></div></div>'+rows+
    '<div class="mini4"><div class="mini tone-green">'+ic('check')+'<b>'+c.limpo+'</b><span>Limpos</span></div><div class="mini tone-blue">'+ic('clock')+'<b>'+c.pend+'</b><span>Pendentes</span></div><div class="mini tone-red">'+ic('alert')+'<b>'+c.nao+'</b><span>Não limpos</span></div><div class="mini tone-amber">'+ic('box')+'<b>'+(c.falta+c.baixo)+'</b><span>Itens com alerta</span></div></div></div>'+
    '<div class="card m-no"><div class="sec-title"><div><h3>Atividade ao vivo</h3><p>Últimos eventos do setor</p></div><span class="badge b-ok">● Ao vivo</span></div><ul class="feed">'+feed+'</ul></div></div>'+
-  '<div class="grid2b m-no" style="grid-template-columns:1fr">'+
-   '<div class="card"><div class="sec-title"><div><h3>Maiores faltas</h3><p>Itens que mais precisam de reposição</p></div><button class="btn btn-sm" data-go="estoque">Ver estoque'+ic('chev')+'</button></div><div class="rank">'+rank+'</div></div></div>'+
   '<div class="card m-no"><div class="sec-title"><div><h3>Pendências</h3><p>Itens que pedem ação imediata</p></div><span class="badge '+(nPend?'b-bad':'b-ok')+'">'+nPend+' pendências</span></div><div class="pend">'+
    '<div class="pc pc-red"><div class="top"><div class="ico">'+ic('alert')+'</div><div class="n num">'+c.nao+'</div></div><h4>Checklists Não Limpos</h4><p>Alertas de pendência com motivo registrado, aguardando tratamento.</p><button data-go="limpeza" data-st="nao">Ver alertas</button></div>'+
    '<div class="pc pc-blue"><div class="top"><div class="ico">'+ic('clock')+'</div><div class="n num">'+c.pend+'</div></div><h4>Aguardando auditoria</h4><p>Checklists ainda sem auditoria nesta rodada.</p><button data-go="limpeza" data-st="pendente">Auditar agora</button></div>'+
