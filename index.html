@@ -598,7 +598,7 @@ html body .sb-head .sb-logo img{height:78px;width:auto}
 .doc-txt{max-height:62vh;overflow:auto;line-height:1.55;font-size:14px;white-space:normal}
 html[data-tema="dark"] .doc-row{background:#16233d;border-color:#2a3b5c}
 
-.eq-nm{display:flex;align-items:center;gap:10px}.eq-foto{width:76px;height:58px;object-fit:contain;padding:2px;border-radius:8px;border:1px solid #e3e8f0;background:#fff;flex:0 0 auto}
+.eq-nm{display:flex;align-items:center;gap:10px}.eq-foto{cursor:zoom-in;width:76px;height:58px;object-fit:contain;padding:2px;border-radius:8px;border:1px solid #e3e8f0;background:#fff;flex:0 0 auto}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -2479,7 +2479,7 @@ function renderEquip(){
     $('#eqEst').onchange=e=>{U.est=e.target.value;renderEquip();};
     $('#eqLoc').onchange=e=>{U.loc=e.target.value;renderEquip();};
     $('#eqNovo').onclick=()=>eqForm(null);
-    v.addEventListener('click',e=>{const df=e.target.closest('[data-eqdef]');if(df){eqDefeito(df.dataset.eqdef);return;}const b=e.target.closest('[data-eqed],[data-eqdel]');if(!b||SB_PAPEL!=='admin')return;if(b.dataset.eqed)eqForm(b.dataset.eqed);else eqExcluir(b.dataset.eqdel);});
+    v.addEventListener('click',e=>{const fz=e.target.closest('.eq-foto');if(fz&&fz.id!=='eqFtImg'&&fz.src){openModal({title:fz.alt||'Foto do equipamento',wide:true,body:'<div class="lightbox" style="text-align:center"><img src="'+imgOk(fz.src)+'" alt="'+esc(fz.alt||'')+'" style="max-width:100%;max-height:70vh;border-radius:12px;background:#fff"></div>',foot:'<button class="btn" data-close>Fechar</button>'});return;}const df=e.target.closest('[data-eqdef]');if(df){eqDefeito(df.dataset.eqdef);return;}const b=e.target.closest('[data-eqed],[data-eqdel]');if(!b||SB_PAPEL!=='admin')return;if(b.dataset.eqed)eqForm(b.dataset.eqed);else eqExcluir(b.dataset.eqdel);});
   }
   const locs=[...new Set(L.map(e=>e.loc).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   if(U.loc!=='todos'&&!locs.includes(U.loc))U.loc='todos';
@@ -3856,7 +3856,7 @@ function renderResid(){
      '<div class="card rs-alert" id="rsAlert" hidden></div>'+
      '<div class="card"><div class="sec-title"><div><h3>Caçambas e contentores</h3><p>Situação atual de cada área / tipo, pelo último registro.</p></div></div><div class="tbl-wrap"><table><thead><tr><th>Área / doca</th><th>Tipo</th><th>Capacidade</th><th>Status</th><th>Último registro</th><th class="so-adm"></th></tr></thead><tbody id="rsCac"></tbody></table></div></div>'+
      '<div class="card"><div class="eq-bar"><input class="inp" id="rsFd" type="date" aria-label="Data" style="max-width:170px"><select class="sel" id="rsFt" aria-label="Turno"></select><select class="sel" id="rsFp" aria-label="Tipo de resíduo"></select><select class="sel" id="rsFa" aria-label="Área"></select><button class="btn" id="rsLimpa" type="button">Limpar filtros</button></div>'+
-     '<div class="eq-chips" id="rsChips" style="margin-top:10px"></div><div class="eq-bar" style="margin:12px 0"><span class="note" id="rsCnt"></span><span style="flex:1"></span><button class="btn btn-p so-adm" id="rsNovo" type="button">'+ic('plus')+'Registrar pesagem / coleta</button><button class="btn" id="rsPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn" id="rsXls" type="button">'+ic('down')+'Exportar Excel</button></div>'+
+     '<div class="eq-chips" id="rsChips" style="margin-top:10px"></div><div class="eq-bar" style="margin:12px 0"><span class="note" id="rsCnt"></span><span style="flex:1"></span><button class="btn btn-p so-adm" id="rsNovo" type="button">'+ic('plus')+'Adicionar pesagem</button><button class="btn" id="rsPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn" id="rsXls" type="button">'+ic('down')+'Exportar Excel</button></div>'+
      '<div class="tbl-wrap"><table><thead><tr><th>Data / hora</th><th>Turno</th><th>Área / doca</th><th>Tipo</th><th class="n">Peso (kg)</th><th>Volumes / MTR</th><th>Caçamba</th><th>Responsável</th><th class="so-adm"></th></tr></thead><tbody id="rsBody"></tbody></table></div></div></div>';
     $('#rsUn').onclick=e=>{const b=e.target.closest('button');if(b){U.un=b.dataset.u;renderResid();}};
     $('#rsFd').onchange=e=>{U.dia=e.target.value;renderResid();};$('#rsFt').onchange=e=>{U.turno=e.target.value;renderResid();};$('#rsFp').onchange=e=>{U.tp=e.target.value;renderResid();};$('#rsFa').onchange=e=>{U.area=e.target.value;renderResid();};

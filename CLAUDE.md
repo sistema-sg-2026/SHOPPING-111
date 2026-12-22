@@ -214,3 +214,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Pesagens importadas removidas (22/12, a pedido do usuário):** os 218 registros `rsimp*` foram apagados de `S.rs.l` (fica 0 registros) e os arquivos de origem foram excluídos. Só resta a cópia `painel_sg_bkp_estado_20261222e` com parte deles (55 registros) até ser descartada.
 
 - **Resíduos, cards do topo (22/12):** passaram de "hoje" para acompanhamento geral: Total coletado no ano (com mês atual e hoje), Reaproveitável/rejeito do ano, Média por mês (com maior mês) e Caçambas críticas. "Coletas pendentes no turno" saiu dos cards (continua o alerta de retirada). Dados: 218 tickets `rsimp*` (jan–nov) + 9 MTRs de dezembro `rsmtr*` com 0 kg aguardando peso.
+
+- **Equipamentos/Resíduos (22/12):** clicar na miniatura do equipamento abre a foto ampliada (modal); botão da aba Resíduos passou a "Adicionar pesagem" (formulário com data, hora, turno, área, tipo, peso, volumes/MTR, status, nível e responsável). "Adicionar equipamento" já aceitava foto.
