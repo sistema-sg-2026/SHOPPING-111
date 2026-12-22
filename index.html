@@ -601,19 +601,19 @@ html[data-tema="dark"] .doc-row{background:#16233d;border-color:#2a3b5c}
 .eq-nm{display:flex;align-items:center;gap:10px}.eq-foto{cursor:zoom-in;width:76px;height:58px;object-fit:contain;padding:2px;border-radius:8px;border:1px solid #e3e8f0;background:#fff;flex:0 0 auto}
 
 /* Calendário e lembretes */
-.cal-row{display:block;margin:16px 0}
+.cal-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:16px;margin:16px 0;align-items:start}
 .cal-hd{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}.cal-hd b{font-size:15px}
 .cal-nv{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
 .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal-g em{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);padding:4px 0}
-html body .cal-d{padding:0;min-width:0;min-height:0;display:grid;place-items:center;box-sizing:border-box;transform:none;filter:none;position:relative;width:44px;height:44px;justify-self:center;border:0;border-radius:50%;background:transparent;color:var(--ink);font:600 13px inherit;cursor:pointer}.cal-d:hover{background:rgba(31,95,191,.1);transform:none}
-html body .cal-d.hoje{box-shadow:inset 0 0 0 2px #f5871f}html body .cal-d.sel{background:#1f5fbf;color:#fff}
+html body .cal-d{padding:0;min-width:0;min-height:0;display:grid;place-items:center;box-sizing:border-box;transform:none;filter:none;position:relative;width:100%;height:50px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--ink);font:600 13px inherit;cursor:pointer}
+html body .cal-d.hoje{box-shadow:inset 0 0 0 2px #f5871f;background:rgba(245,135,31,.1)}html body .cal-d.tem{border-color:#f5871f}html body .cal-d.sel{background:#1f5fbf;color:#fff}
 .cal-d i{position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#f5871f}.cal-d.sel i{background:#fff}
 .cal-ls{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.cal-h4{margin:16px 0 0;font-size:13px;color:var(--muted)}
 .cal-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
 .cal-ck{width:22px;height:22px;flex:0 0 22px;border-radius:50%;border:2px solid #94a3b8;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}.cal-ck svg{width:13px;height:13px}.cal-it.ok .cal-ck{background:#16a34a;border-color:#16a34a}
 .cal-tx{flex:1;min-width:0;display:flex;flex-direction:column}.cal-tx b{font-size:13px;overflow-wrap:anywhere}.cal-tx span{font-size:11px;color:var(--muted)}.cal-it.ok .cal-tx b{text-decoration:line-through;opacity:.6}
 .cal-x{border:0;background:transparent;color:#b91c1c;font-size:20px;line-height:1;cursor:pointer}
-@media(max-width:800px){.cal-row{grid-template-columns:1fr}}
+@media(max-width:900px){.cal-row{grid-template-columns:1fr}}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -4749,7 +4749,7 @@ const CAL_MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Ag
 UI.cal={y:null,m:null,sel:null};
 const calPode=()=>SB_PAPEL==='admin'||SB_PAPEL==='auditor';
 const calL=()=>{if(!S.cfg||typeof S.cfg!=='object')S.cfg={};if(!Array.isArray(S.cfg.lemb))S.cfg.lemb=[];return S.cfg.lemb;};
-function calHtml(){
+function calHtml(lado){
   const U=UI.cal,h=UI.hoje.split('-');if(U.y==null){U.y=+h[0];U.m=+h[1]-1;}
   const L=calL(),off=(new Date(U.y,U.m,1).getDay()+6)%7,nd=new Date(U.y,U.m+1,0).getDate();
   let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
@@ -4757,7 +4757,7 @@ function calHtml(){
     cells+='<button type="button" class="cal-d'+(k===UI.hoje?' hoje':'')+(n?' tem':'')+'" data-caldia="'+k+'" aria-label="'+d+' de '+CAL_MES[U.m]+(n?', '+n+' lembrete'+(n>1?'s':''):'')+'">'+d+(n?'<i></i>':'')+'</button>';}
   return '<div class="cal-row"><div class="card cal"><div class="sec-title"><div><h3>Calendário</h3><p>Clique em um dia para ver'+(calPode()?' ou criar':'')+' lembretes. O ponto laranja marca os dias com lembrete.</p></div></div>'+
     '<div class="cal-hd"><button type="button" class="cal-nv" data-calnav="-1" aria-label="Mês anterior">‹</button><b>'+CAL_MES[U.m]+' de '+U.y+'</b><button type="button" class="cal-nv" data-calnav="1" aria-label="Próximo mês">›</button></div>'+
-    '<div class="cal-g">'+CAL_DS.map(d=>'<em>'+d+'</em>').join('')+cells+'</div></div></div>';
+    '<div class="cal-g">'+CAL_DS.map(d=>'<em>'+d+'</em>').join('')+cells+'</div></div>'+(lado||'')+'</div>';
 }
 function calDia(k){
   const pode=calPode(),L=calL().filter(x=>x.dia===k).sort((a,b)=>(a.hora||'99:99').localeCompare(b.hora||'99:99'));
@@ -4788,10 +4788,10 @@ function renderGeral(){
    statCard('tone-red','alert',c.nao,'Alertas de pendência','Checklists marcados como Não Limpo',['Dos checklists',pct(c.nao,c.tot),'f-red'])+
    statCard('tone-blue','box',c.ok+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+c.it+'</span>','Itens OK nos DMLs','Estoque dentro do esperado',['Itens OK',pct(c.ok,c.it),'f-blue'])+
    statCard('tone-purple','act',c.sId?pct(c.sAt,c.sId)+'%':'-','Cobertura do estoque','Soma atual sobre soma ideal',['Cobertura',Math.min(100,pct(c.sAt,c.sId)),'f-blue'])+'</div>'+
-  calHtml()+
-  '<div class="grid2"><div class="card"><div class="sec-title"><div><h3>Conformidade por encarregado</h3><p>Checklists de cada pessoa auditados como Limpo</p></div></div>'+rows+
+  calHtml('<div class="card m-no"><div class="sec-title"><div><h3>Atividade ao vivo</h3><p>Últimos eventos do setor</p></div><span class="badge b-ok">● Ao vivo</span></div><ul class="feed">'+feed+'</ul></div>')+
+  '<div class="grid2" style="grid-template-columns:1fr"><div class="card"><div class="sec-title"><div><h3>Conformidade por encarregado</h3><p>Checklists de cada pessoa auditados como Limpo</p></div></div>'+rows+
    '<div class="mini4"><div class="mini tone-green">'+ic('check')+'<b>'+c.limpo+'</b><span>Limpos</span></div><div class="mini tone-blue">'+ic('clock')+'<b>'+c.pend+'</b><span>Pendentes</span></div><div class="mini tone-red">'+ic('alert')+'<b>'+c.nao+'</b><span>Não limpos</span></div><div class="mini tone-amber">'+ic('box')+'<b>'+(c.falta+c.baixo)+'</b><span>Itens com alerta</span></div></div></div>'+
-   '<div class="card m-no"><div class="sec-title"><div><h3>Atividade ao vivo</h3><p>Últimos eventos do setor</p></div><span class="badge b-ok">● Ao vivo</span></div><ul class="feed">'+feed+'</ul></div></div>'+
+  '</div>'+
   '<div class="card m-no"><div class="sec-title"><div><h3>Pendências</h3><p>Itens que pedem ação imediata</p></div><span class="badge '+(nPend?'b-bad':'b-ok')+'">'+nPend+' pendências</span></div><div class="pend">'+
    '<div class="pc pc-red"><div class="top"><div class="ico">'+ic('alert')+'</div><div class="n num">'+c.nao+'</div></div><h4>Checklists Não Limpos</h4><p>Alertas de pendência com motivo registrado, aguardando tratamento.</p><button data-go="limpeza" data-st="nao">Ver alertas</button></div>'+
    '<div class="pc pc-blue"><div class="top"><div class="ico">'+ic('clock')+'</div><div class="n num">'+c.pend+'</div></div><h4>Aguardando auditoria</h4><p>Checklists ainda sem auditoria nesta rodada.</p><button data-go="limpeza" data-st="pendente">Auditar agora</button></div>'+
