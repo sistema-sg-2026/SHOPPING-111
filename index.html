@@ -648,6 +648,13 @@ html body .cal-d.hoje{box-shadow:none;background:rgba(245,135,31,.18)}html body 
 .fx-edbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0;padding:12px 14px;border-radius:12px;background:rgba(31,95,191,.08);border:1px dashed #1f5fbf;font-size:13px}.fx-edbar[hidden]{display:none}.fx-edb{display:flex;gap:8px;flex-wrap:wrap}
 .fx-out{display:grid;grid-template-columns:1fr 150px auto;gap:6px;margin-top:6px}
 body.fx-editando #bpmn .node{cursor:pointer}
+
+/* BI compacto: indicadores em tiras */
+.bi-kg{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px}
+.bi-k{display:grid;grid-template-columns:1fr auto;grid-template-areas:"t v" "d v";align-items:center;column-gap:12px;padding:9px 14px 9px 18px;border-radius:12px;box-shadow:0 3px 12px rgba(12,39,80,.06)}
+.bi-k:before{width:5px}.bi-kt{grid-area:t;font-size:11px;line-height:1.25}.bi-kd{grid-area:d;font-size:11px;line-height:1.25}
+.bi-kv,.bi-kv.sm{grid-area:v;font-size:22px;margin:0;padding:0;text-align:right}.bi-kv.sm{font-size:17px}
+.bi-grp{margin:0 0 12px}.bi-gh{margin:0 0 7px}.bi-gi{width:28px;height:28px;border-radius:8px}.bi-gi svg{width:15px;height:15px}.bi-gh h3{font-size:14px}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -4107,7 +4114,7 @@ function renderBI(){
   if(!v.dataset.ok){v.dataset.ok=1;
     v.innerHTML='<div class="stack"><div class="card"><div class="eq-bar"><label class="note">De <input class="inp" type="date" id="biDe"></label><label class="note">Até <input class="inp" type="date" id="biAte"></label><select class="sel" id="biEnc" aria-label="Encarregado"></select><select class="sel" id="biUni" aria-label="Setor"></select><span class="grow"></span><button class="btn" id="biCfgBtn" type="button">'+ic('menu')+'Personalizar</button><button class="btn btn-sm" id="biPdf" type="button">'+ic('down')+'Exportar PDF</button><button class="btn btn-sm" id="biXls" type="button">'+ic('down')+'Exportar Excel</button></div><p class="note" id="biNota" style="margin-top:8px"></p></div><div class="card" id="biCfg"></div><div class="cards4" id="biKpis" style="display:block"></div><div id="biGraf" class="bi-grid"></div></div>';
     $('#biEnc').innerHTML='<option value="todos">Todos os encarregados</option>'+ENC_DEF.map(e=>'<option value="'+e.id+'">'+esc(e.nome)+'</option>').join('');
-    $('#biUni').innerHTML='<option value="todas">Todos os setores</option>'+UNIDADES.map(u=>'<option value="'+u.id+'">'+esc(u.nome)+'</option>').join('');
+    $('#biUni').innerHTML='<option value="todas">Todos os setores</option>'+UNIDADES.filter(u=>u.id!=='u6').map(u=>'<option value="'+u.id+'">'+esc(u.nome)+'</option>').join('');
     v.addEventListener('change',e=>{const t=e.target,P=biPref();
       if(t.id==='biDe')P.de=t.value;else if(t.id==='biAte')P.ate=t.value;else if(t.id==='biEnc')P.enc=t.value;else if(t.id==='biUni')P.uni=t.value;
       else if(t.dataset.bion)P.on[t.dataset.bion]=t.checked;
