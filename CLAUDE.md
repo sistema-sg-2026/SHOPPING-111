@@ -220,3 +220,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Resíduos, evolução mensal (22/12):** o card "Caçambas e contentores" foi escondido (display:none, código mantido; o alerta de retirada continua) e no lugar entrou "Evolução mensal" (`#rsEvo`): barras de jan a dez do ano, em toneladas, divididas em reaproveitável (verde) e rejeito (vermelho), com a variação do último mês contra o anterior.
 
 - **Resíduos sem Orgânico/Rejeito nos indicadores (22/12, a pedido do usuário):** o tipo atribuído às pesagens era suposição (nenhum documento diz orgânico ou rejeito). Cards: Total do ano, Pesagens do ano (e média por pesagem), Média por mês, Caçambas críticas; gráfico mensal em uma cor só (maior mês em laranja, linha tracejada da média). O campo de tipo continua nos registros e no formulário, só não entra mais nos indicadores.
+
+- **Resíduos (22/12):** card "Caçambas críticas / cheias" removido dos cards do topo a pedido do usuário (o alerta vermelho de retirada imediata continua).
