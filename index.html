@@ -4982,10 +4982,11 @@ function renderGeral(){
   const top=itens().slice().sort((a,b)=>{const o={falta:0,baixo:1,ok:2};return o[itSt(a)]-o[itSt(b)]||repor(b)-repor(a);}).filter(i=>itSt(i)!=='ok').slice(0,5);
   const rank=top.length?top.map((i,k)=>'<div class="it"><div class="pos" style="background:'+(itSt(i)==='falta'?'#dc2626':'#d97706')+'">'+(k+1)+'</div><div><div class="nm">'+esc(i.nome)+'</div><div class="sm">'+esc(dn(i))+' · atual '+i.atual+' de '+i.ideal+'</div></div><div class="rt num">'+repor(i)+'<small>a repor</small></div></div>').join(''):'<div class="empty">Nenhum item em falta ou em nível baixo.</div>';
   const nPend=c.nao+c.pend+c.falta+c.baixo;
+  const gT={tot:S.ambientes.length,limpo:S.ambientes.filter(a=>a.status==='limpo').length,nao:S.ambientes.filter(a=>a.status==='nao').length};
   $('#v-geral').innerHTML=
   '<div class="cards4">'+
-   statCard('tone-green','clip',c.limpo+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+c.tot+'</span>','Checklists limpos','Auditados com foto',['Progresso',pct(c.limpo,c.tot),'f-green'])+
-   statCard('tone-red','alert',c.nao,'Alertas de pendência','Checklists marcados como Não Limpo',['Dos checklists',pct(c.nao,c.tot),'f-red'])+
+   statCard('tone-green','clip',gT.limpo+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+gT.tot+'</span>','Checklists limpos',esc(gente.map(g=>g.nome.split(' ')[0]+' '+g.A.filter(a=>a.status==='limpo').length+'/'+g.A.length).join(' + ')||'Auditados com foto'),['Progresso',pct(gT.limpo,gT.tot),'f-green'])+
+   statCard('tone-red','alert',gT.nao,'Alertas de pendência','Checklists marcados como Não Limpo',['Dos checklists',pct(gT.nao,gT.tot),'f-red'])+
    statCard('tone-blue','box',c.ok+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+c.it+'</span>','Itens OK nos DMLs','Estoque dentro do esperado',['Itens OK',pct(c.ok,c.it),'f-blue'])+
    statCard('tone-purple','act',c.sId?pct(c.sAt,c.sId)+'%':'-','Cobertura do estoque','Soma atual sobre soma ideal',['Cobertura',Math.min(100,pct(c.sAt,c.sId)),'f-blue'])+'</div>'+
   calHtml('<div class="card m-no"><div class="sec-title"><div><h3>Atividade ao vivo</h3><p>Últimos eventos do setor</p></div><span class="badge b-ok">● Ao vivo</span></div><ul class="feed">'+feed+'</ul></div>')+

@@ -250,3 +250,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **BI (22/12):** filtros de encarregado e setor removidos da tela (forçados a "todos"); PDF/Excel mostram só o período.
 
 - **BI reconstruído (22/12) no estilo de painel de referência:** uma seção por módulo (ícone redondo, título e totais em linha à direita) com medidor semicircular de % (cobertura, dedetização, checklists, presença, equipamentos em bom estado) e gráficos em cartões lado a lado. PDF/Excel e Personalizar inalterados.
+
+- **Visão Geral (22/12):** cartões "Checklists limpos" e "Alertas de pendência" passam a somar todas as áreas de todos os encarregados (S.ambientes), não só o filtro.
