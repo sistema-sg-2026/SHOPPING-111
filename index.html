@@ -4117,7 +4117,7 @@ function biGrafico(c,D,tipo){
   return tipo==='pie'?biPizza(d,mo):tipo==='line'?biLinha(d,mo):biBarra(d,mo);
 }
 /* ---- tela ---- */
-function biFiltroTxt(){const P=biPref();return [(P.de||P.ate)?mdPer(P.de,P.ate):'Período: todo o histórico','Encarregado: '+P_ENC(),'Setor: '+(P.uni==='todas'?'todos':uniNome(P.uni))].join(' · ');}
+function biFiltroTxt(){const P=biPref();return (P.de||P.ate)?mdPer(P.de,P.ate):'Período: todo o histórico';}
 function renderBI(){
   const v=$('#v-bi'),P=biPref();
   if(!v.dataset.ok){v.dataset.ok=1;
@@ -4136,8 +4136,9 @@ function renderBI(){
       else if(b.id==='biReset'){const k=biKey();BI_P=null;try{localStorage.removeItem(k);}catch(x){}biPref();renderBI();toast('Visualização restaurada para o padrão.','ok');}
       else if(b.dataset.bimall){BI_KPIS.concat(BI_CHARTS).forEach(x=>P.on[x.id]=b.dataset.bimall==='1');biSalva();renderBI();}});
   }
+  P.enc='todos';P.uni='todas';$('#biEnc').style.display='none';$('#biUni').style.display='none';
   $('#biDe').value=P.de;$('#biAte').value=P.ate;$('#biEnc').value=P.enc;$('#biUni').value=P.uni;
-  $('#biNota').textContent=biFiltroTxt()+'. Encarregado e setor valem para o checklist; o período vale para checklist, ocorrências, movimentações e dedetizações. Almoxarifado, DMLs e equipamentos mostram a situação atual.';
+  $('#biNota').textContent=biFiltroTxt()+'. O período vale para checklist, ocorrências, movimentações e dedetizações. Almoxarifado, DMLs e equipamentos mostram a situação atual.';
   $('#biCfg').style.display=P.cfg?'':'none';
   if(P.cfg){$('#biCfg').innerHTML='<div class="sec-title"><div><h3>O que mostrar</h3><p>Marque os blocos que quer ver. Sua escolha fica salva neste navegador.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-bimall="1" type="button">Marcar tudo</button><button class="btn btn-sm" data-bimall="0" type="button">Desmarcar tudo</button><button class="btn btn-sm" id="biReset" type="button">Restaurar padrão</button></div></div><div class="bi-cfg">'+BI_MOD.map(m=>{const L=BI_KPIS.concat(BI_CHARTS).filter(b=>b.mod===m[0]),all=L.every(b=>biOn(b.id));
     return '<fieldset class="bi-fs"><legend><label><input type="checkbox" data-bimod="'+m[0]+'"'+(all?' checked':'')+'> <b>'+esc(m[1])+'</b></label></legend>'+L.map(b=>'<label class="bi-ck"><input type="checkbox" data-bion="'+b.id+'"'+(biOn(b.id)?' checked':'')+'> '+esc(b.t)+(b.id.charAt(0)==='c'?' <span class="note">(gráfico)</span>':'')+'</label>').join('')+'</fieldset>';}).join('')+'</div>';}

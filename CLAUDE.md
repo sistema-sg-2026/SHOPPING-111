@@ -246,3 +246,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **BI (22/12):** indicadores em tiras compactas (valor à direita); seletor de setor do BI sem "Geral e Supervisão".
 
 - **Processos (22/12):** card "Chamados" oculto (`hidden`, código mantido); "Documentos e manuais" movido para baixo do Mapa. **Estoque e DMLs:** tabela de itens agrupada por DML (cabeçalho com contagem, chips falta/baixo/ok e barra de itens OK) na visão "Todos os DMLs".
+
+- **BI (22/12):** filtros de encarregado e setor removidos da tela (forçados a "todos"); PDF/Excel mostram só o período.
