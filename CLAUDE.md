@@ -198,3 +198,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Logo da lateral v2 (21/12):** flor com as cores originais e só o nome "TERESINA SHOPPING" em branco (PNG regerado, texto a partir da linha 146 pintado de branco). O original escuro fica em `data-pdf` no `<img>` e `docLogo()` o usa nos PDFs (fundo branco).
 
 - **Virada do dia às 04:00 (22/12):** `hojeStr()` usa o dia operacional (agora − 4 h, constante `VIRADA_H`). Antes das 04:00 ainda vale o dia anterior; às 04:00 `checkRollover` (a cada 30 s e ao voltar à aba) abre o dia novo com os checklists zerados e o anterior fica salvo no histórico. Vale também para a dupla de supervisores do dia. Mesmo horário do corte do login.
+
+- **Equipamentos cadastrados (22/12, direto no banco, backup em `painel_sg_bkp_estado_20261222`):** 8 itens com TAG provisória SG-EQ-01..08 (Alfa 400, Fox, T1, T12, A5, A750, A780 e drone DJI Mavic 2). Sem localização/quantidade; o admin ajusta TAG e local pelo botão Editar. Os PDFs de manual ficaram fora do repositório.
