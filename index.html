@@ -599,6 +599,21 @@ html body .sb-head .sb-logo img{height:78px;width:auto}
 html[data-tema="dark"] .doc-row{background:#16233d;border-color:#2a3b5c}
 
 .eq-nm{display:flex;align-items:center;gap:10px}.eq-foto{cursor:zoom-in;width:76px;height:58px;object-fit:contain;padding:2px;border-radius:8px;border:1px solid #e3e8f0;background:#fff;flex:0 0 auto}
+
+/* Calendário e lembretes */
+.cal-row{display:grid;grid-template-columns:minmax(300px,1fr) minmax(300px,1fr);gap:16px;margin:16px 0}
+.cal-hd{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}.cal-hd b{font-size:15px}
+.cal-nv{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal-g em{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);padding:4px 0}
+.cal-d{position:relative;width:38px;height:38px;justify-self:center;border:0;border-radius:50%;background:transparent;color:var(--ink);font:600 13px inherit;cursor:pointer}.cal-d:hover{background:rgba(31,95,191,.1)}
+.cal-d.hoje{box-shadow:inset 0 0 0 2px #f5871f}.cal-d.sel{background:#1f5fbf;color:#fff}
+.cal-d i{position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#f5871f}.cal-d.sel i{background:#fff}
+.cal-ls{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.cal-h4{margin:16px 0 0;font-size:13px;color:var(--muted)}
+.cal-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.cal-ck{width:22px;height:22px;flex:0 0 22px;border-radius:50%;border:2px solid #94a3b8;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}.cal-ck svg{width:13px;height:13px}.cal-it.ok .cal-ck{background:#16a34a;border-color:#16a34a}
+.cal-tx{flex:1;min-width:0;display:flex;flex-direction:column}.cal-tx b{font-size:13px;overflow-wrap:anywhere}.cal-tx span{font-size:11px;color:var(--muted)}.cal-it.ok .cal-tx b{text-decoration:line-through;opacity:.6}
+.cal-x{border:0;background:transparent;color:#b91c1c;font-size:20px;line-height:1;cursor:pointer}
+@media(max-width:800px){.cal-row{grid-template-columns:1fr}}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -4729,6 +4744,43 @@ function plVerPonto(id){
 
 /* ===== Visão Geral ===== */
 const FEED_IC={ok:['tone-green','check'],bad:['tone-red','alert'],warn:['tone-amber','alert'],info:['tone-blue','act']};
+/* ===== Calendário e lembretes (Visão Geral) ===== */
+const CAL_MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],CAL_DS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+UI.cal={y:null,m:null,sel:null};
+const calPode=()=>SB_PAPEL==='admin'||SB_PAPEL==='auditor';
+const calL=()=>{if(!S.cfg||typeof S.cfg!=='object')S.cfg={};if(!Array.isArray(S.cfg.lemb))S.cfg.lemb=[];return S.cfg.lemb;};
+function calHtml(){
+  const U=UI.cal,h=UI.hoje.split('-');if(U.y==null){U.y=+h[0];U.m=+h[1]-1;}if(!U.sel)U.sel=UI.hoje;
+  const L=calL(),off=(new Date(U.y,U.m,1).getDay()+6)%7,nd=new Date(U.y,U.m+1,0).getDate(),pode=calPode();
+  let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
+  for(let d=1;d<=nd;d++){const k=U.y+'-'+p2(U.m+1)+'-'+p2(d),n=L.filter(x=>x.dia===k&&!x.ok).length;
+    cells+='<button type="button" class="cal-d'+(k===UI.hoje?' hoje':'')+(k===U.sel?' sel':'')+'" data-caldia="'+k+'" aria-label="'+d+' de '+CAL_MES[U.m]+(n?', '+n+' lembrete'+(n>1?'s':''):'')+'">'+d+(n?'<i></i>':'')+'</button>';}
+  const ord=(a,b)=>(a.dia+(a.hora||'99:99')).localeCompare(b.dia+(b.hora||'99:99'));
+  const item=(x,dt)=>'<li class="cal-it'+(x.ok?' ok':'')+'"><button type="button" class="cal-ck" '+(pode?'data-caltg="'+esc(x.id)+'" aria-label="Marcar como feito"':'disabled')+'>'+(x.ok?ic('check'):'')+'</button><div class="cal-tx"><b>'+esc(x.txt)+'</b><span>'+(dt?esc(fmtDia(x.dia))+' · ':'')+(x.hora?esc(x.hora):'dia todo')+'</span></div>'+(pode?'<button type="button" class="cal-x" data-caldel="'+esc(x.id)+'" aria-label="Excluir lembrete">×</button>':'')+'</li>';
+  const doDia=L.filter(x=>x.dia===U.sel).sort(ord),prox=L.filter(x=>!x.ok&&x.dia>=UI.hoje).sort(ord).slice(0,6);
+  return '<div class="cal-row"><div class="card cal"><div class="sec-title"><div><h3>Calendário</h3><p>Toque em um dia para ver ou criar lembretes</p></div></div>'+
+    '<div class="cal-hd"><button type="button" class="cal-nv" data-calnav="-1" aria-label="Mês anterior">‹</button><b>'+CAL_MES[U.m]+' de '+U.y+'</b><button type="button" class="cal-nv" data-calnav="1" aria-label="Próximo mês">›</button></div>'+
+    '<div class="cal-g">'+CAL_DS.map(d=>'<em>'+d+'</em>').join('')+cells+'</div></div>'+
+    '<div class="card cal"><div class="sec-title"><div><h3>Lembretes de '+esc(fmtDia(U.sel))+(U.sel===UI.hoje?' (hoje)':'')+'</h3><p>'+(doDia.length?doDia.length+' neste dia':'Nada marcado para este dia')+'</p></div>'+(pode?'<button class="btn btn-p btn-sm" type="button" data-caladd="1">'+ic('plus')+'Lembrete</button>':'')+'</div>'+
+    '<ul class="cal-ls">'+(doDia.map(x=>item(x,false)).join('')||'<li class="note">Sem lembretes.</li>')+'</ul>'+
+    '<h4 class="cal-h4">Próximos lembretes</h4><ul class="cal-ls">'+(prox.map(x=>item(x,true)).join('')||'<li class="note">Nenhum lembrete pela frente.</li>')+'</ul></div></div>';
+}
+function calForm(dia){
+  if(!calPode())return;
+  const m=openModal({title:'Novo lembrete',body:'<div class="eq-form"><div class="fld"><label for="lbDia">Data *</label><input class="inp" id="lbDia" type="date" value="'+esc(dia||UI.hoje)+'"></div><div class="fld"><label for="lbHo">Hora (opcional)</label><input class="inp" id="lbHo" type="time"></div><div class="fld w"><label for="lbTx">Lembrete *</label><input class="inp" id="lbTx" maxlength="120" placeholder="Ex.: Reunião com a limpeza, vistoria, pedido de material"></div></div><div class="note" id="lbErr" style="color:#b91c1c;min-height:18px"></div>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="lbOk">Salvar</button>'});
+  $('#lbOk',m).onclick=()=>{const d=$('#lbDia',m).value,t=$('#lbTx',m).value.trim().replace(/\s+/g,' '),hr=$('#lbHo',m).value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$('#lbErr',m).textContent='Informe a data.';return;}
+    if(!t){$('#lbErr',m).textContent='Escreva o lembrete.';return;}
+    calL().push({id:mdId('lb'),dia:d,hora:hr||'',txt:t,ok:0});UI.cal.sel=d;UI.cal.y=+d.slice(0,4);UI.cal.m=+d.slice(5,7)-1;
+    save();closeModal();renderGeral();toast('Lembrete salvo.','ok');};
+}
+$('#v-geral').addEventListener('click',e=>{const b=e.target.closest('[data-caldia],[data-calnav],[data-caladd],[data-caltg],[data-caldel]');if(!b)return;const U=UI.cal;
+  if(b.dataset.caldia){U.sel=b.dataset.caldia;renderGeral();}
+  else if(b.dataset.calnav){U.m+=+b.dataset.calnav;if(U.m<0){U.m=11;U.y--;}if(U.m>11){U.m=0;U.y++;}renderGeral();}
+  else if(b.dataset.caladd){calForm(U.sel);}
+  else if(!calPode())return;
+  else if(b.dataset.caltg){const x=calL().find(r=>r.id===b.dataset.caltg);if(x){x.ok=x.ok?0:1;save();renderGeral();}}
+  else if(b.dataset.caldel){const L=calL(),i=L.findIndex(r=>r.id===b.dataset.caldel);if(i>=0){L.splice(i,1);save();renderGeral();}}});
 function renderGeral(){
   const c=counts();
   const gente=ENC_DEF.filter(e=>duplaDoDia(UI.hoje).indexOf(e.id)>=0).map(e=>({nome:e.nome,A:S.ambientes.filter(a=>a.enc.indexOf(e.id)>=0)})),semE=S.ambientes.filter(a=>!a.enc.length);if(semE.length)gente.push({nome:'Sem encarregado',A:semE});
@@ -4744,6 +4796,7 @@ function renderGeral(){
    statCard('tone-red','alert',c.nao,'Alertas de pendência','Checklists marcados como Não Limpo',['Dos checklists',pct(c.nao,c.tot),'f-red'])+
    statCard('tone-blue','box',c.ok+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+c.it+'</span>','Itens OK nos DMLs','Estoque dentro do esperado',['Itens OK',pct(c.ok,c.it),'f-blue'])+
    statCard('tone-purple','act',c.sId?pct(c.sAt,c.sId)+'%':'-','Cobertura do estoque','Soma atual sobre soma ideal',['Cobertura',Math.min(100,pct(c.sAt,c.sId)),'f-blue'])+'</div>'+
+  calHtml()+
   '<div class="grid2"><div class="card"><div class="sec-title"><div><h3>Conformidade por encarregado</h3><p>Checklists de cada pessoa auditados como Limpo</p></div></div>'+rows+
    '<div class="mini4"><div class="mini tone-green">'+ic('check')+'<b>'+c.limpo+'</b><span>Limpos</span></div><div class="mini tone-blue">'+ic('clock')+'<b>'+c.pend+'</b><span>Pendentes</span></div><div class="mini tone-red">'+ic('alert')+'<b>'+c.nao+'</b><span>Não limpos</span></div><div class="mini tone-amber">'+ic('box')+'<b>'+(c.falta+c.baixo)+'</b><span>Itens com alerta</span></div></div></div>'+
    '<div class="card m-no"><div class="sec-title"><div><h3>Atividade ao vivo</h3><p>Últimos eventos do setor</p></div><span class="badge b-ok">● Ao vivo</span></div><ul class="feed">'+feed+'</ul></div></div>'+
