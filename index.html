@@ -3869,10 +3869,14 @@ function renderResid(){
   }
   const K=rsKpis(),areas=[...new Set(RS_AREAS.concat(rsD().l.map(r=>r.area).filter(Boolean)))];
   $$('#rsUn button').forEach(b=>b.classList.toggle('on',b.dataset.u===U.un));
-  $('#rsCards').innerHTML=statCard('tone-blue','box',rsPeso(K.kg,U.un),'Total coletado hoje',K.hoje.length+' registro'+(K.hoje.length===1?'':'s')+' · '+rsPeso(K.kg,U.un==='kg'?'t':'kg'))+
-    statCard(K.pr>=50?'tone-green':'tone-amber','rot',K.kg?K.pr+'% / '+(100-K.pr)+'%':'—','Reaproveitável / rejeito',K.kg?rsPeso(K.reap,'kg')+' reaproveitáveis':'Sem pesagem hoje',K.kg?['Reaproveitável',K.pr,K.pr>=50?'f-green':'f-amber']:null)+
-    statCard(K.crit.length?'tone-red':'tone-green','alert',K.crit.length,'Caçambas críticas / cheias',K.crit.length?K.crit.map(r=>esc(r.area)).slice(0,2).join(', '):'Nenhuma exigindo retirada')+
-    statCard(K.pend.length?'tone-amber':'tone-blue','clock',K.pend.length,'Coletas pendentes no turno','Turno da '+K.tn.toLowerCase().replace('manhã','manhã'));
+  const ano=(UI.hoje||'').slice(0,4),LA=rsD().l.filter(r=>(r.dia||'').slice(0,4)===ano),kgA=LA.reduce((s,r)=>s+(+r.kg||0),0),reA=LA.filter(r=>rsTp(r.tp)[3]).reduce((s,r)=>s+(+r.kg||0),0),prA=kgA?Math.round(reA*100/kgA):0;
+  const mm={};LA.forEach(r=>{const k=(r.dia||'').slice(0,7);mm[k]=(mm[k]||0)+(+r.kg||0);});
+  const ms=Object.keys(mm).filter(k=>mm[k]>0).sort(),media=ms.length?kgA/ms.length:0,mx=ms.reduce((m,k)=>!m||mm[k]>mm[m]?k:m,''),MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const mmn=k=>k?MN[+k.slice(5,7)-1]:'',mAt=(UI.hoje||'').slice(0,7);
+  $('#rsCards').innerHTML=statCard('tone-blue','box',rsPeso(kgA,U.un),'Total coletado em '+ano,LA.length+' registro'+(LA.length===1?'':'s')+' · mês atual: '+rsPeso(mm[mAt]||0,'kg')+' · hoje: '+rsPeso(K.kg,'kg'))+
+    statCard(prA>=50?'tone-green':'tone-amber','rot',kgA?prA+'% / '+(100-prA)+'%':'—','Reaproveitável / rejeito ('+ano+')',kgA?rsPeso(reA,'kg')+' reaproveitáveis':'Sem pesagem no ano',kgA?['Reaproveitável',prA,prA>=50?'f-green':'f-amber']:null)+
+    statCard('tone-blue','rot',ms.length?rsPeso(media,U.un):'—','Média por mês',ms.length?'Maior mês: '+mmn(mx)+' · '+rsPeso(mm[mx],'kg')+' · '+ms.length+' meses com pesagem':'Sem pesagem no ano')+
+    statCard(K.crit.length?'tone-red':'tone-green','alert',K.crit.length,'Caçambas críticas / cheias',K.crit.length?K.crit.map(r=>esc(r.area)).slice(0,2).join(', '):'Nenhuma exigindo retirada');
   const al=$('#rsAlert');al.hidden=!K.crit.length;
   if(K.crit.length)al.innerHTML='<div class="sec-title"><div><h3>'+ic('alert')+' Retirada imediata: '+K.crit.length+' caçamba'+(K.crit.length===1?'':'s')+' no limite</h3></div></div><div>'+K.crit.map(r=>'<div style="margin:4px 0"><b>'+esc(r.area)+'</b> · '+esc(rsTp(r.tp)[1])+' · '+esc(rsSt(r.st)[1])+' ('+rsNivel(r)+'%)'+(adm?' <button class="btn btn-sm" data-rscol="'+esc(r.area+'|'+r.tp)+'">Marcar como retirada</button>':'')+'</div>').join('')+'</div>';
   $('#rsCac').innerHTML=K.C.length?K.C.map(r=>{const n=rsNivel(r),cor=n>=100?'#dc2626':n>=85?'#f59e0b':'#16a34a',s=rsSt(r.st);
