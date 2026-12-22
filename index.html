@@ -655,6 +655,12 @@ body.fx-editando #bpmn .node{cursor:pointer}
 .bi-k:before{width:5px}.bi-kt{grid-area:t;font-size:11px;line-height:1.25}.bi-kd{grid-area:d;font-size:11px;line-height:1.25}
 .bi-kv,.bi-kv.sm{grid-area:v;font-size:22px;margin:0;padding:0;text-align:right}.bi-kv.sm{font-size:17px}
 .bi-grp{margin:0 0 12px}.bi-gh{margin:0 0 7px}.bi-gi{width:28px;height:28px;border-radius:8px}.bi-gi svg{width:15px;height:15px}.bi-gh h3{font-size:14px}
+
+/* DMLs: itens agrupados por DML */
+tr.dml-gh td{background:linear-gradient(90deg,rgba(31,95,191,.10),rgba(31,95,191,.02));border-top:10px solid transparent;padding:9px 12px}
+.dml-gh-in{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dml-gn{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--ink)}.dml-gn svg{width:16px;height:16px;color:#1f5fbf}
+.dml-gc{font-size:12px;color:var(--muted)}.dml-bar{margin-left:auto;width:120px;height:7px;border-radius:9px;background:rgba(100,116,139,.2);overflow:hidden}.dml-bar i{display:block;height:100%;background:#16a34a}
+.dml-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f5fbf;opacity:.45;margin-left:4px}
 </style>
 <style>
 .sidebar{position:fixed;top:0;bottom:0;left:0;width:248px;background:linear-gradient(180deg,#0f64b0 0%,#0a4a85 55%,#083a6b 100%);color:#fff;display:flex;flex-direction:column;z-index:40;transition:transform .2s}
@@ -1182,16 +1188,10 @@ td.n,th.n{text-align:right}
           <aside class="card drawer" id="drawer" aria-live="polite"></aside>
         </div>
       </div>
-      <div class="card" id="fxRunsCard">
+      <div class="card" id="fxRunsCard" hidden>
         <div class="sec-title"><div><h3 id="fxRunsT">Chamados</h3><p>Cada chamado percorre as etapas do fluxo, com responsável, evidências, prazo e histórico.</p></div>
           <div class="eq-chips"><select class="sel" id="fxSt" aria-label="Situação"><option value="todos">Todos</option><option value="abertos">Em andamento</option><option value="concl">Concluídos</option></select><button class="btn btn-p so-adm" id="fxNovo" type="button">Novo chamado</button></div></div>
         <div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Chamado</th><th>Prioridade</th><th>Etapa atual</th><th>Abertura</th><th>SLA</th></tr></thead><tbody id="fxRunsBody"></tbody></table></div>
-      </div>
-      <div class="card" id="docCard">
-        <div class="sec-title"><div><h3>Documentos e manuais</h3><p>Regimento, instruções de limpeza e conservação e outros documentos de consulta do setor.</p></div>
-          <div class="eq-chips"><button class="btn btn-sm btn-p" id="docNovo" type="button">+ Adicionar documento</button></div></div>
-        <div class="eq-bar"><input class="inp grow" id="docQ" type="search" placeholder="Buscar documento..." aria-label="Buscar documento"><div class="seg" id="docCat" role="group" aria-label="Categoria do documento"></div></div>
-        <div id="docLista" class="stack" style="margin-top:10px"></div>
       </div>
       <!-- ===== MAPA DO SHOPPING: um card só, com botões para alternar entre Planta (CAD) e Maquete 3D ===== -->
       <div class="card" id="mapaCard">
@@ -1234,7 +1234,13 @@ td.n,th.n{text-align:right}
         </div>
       </div>
         
-    </section>
+      <div class="card" id="docCard">
+        <div class="sec-title"><div><h3>Documentos e manuais</h3><p>Regimento, instruções de limpeza e conservação e outros documentos de consulta do setor.</p></div>
+          <div class="eq-chips"><button class="btn btn-sm btn-p" id="docNovo" type="button">+ Adicionar documento</button></div></div>
+        <div class="eq-bar"><input class="inp grow" id="docQ" type="search" placeholder="Buscar documento..." aria-label="Buscar documento"><div class="seg" id="docCat" role="group" aria-label="Categoria do documento"></div></div>
+        <div id="docLista" class="stack" style="margin-top:10px"></div>
+      </div>
+</section>
   </main>
 </div>
 
@@ -2160,9 +2166,12 @@ function renderEstoque(){
   setSeg('segEst',UI.stEst);
   const q=UI.qEst.trim().toLowerCase();
   const list=itensSel().filter(i=>(UI.stEst==='todos'||itSt(i)===UI.stEst)&&(!q||(i.nome+' '+dn(i)).toLowerCase().includes(q))).sort((a,b)=>dmlIdx(a.dmlId)-dmlIdx(b.dmlId));
+  const grp=UI.dml==='todos';let lastD=null;
   $('#estBody').innerHTML=list.length?list.map(i=>{
-    const st=itSt(i),b=IT_LB[st],r=repor(i);
-    return '<tr><td>'+esc(dn(i))+'</td><td><b>'+esc(i.nome)+'</b></td><td class="n num">'+i.ideal+'</td><td class="n num"><b>'+i.atual+'</b></td><td class="n num"><span class="rep'+(r?'':' z')+'">'+r+'</span></td><td><span class="badge '+b[1]+'">'+ic(b[2])+b[0]+'</span></td><td><span class="qty"><button class="qb minus" data-id="'+esc(i.id)+'" data-d="-1" aria-label="Dar baixa de 1 unidade de '+esc(i.nome)+'"'+(i.atual<=0?' disabled':'')+'>'+ic('minus')+'</button><button class="qb plus" data-id="'+esc(i.id)+'" data-d="1" aria-label="Registrar entrada de 1 unidade de '+esc(i.nome)+'">'+ic('plus')+'</button></span></td><td><span class="qty"><button class="ibtn" data-edit="'+esc(i.id)+'" title="Editar" aria-label="Editar '+esc(i.nome)+'">'+ic('list')+'</button><button class="ibtn del" data-del="'+esc(i.id)+'" title="Excluir" aria-label="Excluir '+esc(i.nome)+'">'+ic('x')+'</button></span></td></tr>';
+    const st=itSt(i),b=IT_LB[st],r=repor(i);let gh='';
+    if(grp&&i.dmlId!==lastD){lastD=i.dmlId;const L=list.filter(x=>x.dmlId===i.dmlId),f=L.filter(x=>itSt(x)==='falta').length,bx=L.filter(x=>itSt(x)==='baixo').length,ok=L.length-f-bx,P=pct(ok,L.length);
+      gh='<tr class="dml-gh"><td colspan="8"><div class="dml-gh-in"><span class="dml-gn">'+ic('box')+esc(dn(i))+'</span><span class="dml-gc">'+L.length+' iten'+(L.length>1?'s':'')+'</span>'+(f?'<span class="badge b-bad">'+f+' em falta</span>':'')+(bx?'<span class="badge b-warn">'+bx+' nível baixo</span>':'')+(ok?'<span class="badge b-ok">'+ok+' ok</span>':'')+'<span class="dml-bar" title="'+P+'% dos itens OK"><i style="width:'+P+'%"></i></span></div></td></tr>';}
+    return gh+'<tr><td>'+(grp?'<span class="dml-dot"></span>':esc(dn(i)))+'</td><td><b>'+esc(i.nome)+'</b></td><td class="n num">'+i.ideal+'</td><td class="n num"><b>'+i.atual+'</b></td><td class="n num"><span class="rep'+(r?'':' z')+'">'+r+'</span></td><td><span class="badge '+b[1]+'">'+ic(b[2])+b[0]+'</span></td><td><span class="qty"><button class="qb minus" data-id="'+esc(i.id)+'" data-d="-1" aria-label="Dar baixa de 1 unidade de '+esc(i.nome)+'"'+(i.atual<=0?' disabled':'')+'>'+ic('minus')+'</button><button class="qb plus" data-id="'+esc(i.id)+'" data-d="1" aria-label="Registrar entrada de 1 unidade de '+esc(i.nome)+'">'+ic('plus')+'</button></span></td><td><span class="qty"><button class="ibtn" data-edit="'+esc(i.id)+'" title="Editar" aria-label="Editar '+esc(i.nome)+'">'+ic('list')+'</button><button class="ibtn del" data-del="'+esc(i.id)+'" title="Excluir" aria-label="Excluir '+esc(i.nome)+'">'+ic('x')+'</button></span></td></tr>';
   }).join(''):'<tr><td colspan="8" class="empty">'+(itensSel().length?'Nenhum item com esses filtros.':'Nenhum item cadastrado'+(UI.dml==='todos'?'':' neste DML')+'. Use "Adicionar item ao DML" acima.')+'</td></tr>';
 }
 function drawChart(){
