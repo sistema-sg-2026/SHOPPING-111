@@ -1444,7 +1444,31 @@ const PLANO_BASE={
  'Portarias e Fachada':['Limpar vidros e portas','Varrer e passar pano na entrada','Limpar balcão e mobiliário','Tirar poeira de letreiros e fachada','Esvaziar as lixeiras'],
  'Geral e Supervisão':['Conferir o cumprimento do plano da equipe','Vistoriar as áreas e registrar ocorrências','Verificar disponibilidade de materiais e EPIs','Validar os checklists do turno','Registrar pendências para o próximo turno'],
  'Espaço Família':['Higienizar brinquedos e mobiliário','Limpar o piso','Limpar fraldário e bancadas','Esvaziar as lixeiras','Repor insumos']};
-function plano(a){return S.planos&&S.planos[a.id]?S.planos[a.id]:(TR_PLANO[a.id]||PLANO_BASE[a.tipo]||[]).map((t,i)=>({id:'p'+i,t:t}));}
+/* ===== CHECKLIST ESPECIAL POR DIA (25/12/2026 - Natal; Maria e Auridete): vale SÓ nesse dia. Os checklists normais ficam guardados e voltam nos outros dias. ===== */
+const CHK_DIA_ENC=['e4','e2'];
+const CHK_DIA_DEF={'2026-12-25':[
+ ['n25-01','u5','Portarias e Fachada','1. Calçada da Entrada 05 - Yellow Pine e enceradeira',['A calçada foi totalmente limpa?','Foram removidas manchas e sujeiras?','O local ficou organizado e apresentável?']],
+ ['n25-02','u1','Mall','2. Escadas rolantes - Máquina e Clean By Peroxy',['Degraus e laterais foram devidamente limpos?','Foram removidas marcas e sujeiras?','O acabamento da limpeza foi verificado?']],
+ ['n25-03','u1','Mall','3. Frente da área de vacinação',['O piso foi totalmente limpo?','Foram removidas manchas e resíduos?','O ambiente ficou organizado e apresentável?','Foram removidas as teias de aranha?','As saídas de ar foram limpas?']],
+ ['n25-04','u5','Portarias e Fachada','4. Calçadas da Entrada 02 - Yellow Pine e enceradeira',['Toda a extensão da calçada foi limpa?','Foram removidos resíduos e sujeiras?','As áreas próximas estão limpas e organizadas?']],
+ ['n25-05','u5','Portarias e Fachada','5. Remoção de chicletes - Entradas 01, 02 e 04',['Foi realizada a remoção dos chicletes?','Foram verificados todos os pontos das calçadas?','O piso ficou sem resíduos de chicletes?']],
+ ['n25-06','u4','Docas e Serviços','6. Corredores de serviços - PA1 e PA2 - Yellow Pine e enceradeira',['Os corredores foram totalmente limpos?','Foram removidos resíduos e manchas do piso?','O ambiente ficou organizado e livre de resíduos?']],
+ ['n25-07','u1','Mall','7. Bancos do Mall - Máquina A16',['Todos os bancos foram lavados?','Foram removidas manchas e sujeiras?','Os bancos foram secos e reorganizados?']],
+ ['n25-08','u1','Mall','8. Lavagem de todas as lixeiras - Clean By Peroxy',['Todas as lixeiras foram lavadas?','Foram removidos resíduos e sujeiras internas e externas?','As lixeiras foram higienizadas e recolocadas nos locais?']],
+ ['n25-09','u1','Banheiros','9. WCs - Limpeza das pias',['Todas as pias foram devidamente lavadas?','Foram removidas manchas e incrustações?','Torneiras e bancadas ficaram limpas?']],
+ ['n25-10','u1','Banheiros','10. WCs - Limpeza dos sanitários (pós-obra)',['Todos os vasos sanitários foram higienizados?','Foram removidos resíduos e manchas de pós-obra?','Os sanitários ficaram limpos e em condições de uso?']],
+ ['n25-11','u1','Banheiros','11. WCs - Limpeza dos mictórios (pós-obra)',['Todos os mictórios foram lavados?','Foram removidos resíduos e manchas de pós-obra?','Foi realizada a higienização e o acabamento final?']],
+ ['n25-12','u1','Banheiros','12. Equipe noturna - Limpeza dos pisos dos WCs com enceradeira',['Todos os pisos dos WCs foram lavados?','Foram removidas manchas e sujeiras incrustadas?','O acabamento e a secagem dos pisos foram verificados?']],
+ ['n25-13','u1','Mall','13. Equipe noturna - Retirada e higienização das plantas do Mall',['Todas as plantas foram retiradas dos locais?','Foram realizadas a lavagem e a limpeza dos recipientes?','As plantas foram reposicionadas e organizadas?']],
+ ['n25-14','u2','Praça de Alimentação','14. Equipe noturna - Limpeza das floreiras (Praças de Alimentação)',['Todas as floreiras foram afastadas para permitir a limpeza?','Foi realizada a limpeza do piso e das áreas abaixo das floreiras?','As floreiras foram reposicionadas e organizadas?']]]};
+const CHK_PLANO={};Object.keys(CHK_DIA_DEF).forEach(d=>CHK_DIA_DEF[d].forEach(t=>{CHK_PLANO[t[0]]=t[4];}));
+let _ambBase=null;/* lista normal, guardada enquanto um dia especial está aberto (nunca é gravada com a lista do dia especial) */
+function ambDoDia(dia){
+  const esp=CHK_DIA_DEF[dia],isEsp=S.ambientes.length&&S.ambientes[0].esp;
+  if(esp){if(!isEsp){_ambBase=S.ambientes;}S.ambientes=esp.map(t=>Object.assign({id:t[0],unidadeId:t[1],tipo:t[2],nome:t[3],freq:'Diária',enc:CHK_DIA_ENC.slice(),esp:1},blankFields()));}
+  else if(isEsp){S.ambientes=_ambBase||blankAmb().filter(a=>true);_ambBase=null;}
+}
+function plano(a){return S.planos&&S.planos[a.id]?S.planos[a.id]:(CHK_PLANO[a.id]||TR_PLANO[a.id]||PLANO_BASE[a.tipo]||[]).map((t,i)=>({id:'p'+i,t:t}));}
 /* Painel limpo: todos os checklists Pendente, DMLs sem itens e sem histórico */
 /* Itens que existem em quase todos os DMLs (ideal 1 e atual 0 até a contagem física) */
 function baseItens(dmls){const out=[];dmls.forEach(d=>['Floral','Perox','Papel higiênico','Saco de lixo'].forEach((n,k)=>out.push({id:'b_'+d.id+'_'+k,dmlId:d.id,nome:n,ideal:1,atual:0})));return out;}
@@ -1494,6 +1518,7 @@ function commitDay(){
   if(Object.keys(rec).length)S.dias[UI.dia]=rec;else delete S.dias[UI.dia];
 }
 function applyDay(dia){
+  ambDoDia(dia);
   const rec=S.dias[dia]||{};
   S.ambientes.forEach(a=>{const r=rec[a.id];
     if(r){Object.assign(a,{por:r.por||'',status:r.status,data:r.data,motivo:r.motivo||null,mc:r.mc!==undefined?r.mc:(r.motivo?'Outro':''),mt:r.mt!==undefined?r.mt:(r.motivo||''),tarefas:Object.assign({},r.tarefas),sug:r.sug||'',sat:r.sat||0,nf:r.nf||(r.fotos?r.fotos.length:0),inline:!!r.fotos});
@@ -1619,7 +1644,7 @@ function sbTela(){return new Promise(async res=>{
 });}
 function save(){
   commitDay();
-  const out={v:5,base:S.base?1:0,ambientes:S.ambientes.map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[],dedet:S.dedet||[],resid:S.resid||[],cartas:S.cartas||{},equipe:S.equipe||{},os:S.os||{},rs:S.rs||{},fx:S.fx||{},event:S.event||[],audit:S.audit||[]};
+  const out={v:5,base:S.base?1:0,ambientes:(_ambBase||S.ambientes).map(a=>({id:a.id,unidadeId:a.unidadeId,tipo:a.tipo,nome:a.nome,freq:a.freq,enc:a.enc||[]})),itens:S.itens,dmls:S.dmls,log:S.log,dias:S.dias,planos:S.planos||{},pins:S.pins||[],mov:pruneMov(),cfg:S.cfg,coment:S.coment,ocorr:S.ocorr,avatars:S.avatars||{},almox:S.almox||null,equip:S.equip||[],dedet:S.dedet||[],resid:S.resid||[],cartas:S.cartas||{},equipe:S.equipe||{},os:S.os||{},rs:S.rs||{},fx:S.fx||{},event:S.event||[],audit:S.audit||[]};
   try{localStorage.setItem(KEY,JSON.stringify({S:out,filtro:UI.filtro}));sbPush(out);}
   catch(e){if(!warned){warned=true;toast('Armazenamento do navegador indisponível ou cheio. As alterações valem só nesta sessão.','bad');}}
 }
