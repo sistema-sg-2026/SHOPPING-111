@@ -254,3 +254,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Visão Geral (22/12):** cartões "Checklists limpos" e "Alertas de pendência" passam a somar todas as áreas de todos os encarregados (S.ambientes), não só o filtro.
 
 - **Telas grandes / TV (23/12):** removido o limite de largura (1500px) do conteúdo; `fitTela()` aplica zoom no `html` (min(largura/1500, altura/880), só acima de 1600px de largura) e define `--z`; todos os `vh` do CSS viram `calc(Nvh / var(--z,1))`. Em 1920x1080 e 3840x2160 o painel preenche a tela sem barra horizontal. Não testado em TV real nem com o mapa 3D/planta em zoom.
+- Correção (23/12): a troca automática de `vh` corrompeu o logo em base64; restaurado (todas as imagens embutidas conferem com a versão anterior). Cuidado: nunca usar regex global em index.html sem excluir os blocos data:...base64.
