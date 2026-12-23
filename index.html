@@ -1247,6 +1247,7 @@ td.n,th.n{text-align:right}
             <label>Opacidade do térreo <input type="range" id="g3d-opt" min="15" max="100" value="100" aria-label="Opacidade da laje do piso térreo"></label>
             <button class="btn btn-sm" data-g3d-act="explode" aria-pressed="false">Explodir pisos</button>
             <label><input type="checkbox" id="g3d-axe"> Grade de eixos (20 m)</label>
+            <label><input type="checkbox" id="g3d-env"> Pé-direito (prisma)</label>
             <label title="Ajuste fino do piso superior sobre o térreo, em metros (padrão 0)">Alinhar superior X <input type="range" id="g3d-dx" min="-12" max="12" step="0.5" value="0" aria-label="Deslocamento X do piso superior em metros"></label>
             <label>Z <input type="range" id="g3d-dz" min="-12" max="12" step="0.5" value="0" aria-label="Deslocamento Z do piso superior em metros"></label>
             <label><input type="checkbox" id="g3d-sto" checked> Lojas em relevo</label>
@@ -5174,7 +5175,7 @@ sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','
   var STORE_COL = { loja: 0xec4899, alim: 0xf97316, serv: 0x14b8a6, quiosque: 0xeab308, pequena: 0x22c55e };
   var STORE_H = { loja: 0.5, alim: 0.5, serv: 0.5, quiosque: 0.26 };
 
-  var S = { THREE: null, ready: false, failed: false, vis: false, need: true, view: "both", sep: 16, labels: true, supOp: 1, rel: 1, stores: true, mode: "pan", terOp: 1, axes: false, dx: 0, dz: 0, expl: false };
+  var S = { THREE: null, ready: false, failed: false, vis: false, need: true, view: "both", sep: 16, labels: true, supOp: 1, rel: 1, stores: true, mode: "pan", terOp: 1, env: false, axes: false, dx: 0, dz: 0, expl: false };
   var R = {};                                        // objetos da cena
   var CAT_BLOCK = { anc: "Âncora / mega loja", lazer: "Lazer", alim: "Alimentação", serv: "Serviços / bancos", rest: "Restaurante", evt: "Centro de eventos" };
   var CAT_STORE = { loja: "Loja", alim: "Alimentação", serv: "Serviços / bancos", quiosque: "Quiosque", pequena: "Loja pequena" };
@@ -5195,13 +5196,9 @@ sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','
   function pz(ny) { return (ny - 0.5) * H_M; }       // y normalizado (0-1) -> metros (z da cena)
   function msg(t) { var m = document.getElementById("g3d-msg"); if (m) { m.textContent = t; m.hidden = !t; } }
   /* fração do pé-direito do piso usada como altura do bloco (ESTIMADO) */
-  function blockFrac(b) {
-    if (b.t === "anc") return b.p === "superior" ? 1.22 : 1.0;   // âncoras do superior "sobem" acima do telhado
-    if (b.rep && b.t !== "evt") return 0.3;                        // volumes incluídos ficam baixos: lojas menores dentro deles continuam em relevo
-    if (b.t === "serv" || b.t === "rest") return 0.62;
-    if (b.t === "evt") return 0.8;
-    if (b.t === "lazer") return /cinema/i.test(b.n) ? 1.0 : 0.7;
-    return b.p === "superior" ? 0.82 : 0.75;                      // praça de alimentação etc.
+  function blockFrac(b) {                                          // volumes baixos: o topo fica rente à planta e não "foge" em vistas inclinadas
+    if (b.t === "lazer" && /cinema/i.test(b.n)) return 0.4;
+    return 0.28;
   }
 
   /* ---------- helpers de geometria ---------- */
@@ -5322,7 +5319,7 @@ sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','
       var env = new T.Mesh(envGeo, new T.MeshBasicMaterial({ color: isS ? 0x38bdf8 : 0x94a3b8, transparent: true, opacity: isS ? 0.10 : 0.09, depthWrite: false, side: T.DoubleSide }));
       env.position.y = thick; env.renderOrder = 1;
       var envEdges = edgesOf(envGeo, isS ? 0x0369a1 : 0x475569, 0.6); envEdges.position.y = thick;
-      g.add(env); g.add(envEdges);
+      env.visible = envEdges.visible = S.env; g.add(env); g.add(envEdges);
       // grandes blocos / âncoras / áreas principais (chanfrados, topo mais claro)
       var blocks = [];
       DATA.blocks.filter(function (b) { return b.p === k; }).forEach(function (b) {
@@ -5378,7 +5375,7 @@ sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','
       // rótulo do piso
       var title = label(isS ? "PISO SUPERIOR · pé-direito ≈ 5 m (est.)" : "PISO TÉRREO · pé-direito ≈ 6 m (est.)", 78, isS ? "rgba(2,132,199,.92)" : "rgba(51,65,85,.92)");
       addLabel(title, k, thick + pd * 1.22, 12, px(isS ? 0.30 : 0.16), pz(isS ? 0.16 : 0.30)); R.labelList[R.labelList.length - 1].title = true;
-      scene.add(g); R.floors[k] = { g: g, ax: ax, slab: slab, topMat: topMat, blocks: blocks, stG: stG, stores: stMeshes, thick: thick, pd: pd };
+      scene.add(g); R.floors[k] = { g: g, env: [env, envEdges], ax: ax, slab: slab, topMat: topMat, blocks: blocks, stG: stG, stores: stMeshes, thick: thick, pd: pd };
       loadTex(k, function (t) { topMat.map = t; topMat.needsUpdate = true; S.need = true; R.pending--; if (R.pending <= 0) msg(""); });
     });
     R.pending = 2; msg("Carregando as plantas...");
@@ -5442,6 +5439,7 @@ sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','
     m.transparent = o < 1; m.opacity = o; m.depthWrite = o >= 1; m.needsUpdate = true;
     var mt = R.floors.terreo.topMat; mt.transparent = S.terOp < 1; mt.opacity = S.terOp; mt.depthWrite = S.terOp >= 1; mt.needsUpdate = true;
     R.floors.terreo.ax.visible = R.floors.superior.ax.visible = S.axes;
+    ["terreo", "superior"].forEach(function (q) { R.floors[q].env[0].visible = R.floors[q].env[1].visible = S.env; });
     R.labelList.forEach(function (L) { L.want = R.floors[L.f].g.visible && (S.labels || !!L.title); L.sp.visible = L.want; });
     var btns = root.querySelectorAll("[data-g3d-view]"), i;
     for (i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-g3d-view") === S.view);
@@ -5635,8 +5633,10 @@ sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','
   dxe.addEventListener("input", function () { S.dx = +dxe.value; if (S.ready) layout(); });
   dze.addEventListener("input", function () { S.dz = +dze.value; if (S.ready) layout(); });
   /* o navegador pode "lembrar" caixas desmarcadas de outra visita: ao abrir, sempre começa com lojas em relevo e nomes ligados */
-  sto.checked = true; lb.checked = true; axe.checked = false; S.stores = true; S.labels = true; S.axes = false;
+  sto.checked = true; lb.checked = true; axe.checked = false; S.stores = true; S.labels = true; S.axes = false; S.env = false; document.getElementById("g3d-env").checked = false;
   sep.value = 16; rl.value = 100; op.value = 100; opt.value = 100; dxe.value = 0; dze.value = 0;
+  var env0 = document.getElementById("g3d-env");
+  env0.addEventListener("change", function () { S.env = env0.checked; if (S.ready) { applyView(); S.need = true; } });
   var fb = document.getElementById("g3d-fixbody");
   if (fb) fb.innerHTML = "<h5>Corrigido</h5><ul><li>Códigos T-/S- e regras de posicionamento do Mapa de Marcação para IA (PDF) aplicados a todas as âncoras e mega lojas.</li><li>Os dois pisos usam a mesma folha A1 (1:500) e o mesmo sistema de coordenadas, cada um em seu grupo com altura fixa. Visibilidade (Os dois pisos / Térreo / Superior), opacidade de cada piso, Explodir pisos e grade de eixos de 20 m (origem comum no canto inferior esquerdo da folha).</li><li>Âncora 02 (Americanas) conferida no Piso Térreo, bloco da direita, embaixo da Praça de Alimentação do superior.</li><li>Armazém Paraíba: rótulo duplicado removido. Âncora 09 do superior em L (deixa de cobrir a Mega Loja 02A) e o acesso do térreo identificado à parte.</li><li>Marisa em L (não invade o Le Biscuit). Fachada curva da Riachuelo refeita nos dois pisos.</li><li>Canto inferior esquerdo: Renner (térreo) separada de Casas Bahia, Ri Happy e Smart Fit (superior). Rótulos que se cobrem são escondidos automaticamente e voltam ao aproximar.</li><li>Ficha ao clicar em volume ou rótulo: piso, código, nome e status.</li></ul><h5>Incluído</h5><ul><li>Térreo: Âncora 10 (Centro de Eventos João Claudino Fernandes), Banco do Brasil, Caixa Econômica Federal, Parque da Villa, Restaurante 01 Família Favorito, Restaurante 02 Distritto Papá, Mega Loja 05 Espaço 3 e Mega Loja 06 / Restaurante 03 Carbone.</li><li>Superior: Trampolim Play Park e Mega Loja 02A.</li></ul><h5>Ainda depende de planta vetorial (DWG/DXF)</h5><ul><li>Contornos vêm da imagem da planta: erro de alguns metros. Para precisão de milímetros precisa do DWG/DXF.</li><li>Alinhamento exato entre pisos: as duas folhas têm réguas de eixos diferentes na borda. Sem o DWG não dá para amarrar os eixos com certeza; use Alinhar superior X/Z para ajuste fino.</li><li>Alturas, pés-direitos e escala 1:500 seguem estimados. Trampolim Play Park e Mega Loja 02A têm forma estimada pela área.</li></ul>";
   sto.addEventListener("change", function () { S.stores = sto.checked; if (S.ready) { applyView(); S.need = true; } });
