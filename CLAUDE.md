@@ -266,3 +266,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - 23/12 Maquete 3D corrigida com base no "Mapa de Marcação para IA" (PDF): codigos T-/S-, Armazém Paraíba sem rótulo duplicado (térreo estendido ao extremo direito), Marisa/Armazém sup. em L, Riachuelo com fachada curva, incluidos Âncora 10, BB, Caixa, Parque da Villa, Rest. 01/02, ML05/06 (térreo), Trampolim e ML 02A (superior). Rótulos sem sobreposição (declutter), clique em rótulo, opacidade por piso, Explodir, grade de eixos 20 m, ajuste X/Z do superior. Alinhamento exato entre pisos depende de DWG/DXF.
 
 - 23/12 Maquete 3D: contornos dos blocos encaixados nas paredes da planta (ajuste automatico das bordas, ate ~1 m), Praca de Alimentacao/Renner/Trampolim/Mega Loja 02A refeitos, removidos 42 falsos volumes (escadas, vazios, corredores, equipamentos). Precisao final so com DWG/DXF.
+
+- 23/12 Animacoes: entrada escalonada de cartoes/KPIs, contagem dos numeros dos KPIs (so quando mudam), barras que enchem, elevacao no hover, retorno no clique, tremida no KPI em alerta; respeitam prefers-reduced-motion. Caminhada 1a pessoa da maquete 3D foi descartada pelo usuario (esta no git stash).
