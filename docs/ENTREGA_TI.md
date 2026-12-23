@@ -11,6 +11,14 @@ O TI ainda não definiu como quer receber o sistema. Este guia cobre os caminhos
 | Regras e decisões | `CLAUDE.md`, `docs/ARQUITETURA.md`, `docs/SEGURANCA.md` |
 | Cópia de dados entre projetos | `ferramentas/migrar_estado.html`, `docs/MIGRACAO_DADOS.md` |
 
+## Situação atual da hospedagem (23/12/2026)
+- **Site (tela do painel):** publicado no Cloudflare (Workers com arquivos estáticos), projeto `shopping-111`, ligado ao repositório GitHub `sistema-sg-2026/SHOPPING-111`, branch `main`. Cada atualização na `main` publica sozinha (1 a 2 minutos). Não há etapa de build. A configuração está em `wrangler.jsonc`; o que NÃO vai ao site está em `.assetsignore` (docs, supabase, ferramentas, CLAUDE.md, README.md).
+- **Site antigo:** GitHub Pages (`https://sistema-sg-2026.github.io/SHOPPING-111/`) continua no ar em paralelo, por enquanto. Os dois usam o mesmo banco; nada de dados mora no Cloudflare.
+- **Dados:** Supabase, projeto `sg-teresina-shopping`. Usuários, senhas (protegidas), checklists, fotos, auditoria e backups ficam ali. Senhas, login aberto e fila offline de cada aparelho não passam de um endereço para o outro: cada pessoa entra de novo no endereço novo.
+- **Quem paga e é dono:** o Supabase deve ir para uma organização da TI (Settings > General > Transfer project: o endereço e as chaves não mudam). Cloudflare e GitHub: convidar a TI como membro (não compartilhar senha) e ativar verificação em duas etapas.
+- **Ao trocar de endereço:** conferir os QR impressos (apontam para o endereço antigo; hoje a exigência de QR está desligada), reinstalar o aplicativo nos celulares e avisar as supervisoras para entrar de novo.
+- **Só desligar o GitHub Pages** depois de alguns dias de uso sem problemas no endereço novo.
+
 ## Caminho A — Manter como está (Supabase + GitHub Pages), trocando o dono
 
 1. O TI cria a conta/organização Supabase do shopping e um projeto novo.
