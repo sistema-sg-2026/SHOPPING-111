@@ -1,0 +1,10 @@
+# nao publicar no site (so o painel e os arquivos do aplicativo)
+.git
+.gitignore
+.assetsignore
+wrangler.jsonc
+CLAUDE.md
+README.md
+docs
+ferramentas
+supabase
