@@ -5152,9 +5152,9 @@ sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','
       "Restaurante 01 · Família Favorito": "T-REST01", "Restaurante 02 · Distritto Papá": "T-REST02", "Banco do Brasil": "T-BB", "Caixa Econômica Federal": "T-CAIXA", "Parque da Villa": "T-PV", "Cinemas Teresina": "T-CINEMA", "Puppy Play": "T-PUPPY",
       "Âncora 04/06 · Riachuelo": "S-ANC04", "Âncora 05 · Casas Bahia": "S-ANC05", "Mega Loja 03 · Ri Happy": "S-ML03", "Mega Loja 04 · Smart Fit": "S-ML04", "Praça de Alimentação": "S-PRACA", "Trampolim Play Park": "S-TRAMP", "Âncora 07 · C&A": "S-ANC07", "Âncora 08 · Marisa": "S-ANC08", "Mega Loja 02 · Le Biscuit": "S-ML02", "Mega Loja 02A": "S-2A", "Âncora 09 · Armazém Paraíba": "S-ANC09" };
     Object.keys(CODES).forEach(function (nm) { if (COR[nm]) COR[nm].c = CODES[nm]; else cor(nm, CODES[nm], "Conferido (nome e piso)", "ok", "Nome, piso e código conferidos com o Mapa de Marcação para IA."); });
-    // área aberta com contorno tracejado na planta (sem loja), à esquerda do Sabor do Oriente
-    DATA.blocks.push({ p: "terreo", n: "Área aberta (tracejado na planta)", t: "livre", poly: rc(0.5935, 0.3121, 0.6453, 0.4228), est: true });
-    cor("Área aberta (tracejado na planta)", "Sem código", "Incluído", "add", "Espaço aberto delimitado só por linha tracejada na planta, sem loja nem nome. Fica rente ao piso.");
+    // praça de alimentação do térreo (contorno tracejado na planta), à esquerda do Sabor do Oriente
+    DATA.blocks.push({ p: "terreo", n: "Praça de Alimentação · térreo", s: "Praça de Alimentação (térreo)", t: "alim", poly: rc(0.5935, 0.3121, 0.6453, 0.4228), est: true });
+    cor("Praça de Alimentação · térreo", "T-PRACA", "Incluído", "add", "Praça de alimentação do térreo (espaço de mesas delimitado pelo tracejado na planta). A Praça do superior é a S-PRACA.");
     // lojas de contorno automático que ficam dentro dos novos volumes do térreo saem (evita volume duplicado)
     var rep = DATA.blocks.filter(function (x) { return x.rep; });
     DATA.stores.terreo = DATA.stores.terreo.filter(function (st) {
