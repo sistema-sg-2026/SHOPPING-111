@@ -259,3 +259,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Menu lateral (23/12):** largura 340px, letras 16,5px e ícones 32px; rodapé (Trocar de conta/Sair) sempre visível, menu rola se a tela for baixa. **Maquete 3D:** pixel ratio do WebGL agora multiplica pelo zoom da tela grande (`fitTela`), senão ficava borrada. Não testado com WebGL real (CDN bloqueado no ambiente de testes).
 
 - **Revertido (23/12), a pedido:** zoom automático para TV, menu lateral mais largo/maior e ajuste do 3D foram desfeitos; o painel voltou ao layout de antes (versão do commit "Visão Geral: checklists somam todos os encarregados"). Mantidos BI, Eventos, Processos, DMLs e demais ajustes anteriores.
+- **Largura (23/12):** limite do conteúdo subiu de 1500px para 1900px para preencher melhor telas largas (sem zoom).
