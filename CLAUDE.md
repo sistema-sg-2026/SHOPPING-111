@@ -257,3 +257,5 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Correção (23/12): a troca automática de `vh` corrompeu o logo em base64; restaurado (todas as imagens embutidas conferem com a versão anterior). Cuidado: nunca usar regex global em index.html sem excluir os blocos data:...base64.
 - **Menu lateral (23/12):** barra de abas mais larga (292px; conteúdo com margem 320px em telas ≥901px) e botões do menu um pouco maiores.
 - **Menu lateral (23/12):** largura 340px, letras 16,5px e ícones 32px; rodapé (Trocar de conta/Sair) sempre visível, menu rola se a tela for baixa. **Maquete 3D:** pixel ratio do WebGL agora multiplica pelo zoom da tela grande (`fitTela`), senão ficava borrada. Não testado com WebGL real (CDN bloqueado no ambiente de testes).
+
+- **Revertido (23/12), a pedido:** zoom automático para TV, menu lateral mais largo/maior e ajuste do 3D foram desfeitos; o painel voltou ao layout de antes (versão do commit "Visão Geral: checklists somam todos os encarregados"). Mantidos BI, Eventos, Processos, DMLs e demais ajustes anteriores.
