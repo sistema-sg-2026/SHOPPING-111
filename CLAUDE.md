@@ -289,3 +289,8 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## Visão Geral: cartões "Checklists limpos" e "Alertas de pendência" clicáveis (24/12/2026)
 - Clique (ou Enter) no cartão verde abre o Checklist já filtrado em "Limpo" (o que foi feito); no vermelho, filtrado em "Não Limpo". Reaproveita `goTo('limpeza', status)`. `statCard` ganhou o 7º parâmetro `go`.
+
+## Proteção no servidor: admin e auditor não apagam checklists (24/12/2026)
+- Incidente: uma gravação de admin/auditor com a tela desatualizada apagou os dias 23 e 24/12 (restaurados do backup `painel_sg_backups` id 99). `sg_gravar` agora, no ramo admin/auditor, une `dias` do servidor com os enviados via `sg_mescla_dia` (vale o registro mais novo por local; dia ou local ausente no envio é mantido). Migração: `sg_gravar_protege_checklists_admin_auditor`. Backups antes: ids 100 e 101.
+- Consequência assumida: o administrador não consegue mais "sumir" com registros de checklist por gravação. Corrigir/limpar um registro continua valendo porque gera um registro mais novo (`pendente` com data). Zerar tudo (botão de reset) não apaga mais os dias; se um dia for preciso, fazer por SQL com backup.
+- Se algum dia a função `sg_gravar` for recriada, manter o bloco "PROTECAO".
