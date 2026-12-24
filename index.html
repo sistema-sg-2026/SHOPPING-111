@@ -3120,17 +3120,18 @@ const ctPrefixo=l=>/^(loja|quiosque|vaga|espa[cç]o)\b/i.test(l)?'':'Loja ';
 /* tipo da unidade na carta: "Loja" ou "Quiosque" (escolhido na carta; sem escolha, tenta adivinhar pelo nome/LUC) */
 const ctTipoAuto=g=>(/quiosque|quiosk|kiosk/i.test((g.loja||'')+' '+(g.luc||''))||/^\s*(q|qs|qu)[\s.\-]?\d/i.test(g.luc||''))?'Quiosque':'Loja';
 const ctTipoDe=g=>(g.G&&(g.G.tp==='Quiosque'||g.G.tp==='Loja'))?g.G.tp:ctTipoAuto(g);
-const ctNomeTipo=g=>{const tp=ctTipoDe(g),n=(g.loja||'').replace(/^\s*(loja|quiosque)\b[\s:.\-–]*/i,'');return /^(vaga|espa[cç]o)\b/i.test(n)?n:tp+' '+n;};
+const ctLimpa=l=>(l||'').replace(/\s*\((quiosque|loja)\)\s*$/i,'').replace(/^\s*(loja|quiosque)\b[\s:.\-–]*/i,'');
+const ctNomeTipo=g=>{const n=ctLimpa(g.loja);return /^(vaga|espa[cç]o)\b/i.test(n)?n:ctTipoDe(g)+' '+n;};
 const CT_ORIENT=['Manter a unidade acessível no horário informado;','Permitir o acesso da equipe responsável pela execução do serviço;','Retirar ou proteger adequadamente produtos e materiais que possam ser afetados pelo procedimento;','Observar as orientações específicas fornecidas pela empresa responsável pela dedetização;','Comunicar previamente à Administração qualquer impedimento que impossibilite a realização do serviço na data programada.'];
 function ctCartaDados(g,num,em){
   const ano=em.slice(0,4),mes=ctMesNome(g.mes);
-  return {topo:'Teresina, '+ctDataExt(em),num:'Nº '+ctNum(num,ano),dest:g.loja+(g.luc?' – '+g.luc:''),assunto:'Programação de Dedetização – Mês de '+mes,nome:ctNomeTipo(g),mes:mes,linhas:g.ativos.map(i=>[fmtDia(i.data)+' ('+ctDow(i.data)+')',ctHora(i)])};
+  return {topo:'Teresina, '+ctDataExt(em),num:'Nº '+ctNum(num,ano),dest:ctLimpa(g.loja)+(g.luc?' – '+g.luc:''),assunto:'Programação de Dedetização – Mês de '+mes,nome:ctNomeTipo(g),art:ctTipoDe(g)==='Quiosque'?'do':'da',mes:mes,linhas:g.ativos.map(i=>[fmtDia(i.data)+' ('+ctDow(i.data)+')',ctHora(i)])};
 }
 function ctCartaHtml(g,num,em,doc){
   const D=ctCartaDados(g,num,em);
   return '<div class="ct-doc"><div class="ct-logo"><img'+(doc?' width="150"':'')+' src="'+esc(docLogo())+'" alt="Teresina Shopping"></div>'+(doc?'<table width="100%" style="border:none"><tr><td style="border:none">'+esc(D.topo)+'</td><td style="border:none;text-align:right">'+esc(D.num)+'</td></tr></table>':'<div class="ct-top"><span>'+esc(D.topo)+'</span><span>'+esc(D.num)+'</span></div>')+
    '<p class="ct-a">A<br>'+esc(D.dest)+'</p><p class="ct-as"><b><i>Assunto: '+esc(D.assunto)+'</i></b></p>'+
-   '<p>Informamos que será realizada a <b>dedetização preventiva da '+esc(D.nome)+'</b>, conforme cronograma previamente estabelecido, em continuidade ao programa de controle integrado de pragas do Teresina Shopping.</p>'+
+   '<p>Informamos que será realizada a <b>dedetização preventiva '+esc(D.art)+' '+esc(D.nome)+'</b>, conforme cronograma previamente estabelecido, em continuidade ao programa de controle integrado de pragas do Teresina Shopping.</p>'+
    '<p>Para o mês de <b>'+esc(D.mes)+'</b>, estão programadas as seguintes datas e horários:</p>'+
    '<table class="ct-t"><thead><tr><th>Data</th><th>Horário</th></tr></thead><tbody>'+D.linhas.map(l=>'<tr><td>'+esc(l[0])+'</td><td>'+esc(l[1])+'</td></tr>').join('')+'</tbody></table>'+
    '<p>Solicitamos providenciar <b>o acesso à loja no dia e horário programado</b>, bem como a adoção prévia de medidas necessárias para viabilizar a execução do serviço, conforme <b>orientações abaixo:</b></p>'+
@@ -3140,7 +3141,7 @@ function ctCartaHtml(g,num,em,doc){
 }
 function ctCartaTxt(g,num,em){
   const D=ctCartaDados(g,num,em);
-  return [D.topo+'          '+D.num,'','A',D.dest,'','Assunto: '+D.assunto,'','Informamos que será realizada a dedetização preventiva da '+D.nome+', conforme cronograma previamente estabelecido, em continuidade ao programa de controle integrado de pragas do Teresina Shopping.','','Para o mês de '+D.mes+', estão programadas as seguintes datas e horários:','','Data | Horário'].concat(D.linhas.map(l=>l[0]+' | '+l[1])).concat(['','Solicitamos providenciar o acesso à loja no dia e horário programado, bem como a adoção prévia de medidas necessárias para viabilizar a execução do serviço, conforme orientações abaixo:',''],CT_ORIENT.map(o=>'  - '+o),['','Informamos, ainda, que permanecem sob responsabilidade de cada lojista as ações internas de controle de pragas em sua respectiva unidade, conforme já comunicado pela Administração.','','Contamos com a colaboração de todos para o cumprimento da programação e para a adequada manutenção das condições de higiene e salubridade do Empreendimento.','','Atenciosamente,','Gerência de Operações','']).join('\r\n');
+  return [D.topo+'          '+D.num,'','A',D.dest,'','Assunto: '+D.assunto,'','Informamos que será realizada a dedetização preventiva '+D.art+' '+D.nome+', conforme cronograma previamente estabelecido, em continuidade ao programa de controle integrado de pragas do Teresina Shopping.','','Para o mês de '+D.mes+', estão programadas as seguintes datas e horários:','','Data | Horário'].concat(D.linhas.map(l=>l[0]+' | '+l[1])).concat(['','Solicitamos providenciar o acesso à loja no dia e horário programado, bem como a adoção prévia de medidas necessárias para viabilizar a execução do serviço, conforme orientações abaixo:',''],CT_ORIENT.map(o=>'  - '+o),['','Informamos, ainda, que permanecem sob responsabilidade de cada lojista as ações internas de controle de pragas em sua respectiva unidade, conforme já comunicado pela Administração.','','Contamos com a colaboração de todos para o cumprimento da programação e para a adequada manutenção das condições de higiene e salubridade do Empreendimento.','','Atenciosamente,','Gerência de Operações','']).join('\r\n');
 }
 function ctCarta(k){
   const g=ctGrupos().find(x=>x.k===k);if(!g)return;

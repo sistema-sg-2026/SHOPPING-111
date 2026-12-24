@@ -306,3 +306,6 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## Cartas de dedetização: tipo Loja/Quiosque (24/12/2026)
 - A carta mostra "dedetização preventiva da **Loja|Quiosque** <nome>". O modal da carta tem o campo "Tipo" (guardado em `dedet.g[chave].tp` ao gerar). Sem escolha, `ctTipoAuto` adivinha: "quiosque/quiosk/kiosk" no nome ou LUC, ou LUC começando com Q + número.
+
+## Cartas de dedetização: tipo Loja/Quiosque (24/12/2026)
+- Campo "Tipo" (Loja/Quiosque) no modal da carta, guardado em `dedet.g[chave].tp` ao gerar. Texto: "dedetização preventiva da Loja X" / "do Quiosque X". O sufixo "(Quiosque)"/"(Loja)" no fim do nome é removido do texto e do destinatário. Sem escolha, `ctTipoAuto` adivinha por "quiosque" no nome/LUC ou LUC "Q12".
