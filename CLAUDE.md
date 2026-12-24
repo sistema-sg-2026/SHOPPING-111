@@ -274,3 +274,10 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Maquete 3D, ajustes de 24/12/2026** (patch `ajustes()` no IIFE g3d, depois do `CLIP`): Âncora 02 Americanas sem a faixa de lojas 281 a 289 (viraram lojas separadas); Âncora 04 Riachuelo térreo recortada, com as lojas 232A a 237A na fileira de cima; Casas Bahia, Ri Happy e Smart Fit seguem as paredes da planta (Zambyfit 350A/351 separada); marcações baixas (`open:1`, altura 0.06) das Praças de Eventos 01 (octógono) e 02 (círculo) e do quadrado tracejado do térreo = Área da Cidadania (nome informado pelo responsável, `T-CIDADANIA`). Coordenadas medidas sobre `pl_*.jpg` com grade de 0,01.
 
 - **Correções de 24/12/2026 (Cloudflare):** (1) o filtro de encarregado salvo (`sem`) não é mais restaurado ao atualizar a página e, se não houver checklist sem encarregado, `renderKpis` volta para 'todas' (antes zerava os cartões do topo); no Painel Geral o topo conta o setor inteiro; sem itens nos DMLs, os cartões de estoque usam o Almoxarifado. (2) As animações de entrada só rodam ao abrir o painel ou trocar de tela (`body.anim-on`, 1,3 s, `animaEntrada()`), não a cada atualização de dados (causava piscar ao voltar para a aba). (3) Voltar para a aba só recarrega a página após 30 min fora (antes 1 min).
+
+## Escala/Equipe: supervisoras lançam falta e atestado (24/12/2026)
+- Antes só o administrador via os botões "Atestado / Férias", "Voltar", "Remover atestado/férias" e clicava nos dias da escala. Agora vale a regra do módulo: `podeEd('equipe')` (admin sempre; supervisor se o nível de "Equipe" dele for "editar" em Auditoria & Usuários). Continuam só do admin: adicionar/remover funcionário, apagar escala do mês, importar escala.
+- Se uma supervisora não vir os botões, conferir o nível do módulo Equipe dela.
+
+## Checklist (detalhe): visual com as cores da marca (24/12/2026)
+- Bloco CSS no fim da folha de estilos: cabeçalho do local em degradê marinho com filete laranja, títulos com barra laranja, botão "Sim" em verde da flor, tarefas em verde ao marcar, áreas de foto em laranja suave, botão Salvar laranja. Só no tema claro.
