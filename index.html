@@ -570,17 +570,17 @@ html:not([data-tema="dark"]) .btn:not(.btn-p):hover{border-color:#9db8ea;box-sha
 html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button.on::after,html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button[aria-pressed="true"]::after{background:linear-gradient(90deg,#2a6bd8,var(--flor-laranja))}
 #tabbar button[aria-current="page"]::before{background:var(--flor-laranja)!important}
 /* animações (23/12): entrada escalonada dos cartões ao trocar de tela, elevação ao passar o mouse, clique com retorno, números que contam */
-.view.active>.card,.view.active>.cards4>*,.view.active>.kpis>*,.view.active>.sec-title{animation:cardIn .5s var(--ease) both}
-.view.active>*:nth-child(2){animation-delay:.05s}.view.active>*:nth-child(3){animation-delay:.1s}.view.active>*:nth-child(4){animation-delay:.15s}.view.active>*:nth-child(5){animation-delay:.2s}.view.active>*:nth-child(n+6){animation-delay:.25s}
+body.anim-on .view.active>.card,body.anim-on .view.active>.cards4>*,body.anim-on .view.active>.kpis>*,body.anim-on .view.active>.sec-title{animation:cardIn .5s var(--ease) both}
+body.anim-on .view.active>*:nth-child(2){animation-delay:.05s}body.anim-on .view.active>*:nth-child(3){animation-delay:.1s}body.anim-on .view.active>*:nth-child(4){animation-delay:.15s}body.anim-on .view.active>*:nth-child(5){animation-delay:.2s}body.anim-on .view.active>*:nth-child(n+6){animation-delay:.25s}
 @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
-.kpi{animation:kpiIn .55s var(--ease) both}.kpi:nth-child(2){animation-delay:.07s}.kpi:nth-child(3){animation-delay:.14s}.kpi:nth-child(4){animation-delay:.21s}
+body.anim-on .kpi{animation:kpiIn .55s var(--ease) both}body.anim-on .kpi:nth-child(2){animation-delay:.07s}body.anim-on .kpi:nth-child(3){animation-delay:.14s}body.anim-on .kpi:nth-child(4){animation-delay:.21s}
 @keyframes kpiIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
 @media (hover:hover){.kpi,.ucard,.alx-seg{transition:transform .25s var(--ease),box-shadow .25s}.kpi:hover,.ucard:hover,.alx-seg:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(15,60,130,.16)}}
 .btn:active,.qa button:active,.nav button:active{transform:scale(.96)}
 .btn,.qa button{transition:transform .15s var(--ease),background .2s,box-shadow .2s}
-.bar i,.bigbar>i{animation:barIn .9s var(--ease) both;transform-origin:left center}
+.bar i,.bigbar>i{transform-origin:left center}body.anim-on .bar i,body.anim-on .bigbar>i{animation:barIn .9s var(--ease) both}
 @keyframes barIn{from{transform:scaleX(0)}to{transform:none}}
-.kpi.alert .v{animation:alertShake .6s ease .5s both}
+body.anim-on .kpi.alert .v{animation:alertShake .6s ease .5s both}
 @keyframes alertShake{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
 /* barras de progresso: verde-flor para "limpo/ok", azul para o resto, entrada suave de largura */
 .bar i{transition:width .8s var(--ease)}
@@ -1667,7 +1667,7 @@ function load(){
        const ord={};base.forEach((b,i)=>ord[b.id]=i);S.ambientes.sort((x,y)=>(ord[x.id]===undefined?999:ord[x.id])-(ord[y.id]===undefined?999:ord[y.id]));}
       /* DMLs com o local: acrescenta DML 5 e 6 e dá o nome com o local aos que ainda têm o nome padrão */
       DML_DEF.forEach(def=>{const ex=S.dmls.find(d=>d.id===def.id);if(!ex){S.dmls.push(Object.assign({},def));baseItens([def]).forEach(b=>S.itens.push(b));}else if(/^DML \d+$/.test(ex.nome))ex.nome=def.nome;});
-      if(r.filtro==='sem')UI.filtro=r.filtro;return;
+      return;
     }
   }catch(e){}
   S=seed();
@@ -1797,24 +1797,28 @@ function montaApp(){
 /* ===== KPIs do topo, navegação e filtro global ===== */
 const TITLES={adm:['Auditoria & Controle de Usuários','Quem acessa, o que pode fazer e o que foi feito (somente administrador)'],os:['Preventivas & OS','Disponibilidade das máquinas, ordens de serviço, preventivas e remanejamento'],resid:['Gestão de Resíduos','Pesagem, coleta e nível das caçambas'],geral:['Painel Geral','Setor de Serviços Gerais'],limpeza:['Checklist de Limpeza e Auditoria','Escolha o encarregado, abra o checklist e registre com foto (e o motivo, se não estiver limpo)'],estoque:['Controle de Estoque e DMLs','Os 6 miniestoques (DMLs) abertos nos horários de pico'],proc:['Processos e Planta do Shopping','Fluxo dos processos e mapa do shopping'],equipe:['Equipe / Funcionários','Quadro de colaboradores, folgas, férias, atestados, faltas e coberturas'],bi:['BI / Dashboard','Indicadores e gráficos configuráveis, com exportação em PDF e Excel'],cartas:['Cartas de Dedetização','Relação importada do Excel e carta individual por lojista'],event:['Eventos e Apoio Operacional','Planejamento e acompanhamento de ações especiais, campanhas e eventos'],audit:['Auditorias / Vistorias','Qualidade, segurança e exigências sanitárias, do apontamento à resolução'],dedet:['Preventivas','Escala de lojistas e controle de execução dos serviços preventivos'],equip:['Equipamentos','Controle patrimonial e operacional dos equipamentos do setor'],almox:['Almoxarifado Central','Posição de estoque importada da planilha do sistema'],coment:['Comentários e Ocorrências','Recados da equipe e relatório de ocorrências com status de resolução']};
 function counts(){
-  const A=ambs(),I=itens();
+  const A=UI.view==='geral'?S.ambientes:ambs(),I=itens();
   return {tot:A.length,limpo:A.filter(a=>a.status==='limpo').length,nao:A.filter(a=>a.status==='nao').length,pend:A.filter(a=>a.status==='pendente').length,
     it:I.length,falta:I.filter(i=>itSt(i)==='falta').length,baixo:I.filter(i=>itSt(i)==='baixo').length,ok:I.filter(i=>itSt(i)==='ok').length,
     sAt:I.reduce((s,i)=>s+i.atual,0),sId:I.reduce((s,i)=>s+i.ideal,0)};
 }
 function renderKpis(){
+  if(UI.filtro==='sem'&&!S.ambientes.some(a=>!a.enc.length)){UI.filtro='todas';const g=$('#gFilter');if(g)g.value='todas';}
   const c=counts();
   const k=[['shield','Conformidade da limpeza',pct(c.limpo,c.tot)+'%',c.limpo+' de '+c.tot+' checklists limpos',''],
     ['clock','Pendências de limpeza',c.pend+c.nao,c.nao+' não limpos, '+c.pend+' aguardando',c.nao?'alert':''],
     ['alert','Itens em falta',c.falta,'de '+c.it+' itens nos DMLs',c.falta?'alert':''],
     ['box','Itens em nível baixo',c.baixo,'abaixo de 50% do ideal','']];
+  {const AX=(S.almox&&Array.isArray(S.almox.itens))?S.almox.itens:[];
+   if(!c.it&&AX.length){const mn=AX.filter(i=>/m[ií]nimo/i.test(i.obs||'')||(i.min!=null&&+i.qtd<=+i.min)).length,zr=AX.filter(i=>+i.qtd<=0).length;
+    k[2]=['alert','Almoxarifado: sem estoque',zr,'de '+AX.length+' itens cadastrados',zr?'alert':''];k[3]=['box','Almoxarifado: no mínimo',mn,'itens no estoque mínimo ou abaixo','']; }}
   const kp0=UI._kpv||{};
   $('#kpis').innerHTML=k.map(x=>'<div class="kpi '+x[4]+'"><div class="lb">'+ic(x[0])+x[1]+'</div><div class="v num">'+x[2]+'</div><div class="d">'+x[3]+'</div></div>').join('');
   /* números contam de 0 (ou do valor anterior) até o valor atual; só anima quando o valor muda */
   UI._kpv={};document.querySelectorAll('#kpis .kpi').forEach((el,i)=>{const v=el.querySelector('.v'),t=String(k[i][2]),m=/^(\d+)(%?)$/.exec(t);UI._kpv[i]=t;if(!m||kp0[i]===t||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
     const to=+m[1],from=kp0[i]!==undefined&&/^\d+%?$/.test(kp0[i])?parseInt(kp0[i]):0,t0=performance.now();
     (function f(n){const u=Math.min(1,(n-t0)/800),e=1-Math.pow(1-u,3);v.textContent=Math.round(from+(to-from)*e)+m[2];if(u<1)requestAnimationFrame(f);})(t0);});
-  $('#heroScope').textContent=filtroNome();
+  $('#heroScope').textContent=UI.view==='geral'?'Todos os encarregados':filtroNome();
   $('#heroDate').textContent=diaSem(UI.dia)+', '+fmtDia(UI.dia)+(UI.dia===UI.hoje?' (hoje)':' (dia anterior)');
   const nL=$('#navCntL'),nE=$('#navCntE');nL.textContent=c.nao;nL.classList.toggle('zero',!c.nao);nE.textContent=c.falta;nE.classList.toggle('zero',!c.falta);
   $('#bellDot').classList.toggle('zero',!c.nao);
@@ -1823,7 +1827,9 @@ function renderKpis(){
   if(typeof eqNavCnt==='function')eqNavCnt();if(typeof ddNavCnt==='function')ddNavCnt();if(typeof fqNavCnt==='function')fqNavCnt();if(typeof auNavCnt==='function')auNavCnt();
 }
 function setSeg(id,v){$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));}
+let _animT=0;function animaEntrada(){document.body.classList.add('anim-on');clearTimeout(_animT);_animT=setTimeout(()=>document.body.classList.remove('anim-on'),1300);}
 function setView(v){
+  animaEntrada();
   document.body.classList.remove('cl-det','cl-lista');
   if(v!=='limpeza'&&UI.view==='limpeza'&&qrTem(UI.sel)){UI.sel=null;UI.qrAbre=null;}
   if(!viewOk(v))v=Object.keys(VIEW_MOD).find(viewOk)||'geral';
@@ -5057,13 +5063,16 @@ function renderGeral(){
   const top=itens().slice().sort((a,b)=>{const o={falta:0,baixo:1,ok:2};return o[itSt(a)]-o[itSt(b)]||repor(b)-repor(a);}).filter(i=>itSt(i)!=='ok').slice(0,5);
   const rank=top.length?top.map((i,k)=>'<div class="it"><div class="pos" style="background:'+(itSt(i)==='falta'?'#dc2626':'#d97706')+'">'+(k+1)+'</div><div><div class="nm">'+esc(i.nome)+'</div><div class="sm">'+esc(dn(i))+' · atual '+i.atual+' de '+i.ideal+'</div></div><div class="rt num">'+repor(i)+'<small>a repor</small></div></div>').join(''):'<div class="empty">Nenhum item em falta ou em nível baixo.</div>';
   const nPend=c.nao+c.pend+c.falta+c.baixo;
+  const AXg=(S.almox&&Array.isArray(S.almox.itens))?S.almox.itens:[],AXok=AXg.filter(i=>!(/m[ií]nimo/i.test(i.obs||'')||(i.min!=null&&+i.qtd<=+i.min))).length;
   const gT={tot:S.ambientes.length,limpo:S.ambientes.filter(a=>a.status==='limpo').length,nao:S.ambientes.filter(a=>a.status==='nao').length};
   $('#v-geral').innerHTML=
   '<div class="cards4">'+
    statCard('tone-green','clip',gT.limpo+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+gT.tot+'</span>','Checklists limpos',esc(gente.map(g=>g.nome.split(' ')[0]+' '+g.A.filter(a=>a.status==='limpo').length+'/'+g.A.length).join(' + ')||'Auditados com foto'),['Progresso',pct(gT.limpo,gT.tot),'f-green'])+
    statCard('tone-red','alert',gT.nao,'Alertas de pendência','Checklists marcados como Não Limpo',['Dos checklists',pct(gT.nao,gT.tot),'f-red'])+
-   statCard('tone-blue','box',c.ok+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+c.it+'</span>','Itens OK nos DMLs','Estoque dentro do esperado',['Itens OK',pct(c.ok,c.it),'f-blue'])+
-   statCard('tone-purple','act',c.sId?pct(c.sAt,c.sId)+'%':'-','Cobertura do estoque','Soma atual sobre soma ideal',['Cobertura',Math.min(100,pct(c.sAt,c.sId)),'f-blue'])+'</div>'+
+   (AXg.length&&!c.it?statCard('tone-blue','box',AXok+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+AXg.length+'</span>','Itens OK no Almoxarifado','Acima do estoque mínimo',['Itens OK',pct(AXok,AXg.length),'f-blue'])
+    :statCard('tone-blue','box',c.ok+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+c.it+'</span>','Itens OK nos DMLs','Estoque dentro do esperado',['Itens OK',pct(c.ok,c.it),'f-blue']))+
+   (AXg.length&&!c.sId?statCard('tone-purple','act',pct(AXok,AXg.length)+'%','Cobertura do Almoxarifado','Itens acima do mínimo sobre o total',['Cobertura',pct(AXok,AXg.length),'f-blue'])
+    :statCard('tone-purple','act',c.sId?pct(c.sAt,c.sId)+'%':'-','Cobertura do estoque','Soma atual sobre soma ideal',['Cobertura',Math.min(100,pct(c.sAt,c.sId)),'f-blue']))+'</div>'+
   calHtml('<div class="card m-no"><div class="sec-title"><div><h3>Atividade ao vivo</h3><p>Últimos eventos do setor</p></div><span class="badge b-ok">● Ao vivo</span></div><ul class="feed">'+feed+'</ul></div>')+
   '<div class="grid2" style="grid-template-columns:1fr"><div class="card"><div class="sec-title"><div><h3>Conformidade por encarregado</h3><p>Checklists de cada pessoa auditados como Limpo</p></div></div>'+rows+
    '<div class="mini4"><div class="mini tone-green">'+ic('check')+'<b>'+c.limpo+'</b><span>Limpos</span></div><div class="mini tone-blue">'+ic('clock')+'<b>'+c.pend+'</b><span>Pendentes</span></div><div class="mini tone-red">'+ic('alert')+'<b>'+c.nao+'</b><span>Não limpos</span></div><div class="mini tone-amber">'+ic('box')+'<b>'+(c.falta+c.baixo)+'</b><span>Itens com alerta</span></div></div></div>'+
@@ -5107,8 +5116,8 @@ function init(){
   setInterval(()=>{checkRollover();if(!$('#ovl').classList.contains('open')){renderKpis();if(UI.view==='geral')renderGeral();}},30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRollover();});
 }
-window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload();});let _oc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)_oc=Date.now();else if(_oc&&Date.now()-_oc>60000)location.reload();});
-sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','scroll','click'].forEach(ev=>addEventListener(ev,()=>{const n=Date.now();if(n-_ua>30000){_ua=n;marcaAtiv();}},{passive:true,capture:true}));const _vi=()=>{if(inativoDemais())sairPorInatividade();};setInterval(_vi,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)_vi();});$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{sessionStorage.removeItem('pgsg_cu');localStorage.removeItem('pgsg_tk');}catch(e){}Promise.race([sbCall('sg_sair',{p_tk:SB_PW}),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).finally(()=>location.reload());};document.body.classList.add('r-'+SB_PAPEL);if(podeImp())document.body.classList.add('r-imp');const ac=$('#addForm');if(ac)ac.closest('.card').classList.add('so-adm');init();montaApp();qrProcessa();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();});
+window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload();});let _oc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)_oc=Date.now();else if(_oc&&Date.now()-_oc>1800000)location.reload();});
+sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','scroll','click'].forEach(ev=>addEventListener(ev,()=>{const n=Date.now();if(n-_ua>30000){_ua=n;marcaAtiv();}},{passive:true,capture:true}));const _vi=()=>{if(inativoDemais())sairPorInatividade();};setInterval(_vi,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)_vi();});$('#btnTroca').onclick=$('#btnSair').onclick=()=>{try{sessionStorage.removeItem('pgsg_cu');localStorage.removeItem('pgsg_tk');}catch(e){}Promise.race([sbCall('sg_sair',{p_tk:SB_PW}),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).finally(()=>location.reload());};document.body.classList.add('r-'+SB_PAPEL);if(podeImp())document.body.classList.add('r-imp');const ac=$('#addForm');if(ac)ac.closest('.card').classList.add('so-adm');animaEntrada();init();montaApp();qrProcessa();setInterval(sbAtualiza,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAtualiza();});sbFotosAntigas();});
 </script>
 <script>
 /* =====================================================================
