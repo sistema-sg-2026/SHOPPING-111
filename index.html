@@ -5198,6 +5198,45 @@ sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','
     // praça de alimentação do térreo (contorno tracejado na planta), à esquerda do Sabor do Oriente
     DATA.blocks.push({ p: "terreo", n: "Praça de Alimentação · térreo", s: "Praça de Alimentação (térreo)", t: "alim", poly: rc(0.5935, 0.3121, 0.6453, 0.4228), est: true });
     cor("Praça de Alimentação · térreo", "T-PRACA", "Incluído", "add", "Praça de alimentação do térreo (espaço de mesas delimitado pelo tracejado na planta). A Praça do superior é a S-PRACA.");
+    /* ===== Ajustes de 24/12/2026: blocos que cobriam várias lojas, recortes e áreas de eventos (medidas sobre a planta) ===== */
+    (function ajustes() {
+      var b, i;
+      function rr(x0, y0, x1, y1) { return [x0, y0, x1, y0, x1, y1, x0, y1]; }
+      function loja(fl, nome, c) { DATA.stores[fl].push(["loja", nome, c]); }
+      /* Âncora 02 Americanas: só a loja âncora; a faixa de lojas 281 a 289 sai do bloco e vira lojas separadas */
+      if ((b = bl("terreo", "Âncora 02 · Americanas"))) b.poly = [[0.8351, 0.2989], [0.9046, 0.2989], [0.9046, 0.3737], [0.8941, 0.3737], [0.8941, 0.4715], [0.8702, 0.4715], [0.8702, 0.4965], [0.867, 0.4996], [0.8351, 0.4996]];
+      loja("terreo", "Loja 281 · Primeira Classe", rr(0.8941, 0.3737, 0.9046, 0.3859));
+      loja("terreo", "Loja 282", rr(0.8941, 0.3859, 0.9046, 0.3986));
+      loja("terreo", "Lojas 283/284/285 · Fotocélula Gráfica", rr(0.8941, 0.3986, 0.9046, 0.4349));
+      loja("terreo", "Loja 286", rr(0.8941, 0.4349, 0.9046, 0.4473));
+      loja("terreo", "Loja 287 · 5 à Sec", rr(0.8941, 0.4473, 0.9046, 0.4597));
+      loja("terreo", "Loja 288", rr(0.8941, 0.4597, 0.9046, 0.4715));
+      loja("terreo", "Loja 289 · Mundo Verde", [0.8702, 0.4715, 0.9046, 0.4715, 0.8874, 0.4965, 0.8702, 0.4965]);
+      /* Âncora 04 Riachuelo (térreo): as lojas 232A a 237A ficam na fileira de cima, fora do bloco */
+      if ((b = bl("terreo", "Âncora 04 · Riachuelo"))) b.poly = [[0.3511, 0.8149], [0.3945, 0.8149], [0.3945, 0.7872], [0.4287, 0.7872], [0.4287, 0.8149], [0.4723, 0.8149], [0.4723, 0.8257], [0.4836, 0.8257], [0.4861, 0.8257]].concat(b.poly.slice(2));
+      loja("terreo", "Loja 232A · Sunglass Hut", rr(0.3511, 0.7872, 0.3594, 0.8149));
+      loja("terreo", "Loja 232 · JM Martins", rr(0.3594, 0.7872, 0.3684, 0.8149));
+      loja("terreo", "Loja 233 · CS Club", rr(0.3684, 0.7872, 0.3855, 0.8149));
+      loja("terreo", "Loja 234 · Klin", rr(0.3855, 0.7872, 0.3945, 0.8149));
+      loja("terreo", "Loja 235 · Óticas Carol", rr(0.4287, 0.7872, 0.4368, 0.8149));
+      loja("terreo", "Loja 236 · Levi's", rr(0.4368, 0.7872, 0.4548, 0.8149));
+      loja("terreo", "Loja 237 · Carmen Steffens Maison", rr(0.4548, 0.7872, 0.4723, 0.8149));
+      loja("terreo", "Loja 237A · DL Shoes", rr(0.4723, 0.7872, 0.4836, 0.8104));
+      /* Piso superior: Casas Bahia, Ri Happy e Smart Fit seguem a linha de parede da planta; Zambyfit sai do bloco da Smart Fit */
+      if ((b = bl("superior", "Âncora 05 · Casas Bahia"))) b.poly = [[0.1406, 0.6997], [0.23, 0.6997], [0.23, 0.7685], [0.1949, 0.7685], [0.1949, 0.8327], [0.1776, 0.8297], [0.1595, 0.8262], [0.1406, 0.8206]];
+      if ((b = bl("superior", "Mega Loja 03 · Ri Happy"))) b.poly = [[0.1952, 0.8318], [0.2316, 0.8316], [0.2657, 0.8272], [0.2657, 0.7685], [0.1952, 0.7685]];
+      if ((b = bl("superior", "Mega Loja 04 · Smart Fit"))) b.poly = [[0.2657, 0.7685], [0.3369, 0.7685], [0.3369, 0.7936], [0.3544, 0.7936], [0.3544, 0.8312], [0.31, 0.8218], [0.2657, 0.8263]];
+      loja("superior", "Lojas 350A/351 · Zambyfit Nutrition", rr(0.3369, 0.7685, 0.3544, 0.7936));
+      /* Áreas de eventos do térreo (espaços abertos tracejados na planta): marcação baixa, sem volume de loja */
+      var oct = [[0.5242, 0.5881], [0.5413, 0.5881], [0.5503, 0.6004], [0.5503, 0.637], [0.5413, 0.6495], [0.5242, 0.6495], [0.5152, 0.637], [0.5152, 0.6004]];
+      var circ = []; for (i = 0; i < 32; i++) { var an = i / 32 * 2 * Math.PI; circ.push([+(0.5303 + 0.02 * Math.cos(an)).toFixed(4), +(0.7654 + 0.0276 * Math.sin(an)).toFixed(4)]); }
+      DATA.blocks.push({ p: "terreo", n: "Praça de Eventos 01", t: "evt", poly: oct, a: 288, est: true, open: 1 });
+      DATA.blocks.push({ p: "terreo", n: "Praça de Eventos 02", t: "evt", poly: circ, a: 300, est: true, open: 1 });
+      DATA.blocks.push({ p: "terreo", n: "Espaço de eventos (área tracejada)", t: "evt", poly: [[0.5933, 0.4598], [0.6282, 0.4598], [0.6282, 0.5084], [0.5933, 0.5084]], est: true, open: 1 });
+      cor("Praça de Eventos 01", "T-PEV01", "Incluído", "add", "Praça de Eventos 01 (octógono tracejado na planta, ALT 31, até 288 m²).");
+      cor("Praça de Eventos 02", "T-PEV02", "Incluído", "add", "Praça de Eventos 02 (círculo tracejado na planta, ALT 06, até 300 m²).");
+      cor("Espaço de eventos (área tracejada)", "T-ESP-EV", "A confirmar o nome", "add", "Quadrado tracejado no térreo, sem nome na planta. Nome a confirmar com o responsável.");
+    })();
     // lojas de contorno automático que ficam dentro dos novos volumes do térreo saem (evita volume duplicado)
     var rep = DATA.blocks.filter(function (x) { return x.rep; });
     DATA.stores.terreo = DATA.stores.terreo.filter(function (st) {
@@ -5246,7 +5285,7 @@ sbTela().then(()=>{marcaAtiv();let _ua=0;['pointerdown','keydown','touchstart','
   function msg(t) { var m = document.getElementById("g3d-msg"); if (m) { m.textContent = t; m.hidden = !t; } }
   /* fração do pé-direito do piso usada como altura do bloco (ESTIMADO) */
   function blockFrac(b) {                                          // volumes baixos: o topo fica rente à planta e não "foge" em vistas inclinadas
-    if (b.t === "livre") return 0.06;
+    if (b.t === "livre" || b.open) return 0.06;
     if (b.t === "lazer" && /cinema/i.test(b.n)) return 0.26;
     return 0.18;
   }
