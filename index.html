@@ -549,7 +549,7 @@ html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button.on::after,html:not(
 html{scroll-behavior:smooth}
 :focus-visible{outline:3px solid rgba(245,135,31,.55)!important;outline-offset:2px;border-radius:10px}
 /* troca de tela: a tela entra com leve subida (só no contêiner, sem repetir a cada atualização) */
-.view.active{animation:vIn .45s var(--ease) both}
+.view.active{animation:vIn .45s var(--ease) backwards}
 @keyframes vIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* cartão de entrada do herói com flor da marca em movimento lento */
 html:not([data-tema="dark"]) .hero{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Cg%20fill%3D%22%239ad24a%22%20fill-opacity%3D%22.11%22%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2246%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%22147%22%20cy%3D%2273%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%22147%22%20cy%3D%22127%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22154%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%22127%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%2273%22%20r%3D%2234%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2222%22%20fill%3D%22%23f5871f%22%20fill-opacity%3D%22.28%22/%3E%3C/svg%3E") no-repeat right -150px top -150px/300px,radial-gradient(120% 140% at 0% 0%,#2a6bd8 0%,#123c8c 45%,#0c2750 100%)!important;animation:flor 60s ease-in-out infinite}
@@ -570,7 +570,7 @@ html:not([data-tema="dark"]) .btn:not(.btn-p):hover{border-color:#9db8ea;box-sha
 html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button.on::after,html:not([data-tema="dark"]) .seg:not(.form-sec>.seg) button[aria-pressed="true"]::after{background:linear-gradient(90deg,#2a6bd8,var(--flor-laranja))}
 #tabbar button[aria-current="page"]::before{background:var(--flor-laranja)!important}
 /* animações (23/12): entrada escalonada dos cartões ao trocar de tela, elevação ao passar o mouse, clique com retorno, números que contam */
-body.anim-on .view.active>.card,body.anim-on .view.active>.cards4>*,body.anim-on .view.active>.kpis>*,body.anim-on .view.active>.sec-title{animation:cardIn .5s var(--ease) both}
+body.anim-on .view.active>.card,body.anim-on .view.active>.cards4>*,body.anim-on .view.active>.kpis>*,body.anim-on .view.active>.sec-title{animation:cardIn .5s var(--ease) backwards}
 body.anim-on .view.active>*:nth-child(2){animation-delay:.05s}body.anim-on .view.active>*:nth-child(3){animation-delay:.1s}body.anim-on .view.active>*:nth-child(4){animation-delay:.15s}body.anim-on .view.active>*:nth-child(5){animation-delay:.2s}body.anim-on .view.active>*:nth-child(n+6){animation-delay:.25s}
 @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
 body.anim-on .kpi{animation:kpiIn .55s var(--ease) both}body.anim-on .kpi:nth-child(2){animation-delay:.07s}body.anim-on .kpi:nth-child(3){animation-delay:.14s}body.anim-on .kpi:nth-child(4){animation-delay:.21s}
@@ -1099,6 +1099,8 @@ html:not([data-tema="dark"]) body .detail .acts .btn-p{background:linear-gradien
 .ucard.ucard-folga{opacity:.62;background:#f4f6fa}
 .ucard.ucard-folga .av{background:#94a3b8!important}
 .ucard.ucard-folga .uh b{color:#475569}
+/* tela cheia dos mapas: nenhum ancestral pode manter transform (senão o position:fixed vira relativo e a tela fica branca) */
+.view.active:has(.plt-full,.g3d-full),.view.active:has(.plt-full,.g3d-full)>*{animation:none!important;transform:none!important}
 </style>
 </head>
 <body>

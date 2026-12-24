@@ -309,3 +309,6 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## Cartas de dedetização: tipo Loja/Quiosque (24/12/2026)
 - Campo "Tipo" (Loja/Quiosque) no modal da carta, guardado em `dedet.g[chave].tp` ao gerar. Texto: "dedetização preventiva da Loja X" / "do Quiosque X". O sufixo "(Quiosque)"/"(Loja)" no fim do nome é removido do texto e do destinatário. Sem escolha, `ctTipoAuto` adivinha por "quiosque" no nome/LUC ou LUC "Q12".
+
+## Tela cheia dos mapas ficava branca (24/12/2026)
+- Causa: `.view.active{animation:vIn ... both}` mantinha um `transform` no ancestral após a animação, e isso faz `position:fixed` virar relativo a ele (o mapa ia para fora da tela). Agora o fill-mode é `backwards` (e há regra `:has(.plt-full,.g3d-full)` que zera animação/transform dos ancestrais). Não voltar a usar `both` em animações de `.view`.
