@@ -300,3 +300,6 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Removidos: fila `pgsg_pend`, reenvio a cada 20 s e ao voltar a rede, login offline com sessão salva (`pgsg_off`), cópia de cache no service worker (`sw.js` agora só apaga caches antigos e não guarda nada), regra "mantém o estado local se houver pendência".
 - Agora: ao entrar, sempre carrega o estado do servidor (`sbCarrega`). Ao salvar checklist, o envio é imediato (`sbAgora`) e o toast de sucesso só aparece se o servidor aceitou; se falhar, aviso vermelho "NÃO foi salvo" e o rodapé (`#offBar`) permite tocar para tentar de novo. Fotos: o envio é aguardado; se falhar, o registro não é salvo (mensagem no formulário).
 - Sessão vencida: aviso e volta ao login.
+
+## Checklist: quem está de folga no dia aparece apagado (24/12/2026)
+- Na lista de encarregados, quem não está na dupla do dia (`duplaDoDia(UI.dia)`) vira um cartão cinza "Folga", sem barra verde nem contagem ("Fora da dupla deste dia · só para consulta"); continua clicável para consultar. Muda sozinho ao trocar de dia. Só visual; não altera dados nem permissões.

@@ -1096,6 +1096,9 @@ html:not([data-tema="dark"]) body .detail .acts .btn-p{background:linear-gradien
 .card.stat.goable:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(12,39,80,.16)}
 .card.stat.goable:focus-visible{outline:3px solid #f5871f;outline-offset:2px}
 .card.stat.goable .lbl:after{content:' \203A';color:#f5871f;font-weight:800}
+.ucard.ucard-folga{opacity:.62;background:#f4f6fa}
+.ucard.ucard-folga .av{background:#94a3b8!important}
+.ucard.ucard-folga .uh b{color:#475569}
 </style>
 </head>
 <body>
@@ -2042,6 +2045,9 @@ function subAmb(a){const u=uniNome(a.unidadeId);return [u].concat(a.tipo!==u?[a.
 function rowBtn(a){const b=ST_LB[a.status];return '<button class="rowb s-'+a.status+'" data-open="'+esc(a.id)+'"><div class="ti">'+ic(TIPO_IC[a.tipo]||'list')+'</div><div class="rt"><b>'+esc(a.nome)+'</b><span>'+esc(subAmb(a))+'</span>'+(a.enc&&a.enc.length?'<span class="encl">'+ic('users')+a.enc.map(encCurto).join(', ')+'</span>':'')+'</div><span class="badge '+b[1]+'">'+b[0]+'</span>'+ic('chev')+'</button>';}
 function pessoaCard(id,nome,A){
   const L=encStatus(id),limpo=A.filter(a=>a.status==='limpo').length,n=A.filter(a=>a.status==='nao').length,pd=A.filter(a=>a.status==='pendente').length;
+  /* quem não está na dupla do dia: cartão apagado, sem barra verde nem contagem (só consulta) */
+  const naEscala=ESCALA_DUPLAS.some(d=>d.indexOf(id)>=0),folga=id!=='todas'&&naEscala&&duplaDoDia(UI.dia).indexOf(id)<0;
+  if(folga)return '<button class="ucard ucard-folga" data-pessoa="'+id+'"><div class="uh"><span class="av" style="width:34px;height:34px;font-size:14px">'+esc(nome.charAt(0))+'</span><b style="flex:1;margin-left:2px">'+esc(nome)+'</b><span class="badge b-neutral">Folga</span></div><div class="us">Fora da dupla deste dia · só para consulta</div><div class="go">Ver checklists'+ic('chev')+'</div></button>';
   return '<button class="ucard" data-pessoa="'+id+'"><div class="uh"><span class="av" style="width:34px;height:34px;font-size:14px">'+esc(id==='todas'?'T':nome.charAt(0))+'</span><b style="flex:1;margin-left:2px">'+esc(nome)+'</b><span class="badge b-'+L+'">Limpeza</span></div><div class="us">'+(n||pd?(n?n+' não limpo'+(n>1?'s':''):'')+(n&&pd?', ':'')+(pd?pd+' pendente'+(pd>1?'s':''):''):'Tudo em dia')+'</div><div class="bar" style="margin-top:6px"><i class="f-green" style="width:'+pct(limpo,A.length)+'%"></i></div><div class="us">'+limpo+' de '+A.length+' checklists limpos</div><div class="go">Ver checklists'+ic('chev')+'</div></button>';
 }
 function unitCard(id,nome,L,D,limpo,tot,t1,t2){
