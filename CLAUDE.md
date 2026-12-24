@@ -294,3 +294,9 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Incidente: uma gravação de admin/auditor com a tela desatualizada apagou os dias 23 e 24/12 (restaurados do backup `painel_sg_backups` id 99). `sg_gravar` agora, no ramo admin/auditor, une `dias` do servidor com os enviados via `sg_mescla_dia` (vale o registro mais novo por local; dia ou local ausente no envio é mantido). Migração: `sg_gravar_protege_checklists_admin_auditor`. Backups antes: ids 100 e 101.
 - Consequência assumida: o administrador não consegue mais "sumir" com registros de checklist por gravação. Corrigir/limpar um registro continua valendo porque gera um registro mais novo (`pendente` com data). Zerar tudo (botão de reset) não apaga mais os dias; se um dia for preciso, fazer por SQL com backup.
 - Se algum dia a função `sg_gravar` for recriada, manter o bloco "PROTECAO".
+
+## Modo offline REMOVIDO (24/12/2026)
+- Decisão do dono: sem "marcar sem internet e enviar depois". O servidor (Supabase) é a única fonte da verdade.
+- Removidos: fila `pgsg_pend`, reenvio a cada 20 s e ao voltar a rede, login offline com sessão salva (`pgsg_off`), cópia de cache no service worker (`sw.js` agora só apaga caches antigos e não guarda nada), regra "mantém o estado local se houver pendência".
+- Agora: ao entrar, sempre carrega o estado do servidor (`sbCarrega`). Ao salvar checklist, o envio é imediato (`sbAgora`) e o toast de sucesso só aparece se o servidor aceitou; se falhar, aviso vermelho "NÃO foi salvo" e o rodapé (`#offBar`) permite tocar para tentar de novo. Fotos: o envio é aguardado; se falhar, o registro não é salvo (mensagem no formulário).
+- Sessão vencida: aviso e volta ao login.
