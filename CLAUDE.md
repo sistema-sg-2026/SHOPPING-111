@@ -303,3 +303,6 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## Checklist: quem está de folga no dia aparece apagado (24/12/2026)
 - Na lista de encarregados, quem não está na dupla do dia (`duplaDoDia(UI.dia)`) vira um cartão cinza "Folga", sem barra verde nem contagem ("Fora da dupla deste dia · só para consulta"); continua clicável para consultar. Muda sozinho ao trocar de dia. Só visual; não altera dados nem permissões.
+
+## Cartas de dedetização: tipo Loja/Quiosque (24/12/2026)
+- A carta mostra "dedetização preventiva da **Loja|Quiosque** <nome>". O modal da carta tem o campo "Tipo" (guardado em `dedet.g[chave].tp` ao gerar). Sem escolha, `ctTipoAuto` adivinha: "quiosque/quiosk/kiosk" no nome ou LUC, ou LUC começando com Q + número.
