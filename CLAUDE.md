@@ -281,3 +281,8 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## Checklist (detalhe): visual com as cores da marca (24/12/2026)
 - Bloco CSS no fim da folha de estilos: cabeçalho do local em degradê marinho com filete laranja, títulos com barra laranja, botão "Sim" em verde da flor, tarefas em verde ao marcar, áreas de foto em laranja suave, botão Salvar laranja. Só no tema claro.
+
+## Checklist "não salva" / "não atualiza": causas achadas e correções (24/12/2026)
+- **Falha calada no envio:** `sg_gravar` devolve `false` quando a sessão venceu (senha trocada/redefinida, login antigo) ou o servidor recusa. O front ignorava o `false`: ficava "pendente" para sempre, sem aviso, e ainda bloqueava a atualização automática. Agora `sbEnvia` detecta, confere a sessão (`sg_ler`); se venceu, avisa e volta ao login (o que foi marcado fica no aparelho e é enviado depois do login); se não, mostra o aviso "o servidor não aceitou o envio". Após salvar um checklist, se em 7 s ainda não chegou ao servidor, aparece aviso.
+- **Perda por tela desatualizada:** admin e auditor gravam o estado inteiro (o servidor só mescla para supervisor/operacional). Uma tela velha deles apagava registros feitos pelas supervisoras. `sbMesclaDias` traz da nuvem, antes de enviar, os registros de checklist mais novos ou desconhecidos e junta.
+- Pendente (precisa de autorização para mexer no banco): fazer o servidor mesclar `dias` também para admin/auditor (como já faz para supervisor).

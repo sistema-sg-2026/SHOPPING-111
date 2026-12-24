@@ -1587,11 +1587,33 @@ let SB_OUT=null,SB_OFF=false;
 const sbPend=()=>{try{return localStorage.getItem('pgsg_pend')==='1';}catch(e){return false;}};
 function sbBanner(){let b=document.getElementById('offBar');if(!b){b=document.createElement('div');b.id='offBar';b.setAttribute('role','status');b.setAttribute('aria-live','polite');document.body.appendChild(b);}
   const off=SB_OFF||navigator.onLine===false,pe=sbPend();b.className=(off||pe)?'on'+(off?' off':''):'';
-  b.textContent=off?'Sem internet. O que você marcar fica salvo neste aparelho e é enviado quando a conexão voltar.':pe?'Enviando as marcações salvas no aparelho...':'';}
+  b.className=(off||pe||SB_EXP||SB_REJ>=2)?'on'+((off||SB_EXP||SB_REJ>=2)?' off':''):'';b.textContent=SB_EXP?'Sua sessão venceu. O que você marcou está salvo neste aparelho. Vamos pedir o login de novo e enviar tudo.':off?'Sem internet. O que você marcar fica salvo neste aparelho e é enviado quando a conexão voltar.':SB_REJ>=2?'O servidor não aceitou o envio. O que você marcou está salvo neste aparelho. Avise o administrador se continuar.':pe?'Enviando as marcações salvas no aparelho...':'';}
+/* Administrador/auditor gravam o estado inteiro. Se a tela deles estava desatualizada, isso apagava registros de checklist feitos por supervisoras nesse intervalo.
+   Antes de enviar, traz da nuvem os registros de checklist que este aparelho ainda não conhecia (ou que são mais novos) e junta. */
+async function sbMesclaDias(){
+  if(SB_PAPEL!=='admin'&&SB_PAPEL!=='auditor')return;
+  try{const r=await sbCall('sg_ler',{p_senha:SB_PW}),sd=r&&r.ok&&r.dados&&r.dados.S&&r.dados.S.dias;if(!sd||typeof sd!=='object')return;
+    const out=SB_OUT,lt=SB_LAST||0;if(!out.dias)out.dias={};let n=0;
+    Object.keys(sd).forEach(dia=>{const sv=sd[dia];if(!sv||typeof sv!=='object')return;
+      Object.keys(sv).forEach(id=>{const x=sv[id],lo=(out.dias[dia]||{})[id];if(!x||typeof x!=='object')return;
+        if(!lo?((+x.data||0)>lt):((+x.data||0)>(+lo.data||0))){(out.dias[dia]=out.dias[dia]||{})[id]=x;n++;}});});
+    if(n){
+      if(S.dias!==out.dias)S.dias=out.dias;
+      if(!UI.dirty){applyDay(UI.dia);loadFotos(UI.dia);render();}}
+  }catch(e){}
+}
+let SB_REJ=0,SB_EXP=false;
 async function sbEnvia(){if(!SB_OUT||!SB_PAPEL||SB_PAPEL==='visitante')return;const t=Date.now();
-  try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:SB_OUT,filtro:UI.filtro,t:t}})){SB_LAST=t;SB_OFF=false;try{localStorage.setItem('pgsg_sync_t',String(t));localStorage.removeItem('pgsg_pend');}catch(e){}sbBanner();return true;}}
+  await sbMesclaDias();
+  try{if(await sbCall('sg_gravar',{p_senha:SB_PW,p_dados:{S:SB_OUT,filtro:UI.filtro,t:t}})){SB_LAST=t;SB_OFF=false;SB_REJ=0;SB_EXP=false;try{localStorage.setItem('pgsg_sync_t',String(t));localStorage.removeItem('pgsg_pend');}catch(e){}sbBanner();return true;}
+    /* o servidor respondeu "não": antes isso ficava calado e o registro nunca chegava. Descobre se foi a sessão que venceu. */
+    SB_REJ++;SB_OFF=false;try{localStorage.setItem('pgsg_pend','1');}catch(x){}
+    try{const r=await sbCall('sg_ler',{p_senha:SB_PW});if(r&&r.ok===false){SB_EXP=true;}}catch(e){}
+  }
   catch(e){SB_OFF=true;try{localStorage.setItem('pgsg_pend','1');}catch(x){}}
-  sbBanner();return false;}
+  sbBanner();sbSessaoVenceu();return false;}
+/* Sessão vencida (senha trocada/redefinida, login antigo): o que foi marcado já está guardado neste aparelho; volta para a tela de entrada e envia depois do login. */
+function sbSessaoVenceu(){if(!SB_EXP||UI.dirty)return;try{localStorage.removeItem('pgsg_tk');}catch(e){}setTimeout(()=>location.reload(),3500);}
 function sbPush(out){if(!SB_PAPEL||SB_PAPEL==='visitante')return;SB_OUT=out;try{localStorage.setItem('pgsg_pend','1');}catch(e){}clearTimeout(sbT);sbT=setTimeout(()=>{sbT=null;sbEnvia();},2000);sbBanner();}
 window.addEventListener('online',()=>{SB_OFF=false;sbBanner();if(sbPend()){if(!SB_OUT)sbRecarregaOut();sbEnvia();}});
 window.addEventListener('offline',sbBanner);
@@ -2133,6 +2155,7 @@ async function saveRegistro(a){
   if(d.sat&&d.sat<=2)logEv('warn',un+': '+a.nome+' com satisfação baixa ('+d.sat+'/5).');
   save();UI.dirty=false;UI.draft=null;render();
   toast(d.status==='limpo'?'Registro salvo: limpo.':'Registro salvo: alerta de pendência.',d.status==='limpo'?'ok':'bad');
+  setTimeout(()=>{if(sbPend()&&SB_PAPEL&&SB_PAPEL!=='visitante')toast('Atenção: o registro está salvo neste aparelho, mas ainda não chegou ao servidor. Ele será reenviado sozinho; confira o aviso no topo.','bad');},7000);
 }
 $('#ambGrid').addEventListener('click',async e=>{const b=e.target.closest('[data-open]');if(!b)return;const a=S.ambientes.find(x=>x.id===b.dataset.open);if(!a)return;if(UI.user||await pedirAcesso(a))abrirAmb(a.id);});
 function selAmb(){return S.ambientes.find(x=>x.id===UI.sel);}
