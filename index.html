@@ -1092,6 +1092,10 @@ html:not([data-tema="dark"]) body .detail details.opc[open]>summary{background:#
 html:not([data-tema="dark"]) body .detail .star.on{color:#f5871f}
 html:not([data-tema="dark"]) body .detail .detail-bar .btn,html:not([data-tema="dark"]) body .detail-bar .btn{border-radius:14px;border:1.5px solid #cfdcf3;color:#0c2750;font-weight:700;background:#fff}
 html:not([data-tema="dark"]) body .detail .acts .btn-p{background:linear-gradient(135deg,#f5871f,#e0690a);border:0;color:#fff;font-weight:800;border-radius:16px;box-shadow:0 10px 24px rgba(245,135,31,.4)}
+.card.stat.goable{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card.stat.goable:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(12,39,80,.16)}
+.card.stat.goable:focus-visible{outline:3px solid #f5871f;outline-offset:2px}
+.card.stat.goable .lbl:after{content:' \203A';color:#f5871f;font-weight:800}
 </style>
 </head>
 <body>
@@ -2285,8 +2289,8 @@ $('#dayBar').addEventListener('change',async e=>{
 /* ===== Módulo 2: Estoque e DMLs (4 DMLs, itens cadastrados pelo usuário) ===== */
 const IT_LB={ok:['OK','b-ok','check'],baixo:['Nível Baixo','b-warn','alert'],falta:['Em Falta','b-bad','x']};
 let chart=null,chartKey='';
-function statCard(tone,icon,big,lbl,hint,prog){
-  return '<div class="card stat"><div class="row1"><div class="ico '+tone+'">'+ic(icon)+'</div></div><div class="big num">'+String(big).replace(/\u00a0/g,' ')+'</div><div class="lbl">'+lbl+'</div><div class="hint">'+hint+'</div>'+(prog?'<div class="prog"><div class="t"><span>'+prog[0]+'</span><b class="num">'+prog[1]+'%</b></div><div class="bar"><i class="'+prog[2]+'" style="width:'+prog[1]+'%"></i></div></div>':'')+'</div>';
+function statCard(tone,icon,big,lbl,hint,prog,go){
+  return '<div class="card stat'+(go?' goable':'')+'"'+(go?' role="button" tabindex="0" data-go="limpeza" data-st="'+go+'" title="Ver a lista de checklists"':'')+'><div class="row1"><div class="ico '+tone+'">'+ic(icon)+'</div></div><div class="big num">'+String(big).replace(/\u00a0/g,' ')+'</div><div class="lbl">'+lbl+'</div><div class="hint">'+hint+'</div>'+(prog?'<div class="prog"><div class="t"><span>'+prog[0]+'</span><b class="num">'+prog[1]+'%</b></div><div class="bar"><i class="'+prog[2]+'" style="width:'+prog[1]+'%"></i></div></div>':'')+'</div>';
 }
 function stk(l){return {it:l.length,falta:l.filter(i=>itSt(i)==='falta').length,baixo:l.filter(i=>itSt(i)==='baixo').length,ok:l.filter(i=>itSt(i)==='ok').length,sAt:l.reduce((a,i)=>a+i.atual,0),sId:l.reduce((a,i)=>a+i.ideal,0)};}
 const itensSel=()=>S.itens.filter(i=>UI.dml==='todos'||i.dmlId===UI.dml);
@@ -5116,8 +5120,8 @@ function renderGeral(){
   const gT={tot:S.ambientes.length,limpo:S.ambientes.filter(a=>a.status==='limpo').length,nao:S.ambientes.filter(a=>a.status==='nao').length};
   $('#v-geral').innerHTML=
   '<div class="cards4">'+
-   statCard('tone-green','clip',gT.limpo+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+gT.tot+'</span>','Checklists limpos',esc(gente.map(g=>g.nome.split(' ')[0]+' '+g.A.filter(a=>a.status==='limpo').length+'/'+g.A.length).join(' + ')||'Auditados com foto'),['Progresso',pct(gT.limpo,gT.tot),'f-green'])+
-   statCard('tone-red','alert',gT.nao,'Alertas de pendência','Checklists marcados como Não Limpo',['Dos checklists',pct(gT.nao,gT.tot),'f-red'])+
+   statCard('tone-green','clip',gT.limpo+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+gT.tot+'</span>','Checklists limpos',esc(gente.map(g=>g.nome.split(' ')[0]+' '+g.A.filter(a=>a.status==='limpo').length+'/'+g.A.length).join(' + ')||'Auditados com foto'),['Progresso',pct(gT.limpo,gT.tot),'f-green'],'limpo')+
+   statCard('tone-red','alert',gT.nao,'Alertas de pendência','Checklists marcados como Não Limpo',['Dos checklists',pct(gT.nao,gT.tot),'f-red'],'nao')+
    (AXg.length&&!c.it?statCard('tone-blue','box',AXok+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+AXg.length+'</span>','Itens OK no Almoxarifado','Acima do estoque mínimo',['Itens OK',pct(AXok,AXg.length),'f-blue'])
     :statCard('tone-blue','box',c.ok+'<span style="font-size:16px;color:#64748b;font-weight:600">/'+c.it+'</span>','Itens OK nos DMLs','Estoque dentro do esperado',['Itens OK',pct(c.ok,c.it),'f-blue']))+
    (AXg.length&&!c.sId?statCard('tone-purple','act',pct(AXok,AXg.length)+'%','Cobertura do Almoxarifado','Itens acima do mínimo sobre o total',['Cobertura',pct(AXok,AXg.length),'f-blue'])
@@ -5141,6 +5145,7 @@ async function goTo(v,st,es,imp){
   if(es){UI.stEst=es;setSeg('segEst',es);}
   setView(v);if(imp)$('#btnImp').click();
 }
+$('#v-geral').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const b=e.target.closest('.goable');if(b){e.preventDefault();goTo(b.dataset.go,b.dataset.st);}});
 $('#v-geral').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTo(b.dataset.go,b.dataset.st,b.dataset.es,b.dataset.imp);});
 
 /* ===== Inicialização ===== */

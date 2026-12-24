@@ -286,3 +286,6 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - **Falha calada no envio:** `sg_gravar` devolve `false` quando a sessão venceu (senha trocada/redefinida, login antigo) ou o servidor recusa. O front ignorava o `false`: ficava "pendente" para sempre, sem aviso, e ainda bloqueava a atualização automática. Agora `sbEnvia` detecta, confere a sessão (`sg_ler`); se venceu, avisa e volta ao login (o que foi marcado fica no aparelho e é enviado depois do login); se não, mostra o aviso "o servidor não aceitou o envio". Após salvar um checklist, se em 7 s ainda não chegou ao servidor, aparece aviso.
 - **Perda por tela desatualizada:** admin e auditor gravam o estado inteiro (o servidor só mescla para supervisor/operacional). Uma tela velha deles apagava registros feitos pelas supervisoras. `sbMesclaDias` traz da nuvem, antes de enviar, os registros de checklist mais novos ou desconhecidos e junta.
 - Pendente (precisa de autorização para mexer no banco): fazer o servidor mesclar `dias` também para admin/auditor (como já faz para supervisor).
+
+## Visão Geral: cartões "Checklists limpos" e "Alertas de pendência" clicáveis (24/12/2026)
+- Clique (ou Enter) no cartão verde abre o Checklist já filtrado em "Limpo" (o que foi feito); no vermelho, filtrado em "Não Limpo". Reaproveita `goTo('limpeza', status)`. `statCard` ganhou o 7º parâmetro `go`.
