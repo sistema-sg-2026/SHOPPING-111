@@ -3117,10 +3117,14 @@ function ctAplicar(regs,meses,modo,nome){
 const ctDataExt=d=>{const a=d.split('-');return a[2]+' de '+CT_MESES[+a[1]-1].toLowerCase()+' de '+a[0];};
 const ctNum=(n,ano)=>{n=(n||'').trim();return n?(n.indexOf('/')>=0?n:n+'/'+ano):'____/'+ano;};
 const ctPrefixo=l=>/^(loja|quiosque|vaga|espa[cç]o)\b/i.test(l)?'':'Loja ';
+/* tipo da unidade na carta: "Loja" ou "Quiosque" (escolhido na carta; sem escolha, tenta adivinhar pelo nome/LUC) */
+const ctTipoAuto=g=>(/quiosque|quiosk|kiosk/i.test((g.loja||'')+' '+(g.luc||''))||/^\s*(q|qs|qu)[\s.\-]?\d/i.test(g.luc||''))?'Quiosque':'Loja';
+const ctTipoDe=g=>(g.G&&(g.G.tp==='Quiosque'||g.G.tp==='Loja'))?g.G.tp:ctTipoAuto(g);
+const ctNomeTipo=g=>{const tp=ctTipoDe(g),n=(g.loja||'').replace(/^\s*(loja|quiosque)\b[\s:.\-–]*/i,'');return /^(vaga|espa[cç]o)\b/i.test(n)?n:tp+' '+n;};
 const CT_ORIENT=['Manter a unidade acessível no horário informado;','Permitir o acesso da equipe responsável pela execução do serviço;','Retirar ou proteger adequadamente produtos e materiais que possam ser afetados pelo procedimento;','Observar as orientações específicas fornecidas pela empresa responsável pela dedetização;','Comunicar previamente à Administração qualquer impedimento que impossibilite a realização do serviço na data programada.'];
 function ctCartaDados(g,num,em){
   const ano=em.slice(0,4),mes=ctMesNome(g.mes);
-  return {topo:'Teresina, '+ctDataExt(em),num:'Nº '+ctNum(num,ano),dest:g.loja+(g.luc?' – '+g.luc:''),assunto:'Programação de Dedetização – Mês de '+mes,nome:ctPrefixo(g.loja)+g.loja,mes:mes,linhas:g.ativos.map(i=>[fmtDia(i.data)+' ('+ctDow(i.data)+')',ctHora(i)])};
+  return {topo:'Teresina, '+ctDataExt(em),num:'Nº '+ctNum(num,ano),dest:g.loja+(g.luc?' – '+g.luc:''),assunto:'Programação de Dedetização – Mês de '+mes,nome:ctNomeTipo(g),mes:mes,linhas:g.ativos.map(i=>[fmtDia(i.data)+' ('+ctDow(i.data)+')',ctHora(i)])};
 }
 function ctCartaHtml(g,num,em,doc){
   const D=ctCartaDados(g,num,em);
@@ -3142,12 +3146,13 @@ function ctCarta(k){
   const g=ctGrupos().find(x=>x.k===k);if(!g)return;
   if(!g.ativos.length){toast('Esta loja não tem datas ativas (todas canceladas ou reagendadas).','bad');return;}
   const G=g.G;
-  const m=openModal({title:'Carta — '+g.loja,wide:true,body:'<div class="eq-form"><div class="fld"><label for="ccN">Nº do comunicado</label><input class="inp" id="ccN" maxlength="20" placeholder="ex.: 012" value="'+esc(G.n||'')+'"></div><div class="fld"><label for="ccE">Data de emissão</label><input class="inp" id="ccE" type="date" value="'+esc(G.em||UI.hoje)+'"></div></div><div class="ct-sheet" id="ccDoc"></div>',
+  const m=openModal({title:'Carta — '+g.loja,wide:true,body:'<div class="eq-form"><div class="fld"><label for="ccN">Nº do comunicado</label><input class="inp" id="ccN" maxlength="20" placeholder="ex.: 012" value="'+esc(G.n||'')+'"></div><div class="fld"><label for="ccT">Tipo</label><select class="inp" id="ccT"><option value="Loja">Loja</option><option value="Quiosque">Quiosque</option></select></div><div class="fld"><label for="ccE">Data de emissão</label><input class="inp" id="ccE" type="date" value="'+esc(G.em||UI.hoje)+'"></div></div><div class="ct-sheet" id="ccDoc"></div>',
     foot:'<button class="btn" data-close>Fechar</button><button class="btn" id="ccCp" type="button">Copiar texto</button><button class="btn" id="ccDl" type="button">Baixar (.doc)</button><button class="btn btn-p" id="ccPr" type="button">'+ic('down')+'Imprimir / Salvar em PDF</button>'});
-  const val=()=>{const n=$('#ccN',m).value.trim(),e=/^\d{4}-\d{2}-\d{2}$/.test($('#ccE',m).value)?$('#ccE',m).value:UI.hoje;return [n,e];};
+  $('#ccT',m).value=ctTipoDe(g);
+  const val=()=>{g.G=g.G||{};g.G.tp=$('#ccT',m).value;const n=$('#ccN',m).value.trim(),e=/^\d{4}-\d{2}-\d{2}$/.test($('#ccE',m).value)?$('#ccE',m).value:UI.hoje;return [n,e];};
   const pinta=()=>{const v=val();$('#ccDoc',m).innerHTML=ctCartaHtml(g,v[0],v[1]);};
-  const marca=()=>{if(SB_PAPEL!=='admin')return;const v=val(),C=ctDados(),x=C.g[g.k]||(C.g[g.k]={});x.n=v[0];x.em=v[1];if(!x.gen){x.gen=Date.now();logEv('info','Carta de dedetização gerada: '+g.loja+' ('+ctMesNome(g.mes)+').');}save();renderCartas();};
-  $('#ccN',m).oninput=pinta;$('#ccE',m).onchange=pinta;pinta();
+  const marca=()=>{if(SB_PAPEL!=='admin')return;const v=val(),C=ctDados(),x=C.g[g.k]||(C.g[g.k]={});x.n=v[0];x.em=v[1];x.tp=g.G.tp;if(!x.gen){x.gen=Date.now();logEv('info','Carta de dedetização gerada: '+g.loja+' ('+ctMesNome(g.mes)+').');}save();renderCartas();};
+  $('#ccN',m).oninput=pinta;$('#ccE',m).onchange=pinta;$('#ccT',m).onchange=pinta;pinta();
   $('#ccPr',m).onclick=()=>{const v=val();marca();docImprimir('Carta dedetização '+g.loja,ctCartaHtml(g,v[0],v[1]),'dp-carta');};
   $('#ccCp',m).onclick=async()=>{const v=val(),t=ctCartaTxt(g,v[0],v[1]);marca();try{await navigator.clipboard.writeText(t);toast('Texto da carta copiado.','ok');}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Texto da carta copiado.','ok');}catch(e2){toast('Não foi possível copiar. Use Baixar.','bad');}ta.remove();}};
   $('#ccDl',m).onclick=()=>{const v=val();marca();entregarArquivo('carta-dedetizacao-'+ctNk(g.loja).slice(0,40)+'-'+g.mes+'.doc','<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Carta</title><style>@page{size:21cm 29.7cm;margin:2cm}body{font:12pt "Times New Roman",serif}p{text-align:justify;margin:0 0 10pt}table{border-collapse:collapse}td,th{border:1px solid #000;padding:3px 12px;text-align:left}.ct-logo{text-align:center}.ct-logo img{height:70px}ul{list-style:none;padding-left:14pt}</style></head><body>'+ctCartaHtml(g,v[0],v[1],1)+'</body></html>');};
