@@ -312,3 +312,6 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## Tela cheia dos mapas ficava branca (24/12/2026)
 - Causa: `.view.active{animation:vIn ... both}` mantinha um `transform` no ancestral após a animação, e isso faz `position:fixed` virar relativo a ele (o mapa ia para fora da tela). Agora o fill-mode é `backwards` (e há regra `:has(.plt-full,.g3d-full)` que zera animação/transform dos ancestrais). Não voltar a usar `both` em animações de `.view`.
+
+## Relatório do dia em PDF com fotos (28/12/2026)
+- Botão "Relatório do dia (PDF)" na barra do dia do Checklist (`relatorioDiaPdf`, usa `docImprimir`, classe `dp-relia`): resumo, tabela com hora/local/por/status/observação e galeria de fotos por checklist (via `getFotos`, do servidor se preciso). Funciona para qualquer dia aberto na barra. As fotos só existem no banco/aparelho, nunca no repositório.

@@ -1101,6 +1101,7 @@ html:not([data-tema="dark"]) body .detail .acts .btn-p{background:linear-gradien
 .ucard.ucard-folga .uh b{color:#475569}
 /* tela cheia dos mapas: nenhum ancestral pode manter transform (senão o position:fixed vira relativo e a tela fica branca) */
 .view.active:has(.plt-full,.g3d-full),.view.active:has(.plt-full,.g3d-full)>*{animation:none!important;transform:none!important}
+#docPrint .rd-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}#docPrint .rd-g img{width:100%;height:52mm;object-fit:cover;border:1px solid #cbd5e1;border-radius:3px}#docPrint .rd-bl{break-inside:avoid}
 </style>
 </head>
 <body>
@@ -2250,9 +2251,23 @@ $('#btnRodada').onclick=async()=>{
   ambs().filter(a=>!soVer(a)).forEach(a=>{delFotos(UI.dia,a.id,a.nf);Object.assign(a,blankFields());});UI.draft=null;UI.dirty=false;
   logEv('info','Registros de hoje limpos ('+esc1+').');save();render();toast('Registros de hoje limpos.');
 };
+/* Relatório do dia em PDF (A4): resumo, tabela e as fotos de cada checklist */
+async function relatorioDiaPdf(){
+  const dia=UI.dia,L=S.ambientes.slice();if(!L.length){toast('Não há checklists neste dia.','bad');return;}
+  const hm=t=>{if(!t)return '';const d=new Date(+t);return isNaN(d)?'':p2(d.getHours())+':'+p2(d.getMinutes());};
+  const feitos=L.filter(a=>a.status&&a.status!=='pendente'),limpos=L.filter(a=>a.status==='limpo').length,nao=L.filter(a=>a.status==='nao').length,pend=L.length-feitos.length;
+  toast('Montando o relatório com as fotos...');
+  const fot={};for(const a of feitos){if(a.nf)fot[a.id]=await getFotos(dia,a.id,a.nf);}
+  const ord=feitos.slice().sort((a,b)=>(+a.data||0)-(+b.data||0)),nF=Object.values(fot).reduce((n,x)=>n+x.length,0);
+  const ST={limpo:'<b style="color:#2f7d0a">Limpo</b>',nao:'<b style="color:#b91c1c">Não limpo</b>',pendente:'Pendente'};
+  const tab='<table class="dp-t"><thead><tr><th style="width:9%">Hora</th><th>Checklist</th><th style="width:15%">Local</th><th style="width:14%">Por</th><th style="width:11%">Status</th><th style="width:7%">Fotos</th></tr></thead><tbody>'+
+    L.slice().sort((a,b)=>((a.status==='pendente')-(b.status==='pendente'))||((+a.data||0)-(+b.data||0))).map(a=>'<tr><td>'+esc(hm(a.data))+'</td><td>'+esc(a.nome)+(a.sug?'<div style="color:#475569;font-size:10px">Obs.: '+esc(a.sug)+'</div>':'')+(a.status==='nao'&&a.motivo?'<div style="color:#b91c1c;font-size:10px">Motivo: '+esc(a.motivo)+'</div>':'')+'</td><td>'+esc(uniNome(a.unidadeId))+'</td><td>'+esc(a.por?encNome(a.por):'')+'</td><td>'+(ST[a.status]||'')+'</td><td>'+(a.nf||0)+'</td></tr>').join('')+'</tbody></table>';
+  const gal=ord.filter(a=>fot[a.id]&&fot[a.id].length).map(a=>'<div class="rd-bl"><h3 class="dp-h3">'+esc(a.nome)+' <span style="font-weight:400;text-transform:none;color:#475569">· '+(ST[a.status]||'')+' '+esc(hm(a.data))+'</span></h3><div class="rd-g">'+fot[a.id].map(f=>'<img src="'+esc(f)+'" alt="">').join('')+'</div></div>').join('');
+  docImprimir('Relatório do dia — '+fmtDia(dia),'<p class="dp-p"><b>'+esc(diaSem(dia))+', '+fmtDia(dia)+'</b> · Dupla do dia: '+esc(duplaTxt(dia))+'<br>Checklists: <b>'+L.length+'</b> · Limpos: <b>'+limpos+'</b> · Não limpos: <b>'+nao+'</b> · Pendentes: <b>'+pend+'</b> · Fotos: <b>'+nF+'</b></p><h3 class="dp-h3">Checklists do dia</h3>'+tab+(gal?'<h3 class="dp-h3" style="break-before:page">Fotos de evidência</h3>'+gal:''),'dp-relia');
+}
 function renderDayBar(){
   const past=UI.dia!==UI.hoje;
-  $('#dayBar').innerHTML='<div class="dayrow"><button class="btn btn-sm" data-dprev aria-label="Dia anterior">&#8249;</button><div class="daylbl"><b>'+esc(diaSem(UI.dia))+', '+fmtDia(UI.dia)+'</b><span class="badge '+(past?'b-warn':'b-ok')+'">'+(past?'Dia anterior':'Hoje')+'</span></div><button class="btn btn-sm" data-dnext aria-label="Próximo dia"'+(past?'':' disabled')+'>&#8250;</button><input class="inp" type="date" id="dayInp" value="'+UI.dia+'" max="'+UI.hoje+'" aria-label="Escolher o dia"><button class="btn btn-sm" data-dhoje'+(past?'':' disabled')+'>Hoje</button><button class="btn" data-hist style="margin-left:auto">'+ic('list')+'Histórico de dias</button></div>'+
+  $('#dayBar').innerHTML='<div class="dayrow"><button class="btn btn-sm" data-dprev aria-label="Dia anterior">&#8249;</button><div class="daylbl"><b>'+esc(diaSem(UI.dia))+', '+fmtDia(UI.dia)+'</b><span class="badge '+(past?'b-warn':'b-ok')+'">'+(past?'Dia anterior':'Hoje')+'</span></div><button class="btn btn-sm" data-dnext aria-label="Próximo dia"'+(past?'':' disabled')+'>&#8250;</button><input class="inp" type="date" id="dayInp" value="'+UI.dia+'" max="'+UI.hoje+'" aria-label="Escolher o dia"><button class="btn btn-sm" data-dhoje'+(past?'':' disabled')+'>Hoje</button><button class="btn" data-hist style="margin-left:auto">'+ic('list')+'Histórico de dias</button><button class="btn btn-p" data-relpdf>'+ic('down')+'Relatório do dia (PDF)</button></div>'+
     (past?'<div class="alertbox" style="margin-top:12px;background:#fffbeb;border-color:#fde68a;color:#92400e">'+ic('clock')+'<div>Você está vendo um dia anterior, somente leitura. Cada dia começa zerado e fica salvo automaticamente.</div></div>':'')+'<div class="alertbox" style="margin-top:10px;background:'+(foraEscala(UI.dia)?'#fffbeb;border-color:#fde68a;color:#92400e':'#eff6ff;border-color:#bfdbfe;color:#1e3a8a')+'">'+ic('users')+'<div><b>Dupla do dia: '+esc(duplaTxt(UI.dia))+'</b>'+(foraEscala(UI.dia)?' · você está de folga e só pode visualizar.':'')+'</div></div>';
   $('#btnRodada').classList.toggle('hide',past);
 }
@@ -2265,6 +2280,7 @@ function modalHistorico(){
   m.addEventListener('click',async e=>{const b=e.target.closest('[data-abrir]');if(!b)return;closeModal();if(b.dataset.abrir!==UI.dia&&await leaveOk())setDia(b.dataset.abrir);});
 }
 $('#dayBar').addEventListener('click',async e=>{
+  if(e.target.closest('[data-relpdf]')){relatorioDiaPdf();return;}
   if(e.target.closest('[data-hist]')){modalHistorico();return;}
   let alvo=null;
   if(e.target.closest('[data-dprev]'))alvo=addDias(UI.dia,-1);
