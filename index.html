@@ -3012,7 +3012,7 @@ function ctSt(g){
   if(g.it.length&&f+c===g.it.length)return f?'real':'nao';
   return g.G.gen?'carta':'pend';
 }
-const ctTemLoja=i=>!!String(i&&i.loja||'').trim();/* registros sem nome de loja não aparecem nas cartas */
+const ctTemLoja=i=>{const n=String(i&&i.loja||'').trim();return !!n&&!/^(loja|quiosque|espa[cç]o)?\s*vaga\b/i.test(n);};/* sem nome de loja ou "Loja Vaga ..." (unidade vazia) não aparecem nas cartas */
 function ctGrupos(){
   const C=ctDados(),m=new Map();
   C.it.filter(ctTemLoja).forEach(i=>{const k=ctNk(i.loja)+'|'+ctNk(i.luc||'')+'|'+ctMes(i.data);let g=m.get(k);if(!g){g={k:k,loja:i.loja,luc:i.luc||'',mes:ctMes(i.data),it:[]};m.set(k,g);}g.it.push(i);});

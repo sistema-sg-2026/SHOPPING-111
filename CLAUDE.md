@@ -327,4 +327,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Ao abrir uma carta ainda sem número, o campo "Nº do comunicado" já vem com o próximo (`ctProxNum`): maior número das cartas geradas + 1, mantendo os zeros (014 → 015). Só é gravado quando a carta é impressa/copiada/baixada; dá para editar. Sem nenhuma carta gerada, o campo começa vazio.
 
 ## Cartas: registros sem loja ficam ocultos (28/12/2026)
-- `ctTemLoja`: linhas importadas com o nome da loja vazio não aparecem na lista, nos filtros nem nos totais das Cartas de Dedetização. Só ocultam; os dados não são apagados (se o nome for preenchido na planilha e reimportado, voltam).
+- `ctTemLoja`: linhas com nome vazio ou "Loja Vaga ..." (unidade vaga) não aparecem na lista, nos filtros nem nos totais das Cartas de Dedetização. Só ocultam; os dados não são apagados (se o nome for preenchido na planilha e reimportado, voltam).
