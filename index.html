@@ -1101,7 +1101,7 @@ html:not([data-tema="dark"]) body .detail .acts .btn-p{background:linear-gradien
 .ucard.ucard-folga .uh b{color:#475569}
 /* tela cheia dos mapas: nenhum ancestral pode manter transform (senão o position:fixed vira relativo e a tela fica branca) */
 .view.active:has(.plt-full,.g3d-full),.view.active:has(.plt-full,.g3d-full)>*{animation:none!important;transform:none!important}
-#docPrint .rd-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}#docPrint .rd-g img{width:100%;height:52mm;object-fit:cover;border:1px solid #cbd5e1;border-radius:3px}#docPrint .rd-bl{break-inside:avoid}
+#docPrint .dp-wrap{width:100%;border-collapse:collapse;border:0}#docPrint .dp-wrap>thead>tr>td,#docPrint .dp-wrap>tfoot>tr>td,#docPrint .dp-wrap>tbody>tr>td.dp-in{border:0;padding:0}#docPrint .dp-wrap>tbody>tr>td.dp-in{padding:0 14mm}#docPrint .dp-sp{height:14mm}#docPrint .dp-wrap>tbody>tr{break-inside:auto}#docPrint .rd-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}#docPrint .rd-g img{width:100%;height:52mm;object-fit:cover;border:1px solid #cbd5e1;border-radius:3px}#docPrint .rd-bl{break-inside:avoid}
 </style>
 </head>
 <body>
@@ -2263,7 +2263,7 @@ async function relatorioDiaPdf(){
   const tab='<table class="dp-t"><thead><tr><th style="width:9%">Hora</th><th>Checklist</th><th style="width:15%">Local</th><th style="width:14%">Por</th><th style="width:11%">Status</th><th style="width:7%">Fotos</th></tr></thead><tbody>'+
     L.slice().sort((a,b)=>((a.status==='pendente')-(b.status==='pendente'))||((+a.data||0)-(+b.data||0))).map(a=>'<tr><td>'+esc(hm(a.data))+'</td><td>'+esc(a.nome)+(a.sug?'<div style="color:#475569;font-size:10px">Obs.: '+esc(a.sug)+'</div>':'')+(a.status==='nao'&&a.motivo?'<div style="color:#b91c1c;font-size:10px">Motivo: '+esc(a.motivo)+'</div>':'')+'</td><td>'+esc(uniNome(a.unidadeId))+'</td><td>'+esc(a.por?encNome(a.por):'')+'</td><td>'+(ST[a.status]||'')+'</td><td>'+(a.nf||0)+'</td></tr>').join('')+'</tbody></table>';
   const gal=ord.filter(a=>fot[a.id]&&fot[a.id].length).map(a=>'<div class="rd-bl"><h3 class="dp-h3">'+esc(a.nome)+' <span style="font-weight:400;text-transform:none;color:#475569">· '+(ST[a.status]||'')+' '+esc(hm(a.data))+'</span></h3><div class="rd-g">'+fot[a.id].map(f=>'<img src="'+esc(f)+'" alt="">').join('')+'</div></div>').join('');
-  docImprimir('Relatório do dia — '+fmtDia(dia),'<p class="dp-p"><b>'+esc(diaSem(dia))+', '+fmtDia(dia)+'</b> · Dupla do dia: '+esc(duplaTxt(dia))+'<br>Checklists: <b>'+L.length+'</b> · Limpos: <b>'+limpos+'</b> · Não limpos: <b>'+nao+'</b> · Pendentes: <b>'+pend+'</b> · Fotos: <b>'+nF+'</b></p><h3 class="dp-h3">Checklists do dia</h3>'+tab+(gal?'<h3 class="dp-h3" style="break-before:page">Fotos de evidência</h3>'+gal:''),'dp-relia');
+  docImprimir('Relatório do dia — '+fmtDia(dia),'<p class="dp-p"><b>'+esc(diaSem(dia))+', '+fmtDia(dia)+'</b> · Dupla do dia: '+esc(duplaTxt(dia))+'<br>Checklists: <b>'+L.length+'</b> · Limpos: <b>'+limpos+'</b> · Não limpos: <b>'+nao+'</b> · Pendentes: <b>'+pend+'</b> · Fotos: <b>'+nF+'</b></p><h3 class="dp-h3">Checklists do dia</h3>'+tab+(gal?'<h3 class="dp-h3" style="break-before:page">Fotos de evidência</h3>'+gal:''),'dp-port dp-relia');
 }
 function renderDayBar(){
   const past=UI.dia!==UI.hoje;
@@ -2854,8 +2854,8 @@ async function ddReabrir(id){const i=ddLista().find(x=>x.id===id);if(!i)return;i
 const docLogo=()=>{const g=document.querySelector('.sb-logo img');return g?(g.getAttribute('data-pdf')||g.getAttribute('src')):'';};
 function docImprimir(titulo,corpo,cls,sub){
   let d=document.getElementById('docPrint');if(!d){d=document.createElement('div');d.id='docPrint';document.body.appendChild(d);}
-  const car=/dp-carta/.test(cls||'');d.innerHTML=car?corpo:'<div class="dp-head"><img src="'+esc(docLogo())+'" alt="Teresina Shopping"><div><b>TERESINA SHOPPING</b><br>Serviços Gerais</div></div><h1>'+esc(titulo)+'</h1>'+(sub?'<h2 class="dp-sub">'+esc(sub)+'</h2>':'')+corpo+'<div class="dp-foot">Teresina Shopping · Serviços Gerais · Documento emitido em '+new Date().toLocaleString('pt-BR')+'</div>';
-  d.className=cls||'';let pg=document.getElementById('dpPage');if(!pg){pg=document.createElement('style');pg.id='dpPage';document.head.appendChild(pg);}pg.textContent='@page{size:A4 '+(/dp-(port|carta)/.test(cls||'')?'portrait':'landscape')+';margin:'+(/dp-carta/.test(cls||'')?'0':'14mm')+'}';const old=document.title;document.title=titulo.replace(/[^\w\- ]+/g,'').trim()||'documento';
+  const car=/dp-carta/.test(cls||'');d.innerHTML=car?corpo:'<table class="dp-wrap"><thead><tr><td><div class="dp-sp"></div></td></tr></thead><tbody><tr><td class="dp-in"><div class="dp-head"><img src="'+esc(docLogo())+'" alt="Teresina Shopping"><div><b>TERESINA SHOPPING</b><br>Serviços Gerais</div></div><h1>'+esc(titulo)+'</h1>'+(sub?'<h2 class="dp-sub">'+esc(sub)+'</h2>':'')+corpo+'<div class="dp-foot">Teresina Shopping · Serviços Gerais · Documento emitido em '+new Date().toLocaleString('pt-BR')+'</div></td></tr></tbody><tfoot><tr><td><div class="dp-sp"></div></td></tr></tfoot></table>';
+  d.className=cls||'';let pg=document.getElementById('dpPage');if(!pg){pg=document.createElement('style');pg.id='dpPage';document.head.appendChild(pg);}pg.textContent='@page{size:A4 '+(/dp-(port|carta)/.test(cls||'')?'portrait':'landscape')+';margin:0}';const old=document.title;document.title=titulo.replace(/[^\w\- ]+/g,'').trim()||'documento';
   window.addEventListener('afterprint',()=>{d.innerHTML='';d.className='';document.title=old;pg.textContent='';},{once:true});
   setTimeout(()=>window.print(),200);
 }
