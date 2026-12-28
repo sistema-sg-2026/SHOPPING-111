@@ -3012,9 +3012,10 @@ function ctSt(g){
   if(g.it.length&&f+c===g.it.length)return f?'real':'nao';
   return g.G.gen?'carta':'pend';
 }
+const ctTemLoja=i=>!!String(i&&i.loja||'').trim();/* registros sem nome de loja não aparecem nas cartas */
 function ctGrupos(){
   const C=ctDados(),m=new Map();
-  C.it.forEach(i=>{const k=ctNk(i.loja)+'|'+ctNk(i.luc||'')+'|'+ctMes(i.data);let g=m.get(k);if(!g){g={k:k,loja:i.loja,luc:i.luc||'',mes:ctMes(i.data),it:[]};m.set(k,g);}g.it.push(i);});
+  C.it.filter(ctTemLoja).forEach(i=>{const k=ctNk(i.loja)+'|'+ctNk(i.luc||'')+'|'+ctMes(i.data);let g=m.get(k);if(!g){g={k:k,loja:i.loja,luc:i.luc||'',mes:ctMes(i.data),it:[]};m.set(k,g);}g.it.push(i);});
   return [...m.values()].map(g=>{g.it.sort((a,b)=>(a.data+(a.hora||'')).localeCompare(b.data+(b.hora||'')));g.ativos=g.it.filter(i=>i.stp!=='cancelada'&&i.stp!=='reagendada');g.G=C.g[g.k]||{};g.st=ctSt(g);return g;}).sort((a,b)=>a.loja.localeCompare(b.loja,'pt-BR'));
 }
 function ctFiltrados(G){
@@ -3073,7 +3074,7 @@ const CT_SIT={ok:['Dedetizada','b-ok'],atr:['Passou do prazo','b-bad'],prog:['Pr
 function ctSitItem(i,G){if(i.stp==='cancelada')return 'canc';if(i.stp==='reagendada')return 'reag';if(i.stp==='realizada'||(G&&G.st==='real'))return 'ok';return i.data<UI.hoje?'atr':'prog';}
 function ctLinhasDia(){
   const C=ctDados(),U=UI.ct;
-  return C.it.map(i=>{const gk=ctNk(i.loja)+'|'+ctNk(i.luc||'')+'|'+ctMes(i.data);return {i:i,sit:ctSitItem(i,C.g[gk])};}).filter(x=>U.mes==='todos'||ctMes(x.i.data)===U.mes);
+  return C.it.filter(ctTemLoja).map(i=>{const gk=ctNk(i.loja)+'|'+ctNk(i.luc||'')+'|'+ctMes(i.data);return {i:i,sit:ctSitItem(i,C.g[gk])};}).filter(x=>U.mes==='todos'||ctMes(x.i.data)===U.mes);
 }
 function ctDia(G,meses){
   const U=UI.ct,L=ctLinhasDia(),n=s=>L.filter(x=>x.sit===s).length;
@@ -4185,7 +4186,7 @@ function biDados(){
   D.mov=Object.keys(md).sort().map(d=>({d:d,e:md[d].e,s:md[d].s}));
   /* dedetização (cartas): visitas no período */
   const C=ctDados(),dl=[],lj=new Set(),gens=new Set(),cnt={ok:0,atr:0,prog:0,canc:0};const pd={};
-  C.it.forEach(i=>{if(!inP(i.data))return;const gk=ctNk(i.loja)+'|'+ctNk(i.luc||'')+'|'+ctMes(i.data),G=C.g[gk],s=ctSitItem(i,G);dl.push(i);lj.add(ctNk(i.loja));if(G&&G.gen)gens.add(gk);
+  C.it.filter(ctTemLoja).forEach(i=>{if(!inP(i.data))return;const gk=ctNk(i.loja)+'|'+ctNk(i.luc||'')+'|'+ctMes(i.data),G=C.g[gk],s=ctSitItem(i,G);dl.push(i);lj.add(ctNk(i.loja));if(G&&G.gen)gens.add(gk);
     cnt[s==='reag'?'canc':s]++;(pd[i.data]||(pd[i.data]={ok:0,atr:0,prog:0}));if(pd[i.data][s]!==undefined)pd[i.data][s]++;});
   D.dd={visitas:dl.length,lojas:lj.size,ok:cnt.ok,atr:cnt.atr,prog:cnt.prog,canc:cnt.canc,cartas:gens.size,dia:Object.keys(pd).sort().map(d=>Object.assign({d:d},pd[d]))};
   D.dd.pctOk=biPct(D.dd.ok,D.dd.ok+D.dd.atr+D.dd.prog);
