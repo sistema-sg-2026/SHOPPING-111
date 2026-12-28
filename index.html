@@ -1102,6 +1102,15 @@ html:not([data-tema="dark"]) body .detail .acts .btn-p{background:linear-gradien
 /* tela cheia dos mapas: nenhum ancestral pode manter transform (senão o position:fixed vira relativo e a tela fica branca) */
 .view.active:has(.plt-full,.g3d-full),.view.active:has(.plt-full,.g3d-full)>*{animation:none!important;transform:none!important}
 #docPrint .dp-wrap{width:100%;border-collapse:collapse;border:0}#docPrint .dp-wrap>thead>tr>td,#docPrint .dp-wrap>tfoot>tr>td,#docPrint .dp-wrap>tbody>tr>td.dp-in{border:0;padding:0}#docPrint .dp-wrap>tbody>tr>td.dp-in{padding:0 14mm}#docPrint .dp-sp{height:14mm}#docPrint .dp-wrap>tbody>tr{break-inside:auto}#docPrint .rd-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}#docPrint .rd-g img{width:100%;height:52mm;object-fit:cover;border:1px solid #cbd5e1;border-radius:3px}#docPrint .rd-bl{break-inside:avoid}
+/* Pendências: cartões com cor cheia por tipo (tema claro) */
+html:not([data-tema="dark"]) .pend .pc{--c1:#2f4fe0;--c2:#5b7bff;background:linear-gradient(135deg,var(--c1),var(--c2))!important;border:0!important;box-shadow:0 14px 28px color-mix(in srgb,var(--c1) 38%,transparent)!important}
+html:not([data-tema="dark"]) .pend .pc.pc-red{--c1:#d92d4b;--c2:#ff6b57}
+html:not([data-tema="dark"]) .pend .pc.pc-amber{--c1:#e8870c;--c2:#ffb43c}
+html:not([data-tema="dark"]) .pend .pc::before{display:none}
+html:not([data-tema="dark"]) .pend .pc h4,html:not([data-tema="dark"]) .pend .pc .n{color:#fff!important}
+html:not([data-tema="dark"]) .pend .pc p{color:rgba(255,255,255,.88)!important}
+html:not([data-tema="dark"]) .pend .pc .ico{background:rgba(255,255,255,.22)!important;color:#fff!important;box-shadow:0 0 0 5px rgba(255,255,255,.14)!important}
+html:not([data-tema="dark"]) .pend .pc button{background:#fff!important;color:var(--c1)!important;border:0!important;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.14)}
 </style>
 </head>
 <body>

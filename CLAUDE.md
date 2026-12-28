@@ -316,3 +316,6 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 ## Relatório do dia em PDF com fotos (28/12/2026)
 - Botão "Relatório do dia (PDF)" na barra do dia do Checklist (`relatorioDiaPdf`, usa `docImprimir`, classe `dp-relia`): resumo, tabela com hora/local/por/status/observação e galeria de fotos por checklist (via `getFotos`, do servidor se preciso). Funciona para qualquer dia aberto na barra. As fotos só existem no banco/aparelho, nunca no repositório.
 - PDFs/impressões (`docImprimir`): `@page{margin:0}` e a margem de 14 mm vem de uma tabela-moldura (`.dp-wrap`, thead/tfoot espaçadores que se repetem em cada página). Com margem 0 o navegador não imprime o endereço do site (rodapé/cabeçalho do Chrome). Não voltar a usar margem no `@page`.
+
+## Bloco "Pendências" com cor cheia (28/12/2026)
+- Os 3 cartões (Checklists Não Limpos / Aguardando auditoria / Itens com alerta nos DMLs) viraram cor cheia em degradê (vermelho, azul, laranja) com texto branco e botão branco, só no tema claro (CSS no fim do `<style>`). No celular o bloco fica oculto (como antes).
