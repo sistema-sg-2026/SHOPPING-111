@@ -322,3 +322,6 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## Cartas de dedetização: geradas em verde (28/12/2026)
 - Linhas com carta já gerada (`G.gen`) ficam com fundo verde claro, faixa verde à esquerda, etiqueta "Carta gerada" verde e botão "Ver Carta" verde; pendentes seguem com "Gerar Carta" azul.
+
+## Cartas de dedetização: número segue o fluxo (28/12/2026)
+- Ao abrir uma carta ainda sem número, o campo "Nº do comunicado" já vem com o próximo (`ctProxNum`): maior número das cartas geradas + 1, mantendo os zeros (014 → 015). Só é gravado quando a carta é impressa/copiada/baixada; dá para editar. Sem nenhuma carta gerada, o campo começa vazio.
