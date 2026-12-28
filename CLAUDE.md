@@ -319,3 +319,6 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## Bloco "Pendências" no modelo do cartão azul-marinho do topo (28/12/2026)
 - Os 3 cartões (Checklists Não Limpos / Aguardando auditoria / Itens com alerta nos DMLs) usam o mesmo fundo azul-marinho do hero, com vidro, a mesma florzinha do hero no canto e só o ícone/número coloridos (rosa, azul, âmbar), apenas no tema claro (CSS no fim do `<style>`). No celular o bloco fica oculto (como antes).
+
+## Cartas de dedetização: geradas em verde (28/12/2026)
+- Linhas com carta já gerada (`G.gen`) ficam com fundo verde claro, faixa verde à esquerda, etiqueta "Carta gerada" verde e botão "Ver Carta" verde; pendentes seguem com "Gerar Carta" azul.
