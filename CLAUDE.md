@@ -335,3 +335,8 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Cartas (29/12/2026): os cartões de topo agora fecham a conta: Pendentes + Cartas geradas + Realizadas + **Não realizadas** (cartão novo) = Lojas na relação. Antes as "não realizadas" (todas as datas canceladas) só apareciam numa dica, e a soma não batia.
 - Cartas (29/12/2026): o cartão "Cartas geradas" mostra "· próxima: nº XXX" (`ctProxNum`).
 - Cartas (29/12/2026): `ctProxNum` = max(maior número gravado, total de cartas geradas) + 1. Motivo: números repetidos/pulados por erro de digitação (ex.: 009, 013, 017, 112, 193 repetidos; 2, 3 e 100 pulados; 2 geradas sem número) deixavam a sugestão atrás da contagem real.
+
+## Cartas - Acompanhamento por dia (29/12/2026)
+- Cada loja/dia tem dois botões: **Realizada** e **Não realizada** (abre janela com motivo da lista `CT_MOTIVOS` + detalhes; "Outro motivo" exige texto). Guardado em `item.stp='nrealizada'` + `item.mot`; "Desfazer" limpa ambos. Situação nova `nr` (badge "Não realizada" + "Motivo: ..."), cartão "Não realizadas", filtro de situação e BI (conta junto com canceladas).
+- Ao marcar, a lista **não volta mais ao topo nem fecha os dias**: o estado aberto/fechado de cada dia fica em `UI.ct.ab` e `ctRerenderFixo` mantém a rolagem.
+- Textos no feminino: Realizada / Não realizada (status do grupo, opções do administrador, cartões).
