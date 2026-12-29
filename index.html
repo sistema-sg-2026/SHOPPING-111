@@ -3071,7 +3071,7 @@ function renderCartas(){
   $('#ctLojas').style.display=U.sub==='lojas'?'':'none';$('#ctDia').style.display=U.sub==='dia'?'':'none';
   if(U.sub==='dia'){ctDia(G,meses);return;}
   const M=G.filter(g=>U.mes==='todos'||g.mes===U.mes),n=s=>M.filter(g=>g.st===s).length;
-  $('#ctCards').innerHTML=statCard('tone-blue','list',M.length,'Lojas na relação',U.mes==='todos'?'Todos os meses':ctMesNome(U.mes))+statCard('tone-red','alert',n('pend'),'Pendentes de carta','Ainda sem carta gerada')+statCard('tone-blue','mail',n('carta'),'Cartas geradas','Aguardando execução')+statCard('tone-green','check',n('real'),'Realizadas','Dedetização concluída')+statCard('tone-red','alert',n('nao'),'Não realizadas','Canceladas ou não executadas');
+  $('#ctCards').innerHTML=statCard('tone-blue','list',M.length,'Lojas na relação',U.mes==='todos'?'Todos os meses':ctMesNome(U.mes))+statCard('tone-red','alert',n('pend'),'Pendentes de carta','Ainda sem carta gerada')+statCard('tone-blue','mail',n('carta'),'Cartas geradas'+(ctProxNum()?' · próxima: nº '+ctProxNum():''),'Aguardando execução')+statCard('tone-green','check',n('real'),'Realizadas','Dedetização concluída')+statCard('tone-red','alert',n('nao'),'Não realizadas','Canceladas ou não executadas');
   const F=ctFiltrados(G),adm=podeImp();
   $('#ctCnt').textContent=F.length+' de '+G.length+' loja(s)';
   $('#ctBody').innerHTML=F.length?F.map(g=>{const s=CT_ST.find(x=>x[0]===g.st);
