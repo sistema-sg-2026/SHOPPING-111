@@ -332,3 +332,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## Checklist especial de 01/01/2027 (29/12/2026)
 - `CHK_DIA_DEF['2027-01-01']`: 19 checklists (ids `n01-01`..`n01-19`) só para esse dia; cada um com "Serviço realizado? / Execução satisfatória? / Registro fotográfico?" + as sub-atividades informadas. Em dia especial os encarregados passaram a ser a dupla escalada do dia (`duplaDoDia`), não mais fixa (`CHK_DIA_ENC` ficou sem uso). O item 19 (Fraldário superior) veio cortado na mensagem: só tem as 3 perguntas padrão. Outros dias não mudam. O dia só abre quando for 01/01 (o calendário não deixa abrir datas futuras).
+- Cartas (29/12/2026): os cartões de topo agora fecham a conta: Pendentes + Cartas geradas + Realizadas + **Não realizadas** (cartão novo) = Lojas na relação. Antes as "não realizadas" (todas as datas canceladas) só apareciam numa dica, e a soma não batia.
