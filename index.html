@@ -3035,12 +3035,12 @@ function renderCartas(){
     $('#ctImpBtn').onclick=()=>{if(podeImp())$('#ctFile').click();};
     $('#ctDelBtn').onclick=ctApagar;
     $('#ctSub').onclick=e=>{const b=e.target.closest('button');if(b){U.sub=b.dataset.v;renderCartas();}};
-    $('#ctDia').addEventListener('click',e=>{const b=e.target.closest('[data-ctok]');if(!b||SB_PAPEL!=='admin')return;ctMarcaItem(b.dataset.ctok);});
+    $('#ctDia').addEventListener('click',e=>{const b=e.target.closest('[data-ctok]');if(!b||!podeImp())return;ctMarcaItem(b.dataset.ctok);});
     $('#ctDia').addEventListener('change',e=>{const t=e.target;if(t.id==='cdMes')U.mes=t.value;else if(t.id==='cdSit')U.sit=t.value;else return;renderCartas();});
     $('#ctDia').addEventListener('input',e=>{if(e.target.id==='cdQ'){U.dq=e.target.value;ctDiaLista();}});
     $('#ctFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)ctImportar(f);};
     v.addEventListener('click',e=>{const b=e.target.closest('[data-ctc]');if(b)ctCarta(b.dataset.ctc);});
-    v.addEventListener('change',e=>{const s=e.target.closest('[data-ctst]');if(!s||SB_PAPEL!=='admin')return;const C=ctDados(),k=s.dataset.ctst,G=C.g[k]||(C.g[k]={});if(s.value)G.st=s.value;else delete G.st;save();renderCartas();});
+    v.addEventListener('change',e=>{const s=e.target.closest('[data-ctst]');if(!s||!podeImp())return;const C=ctDados(),k=s.dataset.ctst,G=C.g[k]||(C.g[k]={});if(s.value)G.st=s.value;else delete G.st;save();renderCartas();});
   }
   const C=ctDados(),G=ctGrupos(),meses=[...new Set(G.map(g=>g.mes))].sort();
   if(U.mes===''||(U.mes!=='todos'&&meses.indexOf(U.mes)<0))U.mes=meses.indexOf(UI.hoje.slice(0,7))>=0?UI.hoje.slice(0,7):(meses.length?meses[meses.length-1]:'todos');
@@ -3052,7 +3052,7 @@ function renderCartas(){
   if(U.sub==='dia'){ctDia(G,meses);return;}
   const M=G.filter(g=>U.mes==='todos'||g.mes===U.mes),n=s=>M.filter(g=>g.st===s).length;
   $('#ctCards').innerHTML=statCard('tone-blue','list',M.length,'Lojas na relação',U.mes==='todos'?'Todos os meses':ctMesNome(U.mes))+statCard('tone-red','alert',n('pend'),'Pendentes de carta','Ainda sem carta gerada')+statCard('tone-blue','mail',n('carta'),'Cartas geradas','Aguardando execução')+statCard('tone-green','check',n('real'),'Realizadas',n('nao')+' não realizada(s)');
-  const F=ctFiltrados(G),adm=SB_PAPEL==='admin';
+  const F=ctFiltrados(G),adm=podeImp();
   $('#ctCnt').textContent=F.length+' de '+G.length+' loja(s)';
   $('#ctBody').innerHTML=F.length?F.map(g=>{const s=CT_ST.find(x=>x[0]===g.st);
     return '<tr'+(g.G.gen?' class="ct-gen"':'')+'><td><b>'+esc(g.loja)+'</b>'+(g.luc?'<div class="note">LUC '+esc(g.luc)+'</div>':'')+'</td><td>'+g.it.map(i=>{const x=i.stp==='cancelada'||i.stp==='reagendada';return '<div class="ct-dl'+(x?' ct-x':'')+'">'+esc(ctDowC(i.data))+' '+esc(fmtDia(i.data))+' · '+esc(ctHora(i))+(x?' <span class="note">('+(i.stp==='cancelada'?'cancelada':'reagendada')+')</span>':'')+'</div>';}).join('')+'</td>'+
@@ -3060,7 +3060,7 @@ function renderCartas(){
       '<td class="n"><button class="btn btn-sm btn-p'+(g.G.gen?' ct-verc':'')+'" data-ctc="'+esc(g.k)+'">'+(g.G.gen?'Ver Carta':'Gerar Carta')+'</button></td></tr>';}).join(''):'<tr><td colspan="4" class="note" style="text-align:center;padding:22px">'+(G.length?'Nenhuma loja com esses filtros.':'Nenhuma dedetização importada ainda.'+(adm?' Use <b>Importar Excel</b> para carregar a planilha da programação.':' O administrador precisa importar a planilha.'))+'</td></tr>';
 }
 function ctApagar(){
-  if(SB_PAPEL!=='admin')return;const C=ctDados();
+  if(!podeImp())return;const C=ctDados();
   if(!C.it.length){toast('Não há nada importado para apagar.','bad');return;}
   const ms=[...new Set(C.it.map(i=>ctMes(i.data)))].sort(),mes=UI.ct.mes!=='todos'&&ms.indexOf(UI.ct.mes)>=0?UI.ct.mes:'';
   const m=openModal({title:'Apagar importação',body:'<p>Escolha o que apagar. As cartas já geradas e os status marcados dessas lojas também serão apagados.</p>'+(mes?'<label style="display:block;margin:8px 0"><input type="radio" name="cdW" value="mes" checked> Só '+esc(ctMesNome(mes))+' ('+C.it.filter(i=>ctMes(i.data)===mes).length+' registros)</label>':'')+'<label style="display:block;margin:8px 0"><input type="radio" name="cdW" value="tudo"'+(mes?'':' checked')+'> Toda a relação importada ('+C.it.length+' registros)</label><p class="note">Depois é só importar a planilha de novo.</p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="cdOk" type="button" style="background:#b91c1c">Apagar</button>'});
@@ -3079,12 +3079,12 @@ function ctLinhasDia(){
 function ctDia(G,meses){
   const U=UI.ct,L=ctLinhasDia(),n=s=>L.filter(x=>x.sit===s).length;
   $('#ctCards').innerHTML=statCard('tone-green','check',n('ok'),'Dedetizadas','Já foram feitas')+statCard('tone-red','alert',n('atr'),'Passaram do prazo','Data vencida e não dedetizadas')+statCard('tone-blue','cal2',n('prog'),'Programadas','De hoje em diante')+statCard('tone-blue','list',n('canc')+n('reag'),'Canceladas / reagendadas','Fora da contagem de atraso');
-  const adm=SB_PAPEL==='admin';
+  const adm=podeImp();
   $('#ctDia').innerHTML='<div class="eq-bar"><input class="inp grow" id="cdQ" type="search" placeholder="Buscar loja ou LUC..." aria-label="Buscar" value="'+esc(U.dq)+'"><select class="sel" id="cdMes" aria-label="Mês"><option value="todos">Todos os meses</option>'+meses.map(m=>'<option value="'+m+'"'+(m===U.mes?' selected':'')+'>'+esc(ctMesNome(m))+'</option>').join('')+'</select><select class="sel" id="cdSit" aria-label="Situação"><option value="todos">Todas as situações</option><option value="ok"'+(U.sit==='ok'?' selected':'')+'>Dedetizadas</option><option value="atr"'+(U.sit==='atr'?' selected':'')+'>Passaram do prazo</option><option value="prog"'+(U.sit==='prog'?' selected':'')+'>Programadas</option></select></div><div id="cdLista" style="margin-top:12px"></div>';
   $('#cdMes').value=U.mes;ctDiaLista();
 }
 function ctDiaLista(){
-  const U=UI.ct,q=norm(U.dq.trim()),adm=SB_PAPEL==='admin',box=$('#cdLista');if(!box)return;
+  const U=UI.ct,q=norm(U.dq.trim()),adm=podeImp(),box=$('#cdLista');if(!box)return;
   const L=ctLinhasDia().filter(x=>(U.sit==='todos'||x.sit===U.sit)&&(!q||norm(x.i.loja+' '+(x.i.luc||'')).includes(q)));
   if(!L.length){box.innerHTML='<p class="note" style="text-align:center;padding:22px">'+(ctDados().it.length?'Nada encontrado com esses filtros.':'Nenhuma dedetização importada ainda. Importe a planilha na visão "Lojas e cartas".')+'</p>';return;}
   const dias=[...new Set(L.map(x=>x.i.data))].sort();
@@ -3092,7 +3092,7 @@ function ctDiaLista(){
     return '<details class="ct-dia"'+(c('atr')||d===UI.hoje?' open':'')+'><summary><b>'+esc(ctDow(d).replace(/^./,x=>x.toUpperCase()))+', '+esc(fmtDia(d))+(d===UI.hoje?' (hoje)':'')+'</b> <span class="note">· '+R.length+' loja(s)</span> '+(c('ok')?'<span class="badge b-ok">'+c('ok')+' dedetizada(s)</span> ':'')+(c('atr')?'<span class="badge b-bad">'+c('atr')+' passou do prazo</span> ':'')+(c('prog')?'<span class="badge b-neutral">'+c('prog')+' programada(s)</span>':'')+'</summary><div class="tbl-wrap"><table><thead><tr><th>Loja / LUC</th><th>Horário</th><th>Situação</th>'+(adm?'<th class="n"></th>':'')+'</tr></thead><tbody>'+R.map(x=>{const s=CT_SIT[x.sit];return '<tr><td><b>'+esc(x.i.loja)+'</b>'+(x.i.luc?'<div class="note">LUC '+esc(x.i.luc)+'</div>':'')+'</td><td>'+esc(ctHora(x.i))+'</td><td><span class="badge '+s[1]+'">'+esc(s[0])+'</span>'+(x.sit==='atr'?'<div class="note">'+Math.round((new Date(UI.hoje+'T12:00:00')-new Date(d+'T12:00:00'))/864e5)+' dia(s) de atraso</div>':'')+'</td>'+(adm?'<td class="n">'+(x.sit==='canc'||x.sit==='reag'?'':'<button class="btn btn-sm'+(x.sit==='ok'?'':' btn-p')+'" data-ctok="'+esc(x.i.id)+'">'+(x.sit==='ok'?'Desfazer':'Marcar dedetizada')+'</button>')+'</td>':'')+'</tr>';}).join('')+'</tbody></table></div></details>';}).join('');
 }
 function ctMarcaItem(id){
-  if(SB_PAPEL!=='admin')return;const C=ctDados(),i=C.it.find(x=>x.id===id);if(!i)return;
+  if(!podeImp())return;const C=ctDados(),i=C.it.find(x=>x.id===id);if(!i)return;
   const gk=ctNk(i.loja)+'|'+ctNk(i.luc||'')+'|'+ctMes(i.data),G=C.g[gk];
   if(ctSitItem(i,G)==='ok'){if(G&&G.st==='real')delete G.st;delete i.stp;delete i.okt;logEv('info','Dedetização desmarcada: '+i.loja+' ('+fmtDia(i.data)+').');}
   else{i.stp='realizada';i.okt=Date.now();logEv('info','Dedetização feita: '+i.loja+' ('+fmtDia(i.data)+').');}
@@ -3188,7 +3188,7 @@ function ctCarta(k){
   $('#ccT',m).value=ctTipoDe(g);
   const val=()=>{g.G=g.G||{};g.G.tp=$('#ccT',m).value;const n=$('#ccN',m).value.trim(),e=/^\d{4}-\d{2}-\d{2}$/.test($('#ccE',m).value)?$('#ccE',m).value:UI.hoje;return [n,e];};
   const pinta=()=>{const v=val();$('#ccDoc',m).innerHTML=ctCartaHtml(g,v[0],v[1]);};
-  const marca=()=>{if(SB_PAPEL!=='admin')return;const v=val(),C=ctDados(),x=C.g[g.k]||(C.g[g.k]={});x.n=v[0];x.em=v[1];x.tp=g.G.tp;if(!x.gen){x.gen=Date.now();logEv('info','Carta de dedetização gerada: '+g.loja+' ('+ctMesNome(g.mes)+').');}save();renderCartas();};
+  const marca=()=>{if(!podeImp())return;const v=val(),C=ctDados(),x=C.g[g.k]||(C.g[g.k]={});x.n=v[0];x.em=v[1];x.tp=g.G.tp;if(!x.gen){x.gen=Date.now();logEv('info','Carta de dedetização gerada: '+g.loja+' ('+ctMesNome(g.mes)+').');}save();renderCartas();};
   $('#ccN',m).oninput=pinta;$('#ccE',m).onchange=pinta;$('#ccT',m).onchange=pinta;pinta();
   $('#ccPr',m).onclick=()=>{const v=val();marca();docImprimir('Carta dedetização '+g.loja,ctCartaHtml(g,v[0],v[1]),'dp-carta');};
   $('#ccCp',m).onclick=async()=>{const v=val(),t=ctCartaTxt(g,v[0],v[1]);marca();try{await navigator.clipboard.writeText(t);toast('Texto da carta copiado.','ok');}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Texto da carta copiado.','ok');}catch(e2){toast('Não foi possível copiar. Use Baixar.','bad');}ta.remove();}};

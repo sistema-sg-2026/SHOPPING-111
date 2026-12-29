@@ -328,3 +328,4 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## Cartas: registros sem loja ficam ocultos (28/12/2026)
 - `ctTemLoja`: linhas com nome vazio ou "Loja Vaga ..." (unidade vaga) não aparecem na lista, nos filtros nem nos totais das Cartas de Dedetização. Só ocultam; os dados não são apagados (se o nome for preenchido na planilha e reimportado, voltam).
+- Cartas (29/12/2026): gerar/numerar carta, status e importação valem para admin **e auditor** (`podeImp()`); antes só `admin` gravava a carta como gerada (por isso, logado como auditor, a linha não ficava verde). Supervisores não gravam o módulo de cartas.
