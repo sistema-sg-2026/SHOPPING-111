@@ -1497,7 +1497,27 @@ const PLANO_BASE={
  'Espaço Família':['Higienizar brinquedos e mobiliário','Limpar o piso','Limpar fraldário e bancadas','Esvaziar as lixeiras','Repor insumos']};
 /* ===== CHECKLIST ESPECIAL POR DIA (25/12/2026 - Natal; Maria e Auridete): vale SÓ nesse dia. Os checklists normais ficam guardados e voltam nos outros dias. ===== */
 const CHK_DIA_ENC=['e4','e2'];
-const CHK_DIA_DEF={'2026-12-25':[
+const CHK_DIA_DEF={'2027-01-01':[
+ ['n01-01','u5','Portarias e Fachada','1. Limpeza com enceradeira da Portaria 09 - Yellow Pine',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?']],
+ ['n01-02','u3','Estacionamento e Jardins','2. Limpeza do estacionamento externo',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?']],
+ ['n01-03','u3','Estacionamento e Jardins','3. Rampas de subida e descida do Edifício Garagem',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Remoção de teias de aranha','Varrição','Limpeza dos corrimões']],
+ ['n01-04','u5','Portarias e Fachada','4. Limpeza com enceradeira e jato no túnel da Entrada 02 - Yellow Pine',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?']],
+ ['n01-05','u5','Portarias e Fachada','5. Limpeza com jato no túnel da Entrada 05 - soprador mais jato',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Uso do soprador','Uso do jato']],
+ ['n01-06','u2','Praça de Alimentação','6. Praças de Alimentação PA1 e PA2 - Bases das mesas e cadeiras',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Remoção de manchas e chiclete das bases das mesas','Remoção de manchas e chiclete das bases das cadeiras']],
+ ['n01-07','u2','Praça de Alimentação','7. Praças de Alimentação - Limpeza detalhada de todos os lounges',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Aplicação de Yellow Pine mais fibra']],
+ ['n01-08','u1','Mall','8. Plantas do Mall - térreo e superior',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Retirada de todas as plantas para lavar na Doca 01']],
+ ['n01-09','u1','Mall','9. Limpeza com enceradeira entre a Portaria 01 e a loja iByte',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Aplicação de Yellow Pine mais enceradeira']],
+ ['n01-10','u1','Mall','10. Vidros e passarela - Vidros da passarela',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Remoção de teias de aranha','Limpeza de vidros','Paredes manchadas','Limpeza da esteira com máquina']],
+ ['n01-11','u5','Portarias e Fachada','11. Vidros e passarela - Vidros das Portarias 01 e 02',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Iniciar pela parte mais alta utilizando a máquina Qleen']],
+ ['n01-12','u5','Portarias e Fachada','12. Vidros e passarela - Vidros das Portarias 05, 06 e 07',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Iniciar pela parte mais alta utilizando a máquina Qleen']],
+ ['n01-13','u1','Mall','13. Vidros e passarela - Vidros de todo o piso superior',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Utilização do Clean By Peroxy']],
+ ['n01-14','u4','Docas e Serviços','14. Docas e corredores de serviços 01 e 02',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Aplicação de Yellow Pine mais enceradeira']],
+ ['n01-15','u4','Docas e Serviços','15. Doca 06',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Aplicação de Yellow Pine mais enceradeira']],
+ ['n01-16','u4','Docas e Serviços','16. Corredor de acesso aos WCs da Doca 02',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Aplicação de Yellow Pine mais enceradeira']],
+ ['n01-17','u4','Docas e Serviços','17. Corredor de acesso aos WCs da PA1',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Aplicação de Yellow Pine mais enceradeira']],
+ ['n01-18','u5','Espaço Família','18. Fraldário térreo - limpeza detalhada e enceradeira',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?','Aplicação de Yellow Pine mais enceradeira']],
+ ['n01-19','u5','Espaço Família','19. Fraldário superior - limpeza detalhada e enceradeira',['Serviço realizado?','Execução satisfatória?','Registro fotográfico?']]],
+'2026-12-25':[
  ['n25-01','u5','Portarias e Fachada','1. Calçada da Entrada 05 - Yellow Pine e enceradeira',['A calçada foi totalmente limpa?','Foram removidas manchas e sujeiras?','O local ficou organizado e apresentável?']],
  ['n25-02','u1','Mall','2. Escadas rolantes - Máquina e Clean By Peroxy',['Degraus e laterais foram devidamente limpos?','Foram removidas marcas e sujeiras?','O acabamento da limpeza foi verificado?']],
  ['n25-03','u1','Mall','3. Frente da área de vacinação',['O piso foi totalmente limpo?','Foram removidas manchas e resíduos?','O ambiente ficou organizado e apresentável?','Foram removidas as teias de aranha?','As saídas de ar foram limpas?']],
@@ -1516,7 +1536,7 @@ const CHK_PLANO={};Object.keys(CHK_DIA_DEF).forEach(d=>CHK_DIA_DEF[d].forEach(t=
 let _ambBase=null;/* lista normal, guardada enquanto um dia especial está aberto (nunca é gravada com a lista do dia especial) */
 function ambDoDia(dia){
   const esp=CHK_DIA_DEF[dia],isEsp=S.ambientes.length&&S.ambientes[0].esp;
-  if(esp){if(!isEsp){_ambBase=S.ambientes;}S.ambientes=esp.map(t=>Object.assign({id:t[0],unidadeId:t[1],tipo:t[2],nome:t[3],freq:'Diária',enc:CHK_DIA_ENC.slice(),esp:1},blankFields()));}
+  if(esp){if(!isEsp){_ambBase=S.ambientes;}S.ambientes=esp.map(t=>Object.assign({id:t[0],unidadeId:t[1],tipo:t[2],nome:t[3],freq:'Diária',enc:duplaDoDia(dia).slice(),esp:1},blankFields()));}
   else if(isEsp){S.ambientes=_ambBase||blankAmb().filter(a=>true);_ambBase=null;}
 }
 function plano(a){return S.planos&&S.planos[a.id]?S.planos[a.id]:(CHK_PLANO[a.id]||TR_PLANO[a.id]||PLANO_BASE[a.tipo]||[]).map((t,i)=>({id:'p'+i,t:t}));}
