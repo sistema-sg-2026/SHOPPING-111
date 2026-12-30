@@ -343,3 +343,12 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 
 ## Fluxos - formulário de etapa (30/12/2026)
 - `fxStepForm` reorganizado em 2 blocos: "1 · O que é esta etapa" (nome, tipo, raia, tempo, "como fazer") e "2 · Para onde segue depois" (setas). O rótulo da seta virou lista (Sempre / Se Sim / Se Não); ao trocar o tipo para Decisão já surgem as linhas Sim e Não; etapa nova já vem com uma seta. Prazo, registro, painel e "continua em outro fluxo" ficam em "Mais opções" (recolhido).
+
+## Auditoria de sistemas - correções (30/12/2026)
+Relatório (PDF, não publicado) e correções aplicadas. Backup antes: id 139 (`antes_auditoria_p0`).
+- **Trilha do negócio**: nova RPC `sg_evento(p_tk,p_acao,p_det,p_modulo)` (qualquer sessão válida; ações permitidas: acao_confirmada, evento, exclusao, importacao, exportacao, reabertura, reagendamento; limite 400/hora por usuário). O cliente chama `sbEvt` em todo `logEv` e em todo `askConfirm` confirmado, então exclusões/importações/reabertura ficam em `painel_sg_auditoria` com usuário e hora.
+- **Cartas**: `ctNumDup` bloqueia gerar/copiar/baixar/imprimir com número já usado (campo fica vermelho) e exige número; botão "Conferir numeração" (`ctFuros`) lista repetidos, pulados e sem número; "Realizada/Não realizada" guardam `oku` (usuário) e mostram "por X em data"; botão **Reagendar** (`ctReagendar`: marca a visita como `reagendada` com `rgto` e cria nova visita com `rgde`); importação avisa linhas com horário inválido (`hbad`).
+- **Fotos** (migration `auditoria_trilha_fotos_equipe_backup`): nova tabela `painel_sg_fotos_hist` (RLS ligado); `sg_foto_gravar` guarda a versão anterior ao substituir e audita `foto_gravada`; `sg_foto_apagar` copia para o histórico e audita `foto_apagada`.
+- **Equipe**: `sg_gravar` recusa (e audita `acesso_negado/equipe_historico`) gravação de supervisor que reduz o histórico de ausências em mais de 10 registros.
+- **Backup**: `sg_bk_auto` mantém os 60 mais recentes + o último de cada dia dos últimos 90 dias (antes só 30 h).
+- **Não feito (decisão consciente)**: fusão por id de cartas/outros módulos na gravação de admin/auditor (exige versão-base no protocolo); aviso por módulo na gravação descartada do supervisor (mudaria o retorno de `sg_gravar`); restauração por dia; MFA obrigatório (risco de travar o acesso do administrador); exclusão das tabelas `painel_sg_bkp_*` (destrutivo, precisa de autorização).

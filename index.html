@@ -1650,6 +1650,7 @@ async function sbCarrega(){const r=await sbCall('sg_ler',{p_senha:SB_PW});if(!r|
   try{localStorage.removeItem('pgsg_pend');localStorage.removeItem('pgsg_off');}catch(e){}
   SB_LAST=(d&&d.t)||0;
   if(d&&d.S){localStorage.setItem(KEY,JSON.stringify({S:d.S,filtro:d.filtro}));localStorage.setItem('pgsg_sync_t',String(d.t||0));}return true;}
+const sbEvt=(acao,det,mod)=>{try{if(!SB_PW)return;const p=sbCall('sg_evento',{p_tk:SB_PW,p_acao:acao,p_det:String(det||'').slice(0,280),p_modulo:mod||null});if(p&&p.catch)p.catch(()=>{});}catch(e){}};
 const sbAud=async(acao,det)=>{try{return await sbCall('sg_auditar',{p_tk:SB_PW,p_acao:acao,p_det:det||null})===true;}catch(e){return false;}};
 async function sbFotoSobe(dia,id,arr,antes){
   if(SB_PAPEL!=='admin'&&SB_PAPEL!=='supervisor')return true;
@@ -1744,7 +1745,7 @@ function load(){
   }catch(e){}
   S=seed();
 }
-function logEv(tipo,texto){S.log.unshift({t:Date.now(),tipo:tipo,texto:texto});S.log=S.log.slice(0,40);}
+function logEv(tipo,texto){S.log.unshift({t:Date.now(),tipo:tipo,texto:texto});S.log=S.log.slice(0,40);if(typeof sbEvt==='function')sbEvt('evento',texto);}
 const uniNome=id=>(UNIDADES.find(e=>e.id===id)||{nome:'?'}).nome;
 const inF=a=>UI.filtro==='todas'||(UI.filtro==='sem'?!a.enc.length:a.enc.indexOf(UI.filtro)>=0);
 const filtroNome=()=>UI.filtro==='todas'?(UI.unid&&UI.unid!=='todas'?'Todos os encarregados · '+uniNome(UI.unid):'Todos os encarregados'):(UI.filtro==='sem'?'Sem encarregado':encNome(UI.filtro));
@@ -1775,7 +1776,7 @@ function askConfirm(texto,okLabel){
   return new Promise(res=>{
     let done=false;
     const m=openModal({title:'Confirmar ação',body:'<p>'+esc(texto)+'</p>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="cfOk">'+esc(okLabel||'Confirmar')+'</button>',onClose:()=>{if(!done){done=true;res(false);}}});
-    $('#cfOk',m).onclick=()=>{done=true;res(true);closeModal();};
+    $('#cfOk',m).onclick=()=>{done=true;res(true);closeModal();sbEvt('acao_confirmada',texto);};
   });
 }
 /* Lê a imagem com FileReader e reduz para JPEG leve (cabe no localStorage) */
@@ -3014,7 +3015,7 @@ function ctExtrair(rows,M){
     if(!luc){const m=/^(.*?\S)\s+[-–]\s+(\d[\w\/.,\s]{0,18})$/.exec(loja);if(m){loja=m[1];luc=m[2].trim();}}
     const b={loja:loja.slice(0,90),luc:luc.slice(0,30),stp:C.st!==undefined?ctStp(r[C.st]):'',num:C.num!==undefined&&r[C.num]!=null?String(r[C.num]).trim().slice(0,20):'',obs:C.obs!==undefined&&r[C.obs]!=null?String(r[C.obs]).trim().slice(0,160):''};
     if(C.data===undefined){M.vis.forEach(j=>{const d=ctData(r[j]);if(d)out.push(Object.assign({data:d,hora:'',hora2:''},b));});}
-    else{const d=ctData(r[C.data]);if(!d)continue;const h=ctHoras(C.hora!==undefined?r[C.hora]:null);out.push(Object.assign({data:d,hora:h[0],hora2:h[1]},b));}
+    else{const d=ctData(r[C.data]);if(!d)continue;const hr=C.hora!==undefined?r[C.hora]:null;const h=ctHoras(hr);out.push(Object.assign({data:d,hora:h[0],hora2:h[1]},b,(!h[0]&&hr!=null&&String(hr).trim()!=='')?{hbad:String(hr).trim().slice(0,20)}:{}));}
   }
   return out;
 }
@@ -3047,7 +3048,7 @@ function renderCartas(){
   const v=$('#v-cartas'),U=UI.ct;
   if(!v.dataset.ok){v.dataset.ok=1;
     v.innerHTML='<div class="stack"><div class="eq-bar"><div class="seg" id="ctSub" role="group" aria-label="Visão"><button data-v="lojas">Lojas e cartas</button><button data-v="dia">Acompanhamento por dia</button></div></div><div class="cards4" id="ctCards"></div><div class="card" id="ctDia"></div><div class="card" id="ctLojas"><div class="eq-bar"><input class="inp grow" id="ctQ" type="search" placeholder="Buscar loja, LUC ou data (ex.: 03/12)..." aria-label="Buscar"><select class="sel" id="ctMes" aria-label="Mês"></select><select class="sel" id="ctSt" aria-label="Status"></select><label class="note">De <input class="inp" type="date" id="ctDe"></label><label class="note">Até <input class="inp" type="date" id="ctAte"></label></div>'+
-      '<div class="eq-bar" style="margin:12px 0"><span class="note" id="ctCnt"></span><span class="grow"></span><span class="note" id="ctImp"></span><button class="btn so-adm" id="ctDelBtn" type="button" style="color:#b91c1c">'+ic('trash2')+'Apagar importação</button><button class="btn btn-p so-imp" id="ctImpBtn" type="button">'+ic('up')+'Importar Excel (.xlsx / .csv)</button><input type="file" id="ctFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden></div>'+
+      '<div class="eq-bar" style="margin:12px 0"><span class="note" id="ctCnt"></span><span class="grow"></span><span class="note" id="ctImp"></span><button class="btn" data-ctfuros type="button">Conferir numeração</button> <button class="btn so-adm" id="ctDelBtn" type="button" style="color:#b91c1c">'+ic('trash2')+'Apagar importação</button><button class="btn btn-p so-imp" id="ctImpBtn" type="button">'+ic('up')+'Importar Excel (.xlsx / .csv)</button><input type="file" id="ctFile" accept=".xlsx,.xlsm,.xls,.csv,.txt" hidden></div>'+
       '<div class="tbl-wrap"><table><thead><tr><th>Loja / LUC</th><th>Data(s) e horário(s)</th><th>Status</th><th class="n">Ação</th></tr></thead><tbody id="ctBody"></tbody></table></div></div></div>';
     $('#ctSt').innerHTML=mdOpt(CT_ST.map(s=>[s[0],s[1]]),'','Todos os status').replace('value=""','value="todos"');
     $('#ctQ').oninput=e=>{U.q=e.target.value;renderCartas();};
@@ -3055,7 +3056,8 @@ function renderCartas(){
     $('#ctImpBtn').onclick=()=>{if(podeImp())$('#ctFile').click();};
     $('#ctDelBtn').onclick=ctApagar;
     $('#ctSub').onclick=e=>{const b=e.target.closest('button');if(b){U.sub=b.dataset.v;renderCartas();}};
-    $('#ctDia').addEventListener('click',e=>{const n=e.target.closest('[data-ctnr]');if(n&&podeImp()){ctNaoRealizada(n.dataset.ctnr);return;}const b=e.target.closest('[data-ctok]');if(!b||!podeImp())return;ctMarcaItem(b.dataset.ctok);});
+    v.addEventListener('click',e=>{if(e.target.closest('[data-ctfuros]'))ctFurosModal();});
+    $('#ctDia').addEventListener('click',e=>{const rg=e.target.closest('[data-ctrg]');if(rg&&podeImp()){ctReagendar(rg.dataset.ctrg);return;}const n=e.target.closest('[data-ctnr]');if(n&&podeImp()){ctNaoRealizada(n.dataset.ctnr);return;}const b=e.target.closest('[data-ctok]');if(!b||!podeImp())return;ctMarcaItem(b.dataset.ctok);});
     $('#ctDia').addEventListener('toggle',e=>{const d=e.target&&e.target.dataset&&e.target.dataset.d;if(d){U.ab=U.ab||{};U.ab[d]=e.target.open;}},true);
     $('#ctDia').addEventListener('change',e=>{const t=e.target;if(t.id==='cdMes')U.mes=t.value;else if(t.id==='cdSit')U.sit=t.value;else return;renderCartas();});
     $('#ctDia').addEventListener('input',e=>{if(e.target.id==='cdQ'){U.dq=e.target.value;ctDiaLista();}});
@@ -3110,24 +3112,32 @@ function ctDiaLista(){
   if(!L.length){box.innerHTML='<p class="note" style="text-align:center;padding:22px">'+(ctDados().it.length?'Nada encontrado com esses filtros.':'Nenhuma dedetização importada ainda. Importe a planilha na visão "Lojas e cartas".')+'</p>';return;}
   const dias=[...new Set(L.map(x=>x.i.data))].sort();
   box.innerHTML=dias.map(d=>{const R=L.filter(x=>x.i.data===d).sort((a,b)=>(a.i.hora||'').localeCompare(b.i.hora||'')||a.i.loja.localeCompare(b.i.loja,'pt-BR')),c=s=>R.filter(x=>x.sit===s).length;
-    return '<details class="ct-dia" data-d="'+d+'"'+((U.ab&&U.ab[d]!==undefined?U.ab[d]:(c('atr')||d===UI.hoje))?' open':'')+'><summary><b>'+esc(ctDow(d).replace(/^./,x=>x.toUpperCase()))+', '+esc(fmtDia(d))+(d===UI.hoje?' (hoje)':'')+'</b> <span class="note">· '+R.length+' loja(s)</span> '+(c('ok')?'<span class="badge b-ok">'+c('ok')+' realizada(s)</span> ':'')+(c('nr')?'<span class="badge b-bad">'+c('nr')+' não realizada(s)</span> ':'')+(c('atr')?'<span class="badge b-bad">'+c('atr')+' passou do prazo</span> ':'')+(c('prog')?'<span class="badge b-neutral">'+c('prog')+' programada(s)</span>':'')+'</summary><div class="tbl-wrap"><table><thead><tr><th>Loja / LUC</th><th>Horário</th><th>Situação</th>'+(adm?'<th class="n"></th>':'')+'</tr></thead><tbody>'+R.map(x=>{const s=CT_SIT[x.sit];return '<tr><td><b>'+esc(x.i.loja)+'</b>'+(x.i.luc?'<div class="note">LUC '+esc(x.i.luc)+'</div>':'')+'</td><td>'+esc(ctHora(x.i))+'</td><td><span class="badge '+s[1]+'">'+esc(s[0])+'</span>'+(x.sit==='nr'&&x.i.mot?'<div class="note">Motivo: '+esc(x.i.mot)+'</div>':'')+(x.sit==='atr'?'<div class="note">'+Math.round((new Date(UI.hoje+'T12:00:00')-new Date(d+'T12:00:00'))/864e5)+' dia(s) de atraso</div>':'')+'</td>'+(adm?'<td class="n" style="white-space:nowrap">'+(x.sit==='canc'||x.sit==='reag'?'':(x.sit==='ok'||x.sit==='nr'?'<button class="btn btn-sm" data-ctok="'+esc(x.i.id)+'">Desfazer</button>':'<button class="btn btn-sm btn-p" data-ctok="'+esc(x.i.id)+'">Realizada</button> <button class="btn btn-sm" data-ctnr="'+esc(x.i.id)+'" style="background:#dc2626;border-color:#dc2626;color:#fff">Não realizada</button>'))+'</td>':'')+'</tr>';}).join('')+'</tbody></table></div></details>';}).join('');
+    return '<details class="ct-dia" data-d="'+d+'"'+((U.ab&&U.ab[d]!==undefined?U.ab[d]:(c('atr')||d===UI.hoje))?' open':'')+'><summary><b>'+esc(ctDow(d).replace(/^./,x=>x.toUpperCase()))+', '+esc(fmtDia(d))+(d===UI.hoje?' (hoje)':'')+'</b> <span class="note">· '+R.length+' loja(s)</span> '+(c('ok')?'<span class="badge b-ok">'+c('ok')+' realizada(s)</span> ':'')+(c('nr')?'<span class="badge b-bad">'+c('nr')+' não realizada(s)</span> ':'')+(c('atr')?'<span class="badge b-bad">'+c('atr')+' passou do prazo</span> ':'')+(c('prog')?'<span class="badge b-neutral">'+c('prog')+' programada(s)</span>':'')+'</summary><div class="tbl-wrap"><table><thead><tr><th>Loja / LUC</th><th>Horário</th><th>Situação</th>'+(adm?'<th class="n"></th>':'')+'</tr></thead><tbody>'+R.map(x=>{const s=CT_SIT[x.sit];return '<tr><td><b>'+esc(x.i.loja)+'</b>'+(x.i.luc?'<div class="note">LUC '+esc(x.i.luc)+'</div>':'')+'</td><td>'+esc(ctHora(x.i))+'</td><td><span class="badge '+s[1]+'">'+esc(s[0])+'</span>'+(x.sit==='nr'&&x.i.mot?'<div class="note">Motivo: '+esc(x.i.mot)+'</div>':'')+((x.sit==='ok'||x.sit==='nr')&&x.i.okt?'<div class="note">por '+esc(x.i.oku||'não registrado')+' em '+esc(new Date(x.i.okt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+'</div>':'')+(x.sit==='reag'&&x.i.rgto?'<div class="note">Reagendada para '+esc(fmtDia(x.i.rgto))+'</div>':'')+(x.sit==='atr'?'<div class="note">'+Math.round((new Date(UI.hoje+'T12:00:00')-new Date(d+'T12:00:00'))/864e5)+' dia(s) de atraso</div>':'')+'</td>'+(adm?'<td class="n" style="white-space:nowrap">'+(x.sit==='canc'||x.sit==='reag'?'':(x.sit==='ok'||x.sit==='nr'?'<button class="btn btn-sm" data-ctok="'+esc(x.i.id)+'">Desfazer</button>':'<button class="btn btn-sm btn-p" data-ctok="'+esc(x.i.id)+'">Realizada</button> <button class="btn btn-sm" data-ctnr="'+esc(x.i.id)+'" style="background:#dc2626;border-color:#dc2626;color:#fff">Não realizada</button> <button class="btn btn-sm" data-ctrg="'+esc(x.i.id)+'">Reagendar</button>'))+'</td>':'')+'</tr>';}).join('')+'</tbody></table></div></details>';}).join('');
 }
 function ctMarcaItem(id){
   if(!podeImp())return;const C=ctDados(),i=C.it.find(x=>x.id===id);if(!i)return;
   const gk=ctNk(i.loja)+'|'+ctNk(i.luc||'')+'|'+ctMes(i.data),G=C.g[gk];
   const sit0=ctSitItem(i,G);
-  if(sit0==='ok'||sit0==='nr'){if(G&&G.st==='real')delete G.st;delete i.stp;delete i.okt;delete i.mot;logEv('info','Dedetização desmarcada: '+i.loja+' ('+fmtDia(i.data)+').');}
-  else{i.stp='realizada';i.okt=Date.now();logEv('info','Dedetização feita: '+i.loja+' ('+fmtDia(i.data)+').');}
+  if(sit0==='ok'||sit0==='nr'){if(G&&G.st==='real')delete G.st;delete i.stp;delete i.okt;delete i.mot;delete i.oku;logEv('info','Dedetização desmarcada: '+i.loja+' ('+fmtDia(i.data)+').');}
+  else{i.stp='realizada';i.okt=Date.now();i.oku=SB_US||SB_PAPEL||'';logEv('info','Dedetização feita: '+i.loja+' ('+fmtDia(i.data)+').');}
   save();ctRerenderFixo();
 }
 /* redesenha mantendo os dias abertos e a posição da rolagem (não volta para o topo/fecha tudo) */
 function ctRerenderFixo(){const y=window.scrollY,sc=document.scrollingElement?document.scrollingElement.scrollTop:0,m=document.querySelector('.main,main,.content');const my=m?m.scrollTop:0;renderCartas();window.scrollTo(0,y);if(m)m.scrollTop=my;if(document.scrollingElement)document.scrollingElement.scrollTop=sc;}
+function ctReagendar(id){
+  if(!podeImp())return;const C=ctDados(),i=C.it.find(x=>x.id===id);if(!i)return;
+  const m=openModal({title:'Reagendar — '+i.loja,body:'<p class="note">A data de '+esc(fmtDia(i.data))+' fica registrada como reagendada e uma nova visita é criada.</p><div class="eq-form"><div class="fld"><label for="rgD">Nova data</label><input class="inp" id="rgD" type="date" min="'+UI.hoje+'"></div><div class="fld"><label for="rgH">Horário</label><input class="inp" id="rgH" type="time" value="'+esc(i.hora||'')+'"></div></div><div class="note" id="rgE" style="color:#b91c1c"></div>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="rgOk" type="button">Reagendar</button>'});
+  $('#rgOk',m).onclick=()=>{const d=$('#rgD',m).value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$('#rgE',m).textContent='Escolha a nova data.';return;}if(d===i.data){$('#rgE',m).textContent='Escolha uma data diferente da atual.';return;}
+    const h=$('#rgH',m).value;i.stp='reagendada';i.rgto=d;i.oku=SB_US||SB_PAPEL||'';i.okt=Date.now();
+    const n=Object.assign({},i);['stp','okt','oku','mot','rgto'].forEach(k=>delete n[k]);n.id='rg'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);n.data=d;n.hora=h||i.hora||'';n.hora2='';n.rgde=i.id;C.it.push(n);
+    logEv('info','Dedetização reagendada: '+i.loja+' de '+fmtDia(i.data)+' para '+fmtDia(d)+'.');sbEvt('reagendamento',i.loja+': '+i.data+' > '+d,'cartas');save();closeModal();ctRerenderFixo();toast('Reagendada para '+fmtDia(d)+'.','ok');};
+}
 const CT_MOTIVOS=['Loja fechada no horário','Lojista não liberou o acesso','Lojista pediu para adiar','Empresa de dedetização não compareceu','Condições do tempo / chuva','Falta de energia ou acesso bloqueado','Outro motivo'];
 function ctNaoRealizada(id){
   if(!podeImp())return;const C=ctDados(),i=C.it.find(x=>x.id===id);if(!i)return;
   const m=openModal({title:'Não realizada — '+i.loja,body:'<div class="eq-form"><div class="fld"><label for="nrM">Motivo</label><select class="inp" id="nrM">'+CT_MOTIVOS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div><div class="fld"><label for="nrT">Detalhes (obrigatório se "Outro motivo")</label><textarea class="inp" id="nrT" rows="3" maxlength="200" placeholder="Explique o que aconteceu"></textarea></div><div class="note" id="nrE" style="color:#b91c1c"></div></div>',foot:'<button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="nrOk" type="button">Salvar como não realizada</button>'});
   $('#nrOk',m).onclick=()=>{const mo=$('#nrM',m).value,t=$('#nrT',m).value.trim();if(mo==='Outro motivo'&&!t){$('#nrE',m).textContent='Descreva o motivo.';return;}
-    i.stp='nrealizada';i.mot=(mo==='Outro motivo'?t:mo+(t?' - '+t:'')).slice(0,220);i.okt=Date.now();logEv('info','Dedetização não realizada: '+i.loja+' ('+fmtDia(i.data)+') - '+i.mot+'.');save();closeModal();ctRerenderFixo();toast('Registrada como não realizada.','ok');};
+    i.stp='nrealizada';i.oku=SB_US||SB_PAPEL||'';i.mot=(mo==='Outro motivo'?t:mo+(t?' - '+t:'')).slice(0,220);i.okt=Date.now();logEv('info','Dedetização não realizada: '+i.loja+' ('+fmtDia(i.data)+') - '+i.mot+'.');save();closeModal();ctRerenderFixo();toast('Registrada como não realizada.','ok');};
 }
 /* ---- importação com pré-visualização e mapeamento de colunas ---- */
 async function ctImportar(f){
@@ -3157,7 +3167,7 @@ async function ctImportar(f){
   function atual(){
     const R=W.regs.filter(r=>W.sel.has(ctMes(r.data)));
     $('#cmErr',m).textContent=W.regs.length?'':'Não encontrei linhas com Loja e Data. Confira as colunas acima.';
-    $('#cmPrev',m).innerHTML=R.length?'<div class="note" style="margin:10px 0 4px"><b>'+R.length+' registro(s)</b> em '+new Set(R.map(r=>ctNk(r.loja))).size+' loja(s). Pré-visualização:</div><div class="tbl-wrap"><table><thead><tr><th>Loja</th><th>LUC</th><th>Data</th><th>Horário</th><th>Status</th></tr></thead><tbody>'+R.slice(0,6).map(r=>'<tr><td>'+esc(r.loja)+'</td><td>'+esc(r.luc)+'</td><td>'+esc(fmtDia(r.data))+'</td><td>'+esc(ctHora(r))+'</td><td>'+esc(r.stp||'—')+'</td></tr>').join('')+'</tbody></table></div>':'';
+    $('#cmPrev',m).innerHTML=R.length?'<div class="note" style="margin:10px 0 4px"><b>'+R.length+' registro(s)</b> em '+new Set(R.map(r=>ctNk(r.loja))).size+' loja(s). Pré-visualização:</div>'+(R.filter(r=>r.hbad).length?'<div class="note" style="color:#b91c1c;margin:4px 0"><b>'+R.filter(r=>r.hbad).length+' linha(s) com horário inválido</b> entrarão sem horário: '+R.filter(r=>r.hbad).slice(0,6).map(r=>esc(r.loja)+' ("'+esc(r.hbad)+'")').join('; ')+'. Corrija na planilha e importe de novo, se preferir.</div>':'')+'<div class="tbl-wrap"><table><thead><tr><th>Loja</th><th>LUC</th><th>Data</th><th>Horário</th><th>Status</th></tr></thead><tbody>'+R.slice(0,6).map(r=>'<tr><td>'+esc(r.loja)+'</td><td>'+esc(r.luc)+'</td><td>'+esc(fmtDia(r.data))+'</td><td>'+esc(ctHora(r))+'</td><td>'+esc(r.stp||'—')+'</td></tr>').join('')+'</tbody></table></div>':'';
     $('#cmOk',m).disabled=!R.length;
   }
   calc(true);desenha();
@@ -3210,6 +3220,19 @@ function ctCartaTxt(g,num,em){
 }
 /* próximo número do comunicado: maior número já usado em cartas geradas + 1, mantendo os zeros à esquerda (014 -> 015) */
 function ctProxNum(){let mx=-1,w=3,ng=0;Object.values(ctDados().g||{}).forEach(x=>{if(x&&x.gen)ng++;if(!x||!x.gen||!x.n)return;const m=String(x.n).trim().match(/^(\d+)/);if(!m)return;const v=parseInt(m[1],10);if(v>mx){mx=v;w=Math.max(3,m[1].length);}});mx=Math.max(mx,ng);/* se houve número repetido/pulado, a contagem de cartas geradas também vale: nunca sugere número já passado */return mx<=0?'':String(mx+1).padStart(w,'0');}
+const ctNumN=n=>{const m=String(n||'').trim().match(/^0*(\d+)$/);return m?'#'+parseInt(m[1],10):String(n||'').trim().toLowerCase();};
+/* devolve o nome da loja que já usa este número de comunicado (ou '') */
+function ctNumDup(n,k){const q=ctNumN(n);if(!q||q==='#0')return '';const gs=ctGrupos();for(const g of gs){if(g.k!==k&&g.G&&g.G.gen&&g.G.n&&ctNumN(g.G.n)===q)return g.loja;}return '';}
+/* relatório: números repetidos, pulados e cartas geradas sem número */
+function ctFuros(){const gs=ctGrupos().filter(g=>g.G&&g.G.gen),m=new Map(),sem=[];gs.forEach(g=>{if(!g.G.n){sem.push(g.loja);return;}const q=ctNumN(g.G.n);if(!m.has(q))m.set(q,[]);m.get(q).push(g.loja);});
+  const rep=[...m.entries()].filter(e=>e[1].length>1),nums=[...m.keys()].filter(x=>x[0]==='#').map(x=>+x.slice(1)),pul=[];if(nums.length){const mx=Math.max(...nums);for(let i=1;i<=mx;i++)if(!m.has('#'+i))pul.push(i);}
+  return {rep,pul,sem};}
+function ctFurosModal(){const F=ctFuros(),w=Math.max(3,String(ctProxNum()).length),z=n=>String(n).padStart(w,'0');
+  openModal({title:'Conferência da numeração das cartas',wide:true,body:(!F.rep.length&&!F.pul.length&&!F.sem.length?'<p><b>Tudo certo:</b> nenhum número repetido, pulado ou faltando.</p>':'')+
+   (F.rep.length?'<h4>Números repetidos ('+F.rep.length+')</h4><ul>'+F.rep.map(e=>'<li><b>'+z(e[0].slice(1))+'</b>: '+e[1].map(esc).join('; ')+'</li>').join('')+'</ul>':'')+
+   (F.pul.length?'<h4>Números pulados ('+F.pul.length+')</h4><p>'+F.pul.map(z).join(', ')+'</p>':'')+
+   (F.sem.length?'<h4>Geradas sem número ('+F.sem.length+')</h4><ul>'+F.sem.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+   '<p class="note">Para corrigir, abra a carta da loja, ajuste o número e gere de novo. O sistema não deixa usar um número que já existe.</p>',foot:'<button class="btn btn-p" data-close>Fechar</button>'});}
 function ctCarta(k){
   const g=ctGrupos().find(x=>x.k===k);if(!g)return;
   if(!g.ativos.length){toast('Esta loja não tem datas ativas (todas canceladas ou reagendadas).','bad');return;}
@@ -3218,12 +3241,12 @@ function ctCarta(k){
     foot:'<button class="btn" data-close>Fechar</button><button class="btn" id="ccCp" type="button">Copiar texto</button><button class="btn" id="ccDl" type="button">Baixar (.doc)</button><button class="btn btn-p" id="ccPr" type="button">'+ic('down')+'Imprimir / Salvar em PDF</button>'});
   $('#ccT',m).value=ctTipoDe(g);
   const val=()=>{g.G=g.G||{};g.G.tp=$('#ccT',m).value;const n=$('#ccN',m).value.trim(),e=/^\d{4}-\d{2}-\d{2}$/.test($('#ccE',m).value)?$('#ccE',m).value:UI.hoje;return [n,e];};
-  const pinta=()=>{const v=val();$('#ccDoc',m).innerHTML=ctCartaHtml(g,v[0],v[1]);};
-  const marca=()=>{if(!podeImp())return;const v=val(),C=ctDados(),x=C.g[g.k]||(C.g[g.k]={});x.n=v[0];x.em=v[1];x.tp=g.G.tp;if(!x.gen){x.gen=Date.now();logEv('info','Carta de dedetização gerada: '+g.loja+' ('+ctMesNome(g.mes)+').');}save();renderCartas();};
+  const pinta=()=>{const v=val();const du=ctNumDup(v[0],g.k);$('#ccN',m).style.borderColor=du?'#dc2626':'';$('#ccN',m).title=du?'Número já usado na carta de '+du:'';$('#ccDoc',m).innerHTML=ctCartaHtml(g,v[0],v[1]);};
+  const marca=()=>{if(!podeImp())return false;const v=val(),C=ctDados();if(!v[0]){toast('Informe o número do comunicado antes de gerar.','bad');return false;}const du=ctNumDup(v[0],g.k);if(du){toast('O número '+v[0]+' já foi usado na carta de '+du+'. Sugestão: '+ctProxNum()+'.','bad');return false;}const x=C.g[g.k]||(C.g[g.k]={});x.n=v[0];x.em=v[1];x.tp=g.G.tp;if(!x.gen){x.gen=Date.now();logEv('info','Carta de dedetização gerada: '+g.loja+' ('+ctMesNome(g.mes)+') nº '+v[0]+'.');}save();renderCartas();return true;};
   $('#ccN',m).oninput=pinta;$('#ccE',m).onchange=pinta;$('#ccT',m).onchange=pinta;pinta();
-  $('#ccPr',m).onclick=()=>{const v=val();marca();docImprimir('Carta dedetização '+g.loja,ctCartaHtml(g,v[0],v[1]),'dp-carta');};
-  $('#ccCp',m).onclick=async()=>{const v=val(),t=ctCartaTxt(g,v[0],v[1]);marca();try{await navigator.clipboard.writeText(t);toast('Texto da carta copiado.','ok');}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Texto da carta copiado.','ok');}catch(e2){toast('Não foi possível copiar. Use Baixar.','bad');}ta.remove();}};
-  $('#ccDl',m).onclick=()=>{const v=val();marca();entregarArquivo('carta-dedetizacao-'+ctNk(g.loja).slice(0,40)+'-'+g.mes+'.doc','<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Carta</title><style>@page{size:21cm 29.7cm;margin:2cm}body{font:12pt "Times New Roman",serif}p{text-align:justify;margin:0 0 10pt}table{border-collapse:collapse}td,th{border:1px solid #000;padding:3px 12px;text-align:left}.ct-logo{text-align:center}.ct-logo img{height:70px}ul{list-style:none;padding-left:14pt}</style></head><body>'+ctCartaHtml(g,v[0],v[1],1)+'</body></html>');};
+  $('#ccPr',m).onclick=()=>{const v=val();if(!marca())return;docImprimir('Carta dedetização '+g.loja,ctCartaHtml(g,v[0],v[1]),'dp-carta');};
+  $('#ccCp',m).onclick=async()=>{const v=val(),t=ctCartaTxt(g,v[0],v[1]);if(!marca())return;try{await navigator.clipboard.writeText(t);toast('Texto da carta copiado.','ok');}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Texto da carta copiado.','ok');}catch(e2){toast('Não foi possível copiar. Use Baixar.','bad');}ta.remove();}};
+  $('#ccDl',m).onclick=()=>{const v=val();if(!marca())return;entregarArquivo('carta-dedetizacao-'+ctNk(g.loja).slice(0,40)+'-'+g.mes+'.doc','<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Carta</title><style>@page{size:21cm 29.7cm;margin:2cm}body{font:12pt "Times New Roman",serif}p{text-align:justify;margin:0 0 10pt}table{border-collapse:collapse}td,th{border:1px solid #000;padding:3px 12px;text-align:left}.ct-logo{text-align:center}.ct-logo img{height:70px}ul{list-style:none;padding-left:14pt}</style></head><body>'+ctCartaHtml(g,v[0],v[1],1)+'</body></html>');};
 }
 /* ===== Eventos e Apoio Operacional ===== */
 const EV_CAT=[['campanha','Campanha sazonal'],['exposicao','Exposição'],['inauguracao','Inauguração'],['feriado','Feriado'],['horario','Horário estendido'],['outro','Outro']];
