@@ -1792,6 +1792,38 @@ function readImage(file){
 }
 
 
+/* ===== Câmera própria (traseira) para fotos do checklist =====
+   O atributo capture="environment" é ignorado por alguns celulares, que abrem a frontal. Aqui a câmera é aberta pelo painel,
+   exigindo a traseira; se algo falhar, volta ao seletor normal do celular. */
+async function camTraseira(){
+  const MD=navigator.mediaDevices;let st;
+  try{st=await MD.getUserMedia({video:{facingMode:{exact:'environment'}},audio:false});}
+  catch(e1){st=await MD.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});}
+  try{const tr=st.getVideoTracks()[0],s0=tr&&tr.getSettings?tr.getSettings():{};
+    if(s0.facingMode==='user'||/front|frontal|user/i.test(tr&&tr.label||'')){
+      const ds=(await MD.enumerateDevices()).filter(d=>d.kind==='videoinput'),tz=ds.filter(d=>/back|rear|traseira|environment/i.test(d.label)),alvo=tz[tz.length-1]||(ds.length>1?ds[ds.length-1]:null);
+      if(alvo&&alvo.deviceId&&alvo.deviceId!==s0.deviceId){st.getTracks().forEach(t=>t.stop());st=await MD.getUserMedia({video:{deviceId:{exact:alvo.deviceId}},audio:false});}}}catch(e2){}
+  return st;
+}
+async function camFotos(max,aoFim){
+  let st;try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;st=await camTraseira();}catch(e){return false;}
+  const novas=[];let enc=false;
+  const parar=()=>{try{st.getTracks().forEach(t=>t.stop());}catch(e){}};
+  const m=openModal({title:'Tirar foto',wide:true,body:'<div style="text-align:center"><video id="cmV" playsinline muted autoplay style="width:100%;max-height:62vh;background:#000;border-radius:12px"></video><p class="note" id="cmN" style="margin:8px 0 0">0 foto(s) tiradas. Limite: '+max+'.</p></div>',
+    foot:'<button class="btn" id="cmX" type="button">Cancelar</button><button class="btn btn-p" id="cmS" type="button">'+ic('cam')+'Tirar foto</button><button class="btn btn-p" id="cmOk" type="button">Concluir</button>',
+    onClose:()=>{parar();if(!enc){enc=true;aoFim(novas);}}});
+  const v=$('#cmV',m);v.srcObject=st;try{await v.play();}catch(e){}
+  $('#cmS',m).onclick=()=>{if(novas.length>=max){toast('Limite de fotos atingido.','bad');return;}if(!v.videoWidth)return;
+    const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+    novas.push(c.toDataURL('image/jpeg',0.72));$('#cmN',m).textContent=novas.length+' foto(s) tiradas. Limite: '+max+'.';if(novas.length>=max)$('#cmS',m).disabled=true;};
+  $('#cmOk',m).onclick=()=>closeModal();$('#cmX',m).onclick=()=>{novas.length=0;closeModal();};
+  return true;
+}
+document.addEventListener('click',async e=>{const lb=e.target.closest('label[for="dFotos"]');if(!lb)return;const d=UI.draft;if(!d||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+  e.preventDefault();const lim=8-d.fotos.length;if(lim<=0){toast('Limite de 8 fotos.','bad');return;}
+  const ok=await camFotos(lim,n=>{if(n.length){n.forEach(f=>d.fotos.push(f));UI.dirty=true;renderLimpeza();}});
+  if(!ok){const inp=document.getElementById('dFotos');if(inp)inp.click();}
+});
 /* ===== Minha conta e segurança ===== */
 const sbRotulo=(k,u)=>u?u:k==='admin'?'Administrador (senha principal)':k==='admin_b'?'Administrador (senha alternativa)':k==='acesso'?'visitante':/^vis_/.test(k||'')?k.slice(4):/^sup_e/.test(k||'')?'Supervisor · '+encNome(k.slice(4)):(k||'—');
 const sbData=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'nunca';

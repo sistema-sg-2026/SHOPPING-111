@@ -360,3 +360,4 @@ Relatório (PDF, não publicado) e correções aplicadas. Backup antes: id 139 (
 
 ## Câmera traseira no leitor de QR (30/12/2026)
 - O leitor de QR pede `facingMode:{exact:'environment'}` (cai para `ideal` se falhar) e, se mesmo assim abrir a frontal, procura a câmera traseira pelo nome (`enumerateDevices`: back/rear/traseira) e reabre por `deviceId`. O botão "Tirar foto" do checklist já usa `capture="environment"`.
+- **Foto do checklist com câmera traseira**: `capture="environment"` é ignorado por alguns celulares (abre a frontal). O botão "Tirar foto" agora abre a câmera do próprio painel (`camFotos`/`camTraseira`: exige `facingMode exact environment`, cai para `ideal`, e se vier a frontal procura a traseira por nome). Dá para tirar várias fotos seguidas e "Concluir". Se o navegador não liberar a câmera, volta ao seletor normal do celular. Testado com câmera falsa do Chromium.
