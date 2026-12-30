@@ -352,3 +352,7 @@ Relatório (PDF, não publicado) e correções aplicadas. Backup antes: id 139 (
 - **Equipe**: `sg_gravar` recusa (e audita `acesso_negado/equipe_historico`) gravação de supervisor que reduz o histórico de ausências em mais de 10 registros.
 - **Backup**: `sg_bk_auto` mantém os 60 mais recentes + o último de cada dia dos últimos 90 dias (antes só 30 h).
 - **Não feito (decisão consciente)**: fusão por id de cartas/outros módulos na gravação de admin/auditor (exige versão-base no protocolo); aviso por módulo na gravação descartada do supervisor (mudaria o retorno de `sg_gravar`); restauração por dia; MFA obrigatório (risco de travar o acesso do administrador); exclusão das tabelas `painel_sg_bkp_*` (destrutivo, precisa de autorização).
+
+## Relatório do último dia na Visão Geral (30/12/2026)
+- Card "Relatório do último dia" no topo da Visão Geral (`relOntemDados`/`relOntemHtml`): pega o último dia anterior com registros (não só "ontem", cobre folgas e feriados), mostra limpos/não limpos/pendentes/fotos/observações, quem fez e horários. Botões: "Abrir relatório em PDF" (vai ao dia e chama `relatorioDiaPdf`) e "Ver o dia". Não grava nada e não altera `S.ambientes` (NÃO usar `ambDoDia` para listar: ela muda o estado e não retorna valor).
+- Banco: as 5 tabelas `painel_sg_bkp_*` foram copiadas (jsonb) para `painel_sg_arquivo_antigo` (RLS ligado, sem política) e excluídas (migration `arquivar_e_remover_tabelas_bkp_antigas`).
