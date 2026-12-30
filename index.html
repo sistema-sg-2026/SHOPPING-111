@@ -5201,23 +5201,24 @@ $('#v-geral').addEventListener('click',e=>{const b=e.target.closest('[data-caldi
 /* resumo do último dia anterior com registros (gerado ao abrir a Visão Geral) */
 function relOntemDados(){
   const ds=Object.keys(S.dias||{}).filter(d=>d<UI.hoje&&Object.values(S.dias[d]||{}).some(r=>r&&r.status&&r.status!=='pendente')).sort();
-  const d=ds[ds.length-1];if(!d)return null;
+  UI.relIdx=Math.max(0,Math.min(UI.relIdx||0,ds.length-1));const d=ds[ds.length-1-UI.relIdx];if(!d)return null;
   const esp=CHK_DIA_DEF[d],base=(S.ambientes[0]&&S.ambientes[0].esp)?(_ambBase||[]):S.ambientes,L=esp?esp.map(t=>({id:t[0],nome:t[3]})):base,R=S.dias[d]||{},rec=a=>R[a.id]||{};
   const limpo=L.filter(a=>rec(a).status==='limpo').length,nao=L.filter(a=>rec(a).status==='nao').length,pend=L.length-limpo-nao;
   const nf=L.reduce((n,a)=>n+(+rec(a).nf||0),0),obs=L.filter(a=>rec(a).sug).length;
   const quem={};L.forEach(a=>{const r=rec(a);if(r.status&&r.status!=='pendente'&&r.por)quem[r.por]=(quem[r.por]||0)+1;});
   const hs=L.map(a=>+rec(a).data||0).filter(x=>x>0).sort((a,b)=>a-b);
   const hm=t=>{const x=new Date(t);return p2(x.getHours())+':'+p2(x.getMinutes());};
-  return {d:d,tot:L.length,limpo:limpo,nao:nao,pend:pend,nf:nf,obs:obs,quem:Object.keys(quem).map(k=>encNome(k)+' ('+quem[k]+')').join(' · '),ini:hs.length?hm(hs[0]):'',fim:hs.length?hm(hs[hs.length-1]):'',nomesNao:L.filter(a=>rec(a).status==='nao').map(a=>a.nome).slice(0,4)};
+  return {n:ds.length,i:UI.relIdx,d:d,tot:L.length,limpo:limpo,nao:nao,pend:pend,nf:nf,obs:obs,quem:Object.keys(quem).map(k=>encNome(k)+' ('+quem[k]+')').join(' · '),ini:hs.length?hm(hs[0]):'',fim:hs.length?hm(hs[hs.length-1]):'',nomesNao:L.filter(a=>rec(a).status==='nao').map(a=>a.nome).slice(0,4)};
 }
 function relOntemHtml(){
   const r=relOntemDados();if(!r)return '';
   const ok=!r.nao&&!r.pend;
-  return '<div class="card rel-ont"><div class="sec-title"><div><h3>Relatório do último dia: '+esc(diaSem(r.d))+', '+fmtDia(r.d)+'</h3><p>Resumo pronto ao abrir o painel. O PDF completo traz tabela, observações e as fotos.</p></div><span class="badge '+(ok?'b-ok':'b-warn')+'">'+(ok?'Tudo limpo':(r.nao+r.pend)+' ponto(s) de atenção')+'</span></div>'+
+  return '<div class="card rel-ont"><div class="sec-title"><div style="display:flex;align-items:center;gap:8px"><button class="btn btn-sm" data-relnav="1" aria-label="Dia anterior"'+(r.i>=r.n-1?' disabled':'')+'>&#8249;</button><div><h3>Relatório '+(r.i?'de ':'do último dia: ')+esc(diaSem(r.d))+', '+fmtDia(r.d)+'</h3><p>Use as setas para ver os dias anteriores. O PDF completo traz tabela, observações e as fotos.</p></div><button class="btn btn-sm" data-relnav="-1" aria-label="Dia seguinte"'+(r.i<=0?' disabled':'')+'>&#8250;</button></div><span class="badge '+(ok?'b-ok':'b-warn')+'">'+(ok?'Tudo limpo':(r.nao+r.pend)+' ponto(s) de atenção')+'</span></div>'+
    '<div class="rel-ont-g"><div><b>'+r.limpo+'</b><span>limpos de '+r.tot+'</span></div><div><b style="color:'+(r.nao?'#b91c1c':'inherit')+'">'+r.nao+'</b><span>não limpos</span></div><div><b style="color:'+(r.pend?'#b45309':'inherit')+'">'+r.pend+'</b><span>pendentes</span></div><div><b>'+r.nf+'</b><span>fotos</span></div><div><b>'+r.obs+'</b><span>observações</span></div></div>'+
    '<p class="note" style="margin:8px 0 0">'+(r.quem?'Feito por '+esc(r.quem)+'. ':'')+(r.ini?'Primeiro registro às '+r.ini+', último às '+r.fim+'. ':'')+(r.nomesNao.length?'Não limpos: '+r.nomesNao.map(esc).join(', ')+(r.nao>r.nomesNao.length?'...':'')+'.':'')+'</p>'+
    '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-p" data-relont="pdf" type="button">'+ic('down')+'Abrir relatório em PDF</button><button class="btn btn-sm" data-relont="ver" type="button">Ver o dia</button></div></div>';
 }
+document.addEventListener('click',e=>{const n=e.target.closest('[data-relnav]');if(!n||n.disabled)return;UI.relIdx=(UI.relIdx||0)+(+n.dataset.relnav);const c=n.closest('.rel-ont');if(c)c.outerHTML=relOntemHtml();});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-relont]');if(!b)return;const r=relOntemDados();if(!r)return;
   if(!await leaveOk())return;setDia(r.d);setView('limpeza');if(b.dataset.relont==='pdf')setTimeout(()=>relatorioDiaPdf(),700);});
 function renderGeral(){
