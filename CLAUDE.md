@@ -340,3 +340,6 @@ Decisões de arquitetura e segurança (sem segredos neste arquivo).
 - Cada loja/dia tem dois botões: **Realizada** e **Não realizada** (abre janela com motivo da lista `CT_MOTIVOS` + detalhes; "Outro motivo" exige texto). Guardado em `item.stp='nrealizada'` + `item.mot`; "Desfazer" limpa ambos. Situação nova `nr` (badge "Não realizada" + "Motivo: ..."), cartão "Não realizadas", filtro de situação e BI (conta junto com canceladas).
 - Ao marcar, a lista **não volta mais ao topo nem fecha os dias**: o estado aberto/fechado de cada dia fica em `UI.ct.ab` e `ctRerenderFixo` mantém a rolagem.
 - Textos no feminino: Realizada / Não realizada (status do grupo, opções do administrador, cartões).
+
+## Fluxos - formulário de etapa (30/12/2026)
+- `fxStepForm` reorganizado em 2 blocos: "1 · O que é esta etapa" (nome, tipo, raia, tempo, "como fazer") e "2 · Para onde segue depois" (setas). O rótulo da seta virou lista (Sempre / Se Sim / Se Não); ao trocar o tipo para Decisão já surgem as linhas Sim e Não; etapa nova já vem com uma seta. Prazo, registro, painel e "continua em outro fluxo" ficam em "Mais opções" (recolhido).

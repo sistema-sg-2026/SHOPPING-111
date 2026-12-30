@@ -659,7 +659,7 @@ html body .cal-d.hoje{box-shadow:none;background:rgba(245,135,31,.18)}html body 
 .fx-chk{margin:10px 0;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5}.fx-chk svg{width:15px;height:15px;vertical-align:-3px;margin-right:6px}
 .fx-chk.ok{background:rgba(22,163,74,.1);color:#166534;border:1px solid rgba(22,163,74,.3)}.fx-chk.bad{background:rgba(245,135,31,.12);color:#9a3412;border:1px solid rgba(245,135,31,.45)}.fx-chk ul{margin:4px 0 0 20px;padding:0}
 .fx-edbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0;padding:12px 14px;border-radius:12px;background:rgba(31,95,191,.08);border:1px dashed #1f5fbf;font-size:13px}.fx-edbar[hidden]{display:none}.fx-edb{display:flex;gap:8px;flex-wrap:wrap}
-.fx-out{display:grid;grid-template-columns:1fr 150px auto;gap:6px;margin-top:6px}
+.fx-out{display:grid;grid-template-columns:1fr 120px auto;gap:6px;margin-top:6px}.fx-sec{font-weight:800;font-size:13px;color:var(--navy,#1e3a8a);margin:6px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line,#e5e9f2)}.fx-sec:not(:first-child){margin-top:16px}.fx-more{margin-top:14px;border:1px solid var(--line,#e5e9f2);border-radius:12px;padding:8px 12px}.fx-more summary{cursor:pointer;font-weight:700;font-size:12.5px}@media(max-width:600px){.fx-out{grid-template-columns:1fr 100px auto}}
 body.fx-editando #bpmn .node{cursor:pointer}
 
 /* BI compacto: indicadores em tiras */
@@ -4940,26 +4940,30 @@ function fxStepForm(k,sid){
   const tipos=ini?[['start','Início']]:[['task','Tarefa'],['gw','Decisão (Sim / Não)'],['end','Fim']];
   const tabs=[['','Nenhum']].concat(['limpeza','resid','event','coment','estoque','almox','equip','equipe','cartas'].filter(viewOk).map(v=>[v,(TITLES[v]||[v])[0]]));
   const gos=[['','Nenhum']].concat(fxOrd().filter(x=>x!==k).map(x=>[x,PROCS[x].nome]));
-  const row=f=>'<div class="fx-out"><select class="sel" data-fo="to" aria-label="Vai para">'+opt(others.map(x=>[x.id,x.n]),f?f[1]:'')+'</select><input class="inp" data-fo="lb" maxlength="20" placeholder="Rótulo (Sim / Não)" aria-label="Rótulo" value="'+esc(f&&f[2]||'')+'"><button type="button" class="btn btn-sm" data-fo="rm" aria-label="Remover saída" style="color:#b91c1c">×</button></div>';
+  const row=f=>'<div class="fx-out"><select class="sel" data-fo="to" aria-label="Vai para">'+opt(others.map(x=>[x.id,x.n]),f?f[1]:'')+'</select><select class="sel" data-fo="lb" aria-label="Quando">'+['',...['Sim','Não'],...(f&&f[2]&&f[2]!=='Sim'&&f[2]!=='Não'?[f[2]]:[])].map(v=>'<option value="'+esc(v)+'"'+((f&&f[2]||'')===v?' selected':'')+'>'+(v===''?'Sempre':'Se '+esc(v))+'</option>').join('')+'</select><button type="button" class="btn btn-sm" data-fo="rm" aria-label="Remover saída" style="color:#b91c1c">×</button></div>';
   const m=openModal({title:cur?'Editar etapa — '+cur.n:'Nova etapa',wide:true,body:
-   '<div class="eq-form"><div class="fld"><label for="fsN">Nome da etapa</label><input class="inp" id="fsN" maxlength="70" value="'+esc(cur?cur.n:'')+'"></div>'+
+   '<div class="fx-sec">1 · O que é esta etapa</div><div class="eq-form"><div class="fld w"><label for="fsN">Nome da etapa</label><input class="inp" id="fsN" maxlength="70" value="'+esc(cur?cur.n:'')+'"></div>'+
    '<div class="fld"><label for="fsT">Tipo</label><select class="sel" id="fsT"'+(ini?' disabled':'')+'>'+opt(tipos,cur?cur.t:'task')+'</select></div>'+
    '<div class="fld"><label for="fsL">Raia (quem executa)</label><select class="sel" id="fsL">'+opt(P.lanes.map((x,i)=>[String(i),x]),String(cur?cur.l:(UI.step&&P.steps.find(x=>x.id===UI.step)?P.steps.find(x=>x.id===UI.step).l:0)))+'</select></div>'+
    '<div class="fld"><label for="fsD">Tempo estimado (minutos)</label><input class="inp" id="fsD" type="number" min="0" max="9999" value="'+(cur?fxDur(cur,k):10)+'"></div>'+
-   '<div class="fld"><label for="fsS">Prazo / SLA (texto)</label><input class="inp" id="fsS" maxlength="80" value="'+esc(cur&&cur.sla&&cur.sla!=='-'?cur.sla:'')+'"></div>'+
-   '<div class="fld"><label for="fsP">Procedimento (um passo por linha)</label><textarea class="inp" id="fsP" rows="4" maxlength="900" style="width:100%">'+esc(cur?(cur.p||[]).join('\n'):'')+'</textarea></div>'+
+   (cur?'':'<div class="fld w"><label for="fsPre">Vem depois de</label><select class="sel" id="fsPre"><option value="">Nenhuma (ligar depois)</option>'+P.steps.filter(x=>x.t!=='end').map(x=>'<option value="'+esc(x.id)+'"'+(x.id===UI.step?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select></div>')+
+   '<div class="fld w"><label for="fsP">Como fazer (um passo por linha)</label><textarea class="inp" id="fsP" rows="5" maxlength="900" style="width:100%" placeholder="Ex.: Abrir o chamado&#10;Avisar o responsável">'+esc(cur?(cur.p||[]).join('\n'):'')+'</textarea></div></div>'+
+   '<div class="fx-sec">2 · Para onde segue depois</div><p class="note" style="margin:0 0 4px">Cada linha vira uma seta no desenho. Numa decisão, faça uma linha "Se Sim" e outra "Se Não".</p><div id="fsOuts">'+outs.map(row).join('')+'</div><button class="btn btn-sm" id="fsAddO" type="button" style="margin-top:8px">'+ic('plus')+'Adicionar outra seta</button>'+
+   '<details class="fx-more"><summary>Mais opções (prazo, registro, ligar a outra tela)</summary><div class="eq-form" style="margin-top:8px">'+
+   '<div class="fld"><label for="fsS">Prazo / SLA (texto)</label><input class="inp" id="fsS" maxlength="80" placeholder="Ex.: Até 4 h" value="'+esc(cur&&cur.sla&&cur.sla!=='-'?cur.sla:'')+'"></div>'+
    '<div class="fld"><label for="fsE">Registro / evidência</label><input class="inp" id="fsE" maxlength="140" value="'+esc(cur&&cur.ev&&cur.ev!=='-'?cur.ev:'')+'"></div>'+
-   '<div class="fld"><label for="fsTab">Abre no painel</label><select class="sel" id="fsTab">'+opt(tabs,cur&&cur.tab||'')+'</select></div>'+
-   '<div class="fld"><label for="fsGo">Segue para outro fluxo</label><select class="sel" id="fsGo">'+opt(gos,cur&&cur.go||'')+'</select></div>'+
-   (cur?'':'<div class="fld"><label for="fsPre">Vem depois de</label><select class="sel" id="fsPre"><option value="">Nenhuma (ligar depois)</option>'+P.steps.filter(x=>x.t!=='end').map(x=>'<option value="'+esc(x.id)+'"'+(x.id===UI.step?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select></div>')+
-   '</div><h4 style="margin:12px 0 4px">Para onde esta etapa vai</h4><p class="note" style="margin:0 0 6px">Cada linha é uma seta no desenho. Em decisões, use os rótulos Sim e Não.</p><div id="fsOuts">'+outs.map(row).join('')+'</div><button class="btn btn-sm" id="fsAddO" type="button" style="margin-top:6px">'+ic('plus')+'Adicionar saída</button>',
+   '<div class="fld"><label for="fsTab">Botão que abre uma tela do painel</label><select class="sel" id="fsTab">'+opt(tabs,cur&&cur.tab||'')+'</select></div>'+
+   '<div class="fld"><label for="fsGo">Continua em outro fluxo</label><select class="sel" id="fsGo">'+opt(gos,cur&&cur.go||'')+'</select></div></div></details>',
    foot:(cur&&!ini?'<button class="btn" id="fsDel" type="button" style="color:#b91c1c">Excluir etapa</button>':'')+'<span style="flex:1"></span><button class="btn" data-close>Cancelar</button><button class="btn btn-p" id="fsOk" type="button">Salvar etapa</button>'});
   if($('#fsPre',m)){const sl=()=>{const x=P.steps.find(y=>y.id===$('#fsPre',m).value);if(x)$('#fsL',m).value=String(x.l);};$('#fsPre',m).onchange=sl;sl();}
   const box=$('#fsOuts',m);
   $('#fsAddO',m).onclick=()=>{if(!others.length)return;box.insertAdjacentHTML('beforeend',row(null));};
+  if(!outs.length&&others.length&&$('#fsT',m).value!=='end')box.insertAdjacentHTML('beforeend',row(null));
+  $('#fsT',m).onchange=()=>{const t=$('#fsT',m).value;$('#fsOuts',m).parentNode.classList.toggle('fx-noout',t==='end');
+    if(t==='gw'&&others.length){const L=[...box.querySelectorAll('.fx-out')];while(box.querySelectorAll('.fx-out').length<2)box.insertAdjacentHTML('beforeend',row(null));const R=[...box.querySelectorAll('.fx-out')];if(!R[0].querySelector('[data-fo="lb"]').value)R[0].querySelector('[data-fo="lb"]').value='Sim';if(!R[1].querySelector('[data-fo="lb"]').value)R[1].querySelector('[data-fo="lb"]').value='Não';}};
   box.onclick=x=>{const b=x.target.closest('[data-fo="rm"]');if(b)b.closest('.fx-out').remove();};
   $('#fsOk',m).onclick=()=>{const n=$('#fsN',m).value.trim();if(!n){toast('Informe o nome da etapa.','bad');return;}
-    const sa=[...m.querySelectorAll('.fx-out')].map(r=>[r.querySelector('[data-fo="to"]').value,r.querySelector('[data-fo="lb"]').value.trim()]).filter(x=>x[0]);
+    const sa=[...m.querySelectorAll('.fx-out')].map(r=>[r.querySelector('[data-fo="to"]').value,r.querySelector('[data-fo="lb"]').value]).filter(x=>x[0]);
     const pre=cur?'':$('#fsPre',m).value;
     fxMut(k,e=>{let s=sid?e.steps.find(x=>x.id===sid):null;
       if(!s){s={id:k+'_x'+Date.now().toString(36),l:0,c:99,t:'task',h:0};e.steps.push(s);}
