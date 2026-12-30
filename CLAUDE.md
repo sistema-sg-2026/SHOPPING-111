@@ -357,3 +357,6 @@ Relatório (PDF, não publicado) e correções aplicadas. Backup antes: id 139 (
 - Card "Relatório do último dia" no topo da Visão Geral (`relOntemDados`/`relOntemHtml`): pega o último dia anterior com registros (não só "ontem", cobre folgas e feriados), mostra limpos/não limpos/pendentes/fotos/observações, quem fez e horários. Botões: "Abrir relatório em PDF" (vai ao dia e chama `relatorioDiaPdf`) e "Ver o dia". Não grava nada e não altera `S.ambientes` (NÃO usar `ambDoDia` para listar: ela muda o estado e não retorna valor).
 - Banco: as 5 tabelas `painel_sg_bkp_*` foram copiadas (jsonb) para `painel_sg_arquivo_antigo` (RLS ligado, sem política) e excluídas (migration `arquivar_e_remover_tabelas_bkp_antigas`).
 - Card do relatório: setas ‹ › (`data-relnav`, `UI.relIdx`) navegam pelos dias anteriores com registro; a seta fica desativada nos extremos. Só redesenha o card.
+
+## Câmera traseira no leitor de QR (30/12/2026)
+- O leitor de QR pede `facingMode:{exact:'environment'}` (cai para `ideal` se falhar) e, se mesmo assim abrir a frontal, procura a câmera traseira pelo nome (`enumerateDevices`: back/rear/traseira) e reabre por `deviceId`. O botão "Tirar foto" do checklist já usa `capture="environment"`.

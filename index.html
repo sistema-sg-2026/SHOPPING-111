@@ -1950,7 +1950,14 @@ function qrGarante(un){
       if(!('BarcodeDetector' in window)){msg('Este navegador não lê QR dentro do painel. Aponte a câmera do celular para o QR (ele abre o link) ou digite o código.');return;}
       try{
         const det=new BarcodeDetector({formats:['qr_code']});
-        stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+        const MD=navigator.mediaDevices;
+        try{stream=await MD.getUserMedia({video:{facingMode:{exact:'environment'}},audio:false});}
+        catch(e1){stream=await MD.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});}
+        /* alguns celulares ignoram facingMode: se veio a frontal, procura a traseira pelo nome e reabre */
+        try{const tr=stream.getVideoTracks()[0],st=tr&&tr.getSettings?tr.getSettings():{};
+          if(st.facingMode==='user'||/front|frontal|user/i.test(tr&&tr.label||'')){
+            const ds=(await MD.enumerateDevices()).filter(d=>d.kind==='videoinput'),tz=ds.filter(d=>/back|rear|traseira|environment/i.test(d.label)),alvo=tz[tz.length-1]||(ds.length>1?ds[ds.length-1]:null);
+            if(alvo&&alvo.deviceId&&alvo.deviceId!==st.deviceId){stream.getTracks().forEach(t=>t.stop());stream=await MD.getUserMedia({video:{deviceId:{exact:alvo.deviceId}},audio:false});}}}catch(e2){}
         if(!$('#qrVid',m)){parar();return;}
         const v=$('#qrVid',m);v.srcObject=stream;v.style.display='block';$('#qrMsg',m).style.display='none';await v.play();
         tmr=setInterval(async()=>{if(busy||v.readyState<2)return;try{const r=await det.detect(v);if(r&&r.length)tenta(r[0].rawValue);}catch(e){}},300);
